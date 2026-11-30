@@ -289,7 +289,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b101</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b104</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -384,6 +384,31 @@ body.popout .win header{display:none}
         <button class="ghost" id="layoutDelete">Delete</button>
         <button class="ghost" id="resetLayout">Reset</button>
         <button class="ghost" id="layoutCopy" title="Copy this arrangement so it can be shipped as the default">Copy this layout</button>
+      </div>
+    </section>
+
+    <section class="grp" id="grpFeed" style="display:none">
+      <h4>Timer feed for other apps</h4>
+      <label class="chk"><input type="checkbox" id="feedOn" checked> Share the timer on this network</label>
+      <label>Port <input id="feedPort" type="number" min="1" max="65535" value="8787" style="width:84px"></label>
+      <p class="hint" id="feedNote" style="margin:4px 0 6px"></p>
+      <div id="feedUrls" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
+        background:#0B1016;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;
+        word-break:break-all"></div>
+      <div class="btnrow">
+        <button class="ghost" id="feedCopy">Copy address</button>
+        <button class="ghost" id="feedRefresh">Refresh</button>
+      </div>
+    </section>
+
+    <section class="grp" id="grpUpdates" style="display:none">
+      <h4>Updates</h4>
+      <label class="chk"><input type="checkbox" id="updPause"> Pause updates</label>
+      <p class="hint" id="updNote" style="margin:4px 0 6px"></p>
+      <div class="btnrow">
+        <button class="ghost" id="updCheck">Check now</button>
+        <button class="ghost" id="updUnskip" style="display:none">Un-skip version</button>
+        <button class="ghost" id="updUnpin" style="display:none">Use the website page again</button>
       </div>
     </section>
 
@@ -566,6 +591,20 @@ body.popout .win header{display:none}
             <option value="remote">Remote screen</option>
           </select>
         </label>
+        <span id="rlAlignBar" style="display:flex;align-items:center;gap:3px">
+          <span style="color:var(--dim);margin-right:2px">Align</span>
+          <button class="ghost ral" data-a="left"   title="Align left edges">&#8676;</button>
+          <button class="ghost ral" data-a="hcent"  title="Centre across">&#8596;</button>
+          <button class="ghost ral" data-a="right"  title="Align right edges">&#8677;</button>
+          <button class="ghost ral" data-a="top"    title="Align top edges">&#8673;</button>
+          <button class="ghost ral" data-a="vcent"  title="Centre down">&#8597;</button>
+          <button class="ghost ral" data-a="bottom" title="Align bottom edges">&#8675;</button>
+          <span style="color:var(--dim);margin:0 2px 0 6px">Spread</span>
+          <button class="ghost ral" data-a="hdist" title="Even gaps across (needs 3)">&#8942;&#8942;</button>
+          <button class="ghost ral" data-a="vdist" title="Even gaps down (needs 3)">&#8943;</button>
+          <button class="ghost ral" data-a="width" title="Match widths">&#8660;</button>
+          <button class="ghost ral" data-a="height" title="Match heights">&#8661;</button>
+        </span>
         <label>Preset
           <select id="rlPreset">
             <option value="">—</option>
@@ -702,7 +741,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 101;
+const BUILD = 104;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -804,6 +843,7 @@ function broadcast() {
   if (popoutPanel) return;
   channel.postMessage({ type: 'state', state, message });
   pushView();
+  if (typeof pushFeed === 'function') pushFeed();
 }
 channel.addEventListener('message', e => {
   if (popoutPanel || !e.data) return;
@@ -1981,6 +2021,138 @@ function versionLine() {
     `Console build ${BUILD}<br>${src}`;
 }
 
+/* ---------- Timer feed (desktop app only) ---------- */
+// Shape chosen to match what Deck Launcher accepts at its own /api/timer.
+let lastFeedSent = '', feedSlides = null;
+function feedPayload() {
+  const live = state.live;
+  let remaining = null, total = null, warning = null, running = false;
+  if (live) {
+    total = live.total;
+    warning = live.yellow || live.warning || 0;
+    remaining = live.total - live.elapsed;
+    running = !!live.running;
+  }
+  let st = 'idle';
+  if (live) {
+    if (remaining <= 0) st = 'expired';
+    else st = running ? 'running' : 'stopped';
+  }
+  return {
+    remaining: remaining == null ? null : Math.round(remaining),
+    state: st,
+    total, warning,
+    elapsed: live ? Math.round(live.elapsed) : null,
+    overtime: remaining != null && remaining < 0,
+    program: typeof selectedProgram === 'number' ? selectedProgram : null,
+    message: message || '',
+    cue: state.lastCue ? { direction: state.lastCue.type, at: state.lastCue.at } : null,
+    cueCount: state.total || 0,
+    at: Date.now()
+  };
+}
+function pushFeed(force) {
+  if (!appBridge || !appBridge.feedPush || popoutPanel) return;
+  const payload = feedPayload();
+  const key = JSON.stringify(Object.assign({}, payload, { at: 0 }));
+  if (!force && key === lastFeedSent) return;
+  lastFeedSent = key;
+  appBridge.feedPush(payload);
+}
+
+function showFeedStatus(st) {
+  if (!st) return;
+  const grp = $('grpFeed');
+  if (grp) grp.style.display = '';
+  if ($('feedOn')) $('feedOn').checked = !!st.running || st.enabled === true;
+  if (st.port && $('feedPort') && document.activeElement !== $('feedPort')) $('feedPort').value = st.port;
+  const urls = $('feedUrls');
+  if (urls) {
+    urls.textContent = (st.urls && st.urls.length)
+      ? st.urls.join('\n')
+      : (st.running ? `ws://localhost:${st.port}/feed` : 'Not running.');
+  }
+  const note = $('feedNote');
+  if (note) {
+    note.textContent = st.error ? st.error
+      : st.running
+        ? `Listening · ${st.clients} ${st.clients === 1 ? 'app' : 'apps'} connected. Paste an address below into Deck Launcher.`
+        : 'Off — nothing is shared.';
+  }
+}
+
+/* ---------- Update settings (desktop app only) ---------- */
+const appBridge = (typeof window !== 'undefined' && window.cueApp) ? window.cueApp : null;
+function showUpdatePrefs(p) {
+  if (!p) return;
+  const grp = $('grpUpdates');
+  if (grp) grp.style.display = '';
+  if ($('updPause')) $('updPause').checked = !!p.paused;
+  if ($('updUnskip')) $('updUnskip').style.display = p.skip ? '' : 'none';
+  if ($('updUnpin')) $('updUnpin').style.display = p.pinnedPage ? '' : 'none';
+  const bits = [];
+  if (p.paused) bits.push('Paused — nothing will be downloaded or installed.');
+  else bits.push('Checks on launch and every six hours.');
+  if (p.skip) bits.push(`Version ${p.skip} is being skipped.`);
+  if (p.pinnedPage) bits.push('Running the console page built into the app.');
+  const note = $('updNote');
+  if (note) note.textContent = bits.join(' ');
+}
+function sendUpdatePrefs(next) {
+  if (!appBridge) return;
+  appBridge.setUpdatePrefs(next).then(showUpdatePrefs).catch(() => {});
+}
+if (appBridge && !popoutPanel) {
+  if (appBridge.feedStatus) {
+    appBridge.feedStatus().then(showFeedStatus).catch(() => {});
+    setInterval(() => { appBridge.feedStatus().then(showFeedStatus).catch(() => {}); }, 4000);
+    setInterval(() => pushFeed(true), 2000);     // heartbeat for anything that reconnects
+    const applyFeed = () => appBridge.feedConfig({
+      enabled: $('feedOn') ? $('feedOn').checked : true,
+      port: $('feedPort') ? Number($('feedPort').value) : 8787
+    }).then(showFeedStatus).catch(() => {});
+    on('feedOn', 'change', applyFeed);
+    on('feedPort', 'change', applyFeed);
+    on('feedRefresh', 'click', () => appBridge.feedStatus().then(showFeedStatus).catch(() => {}));
+    on('feedCopy', 'click', () => {
+      const text = ($('feedUrls') && $('feedUrls').textContent.split('\n')[0]) || '';
+      navigator.clipboard.writeText(text.trim()).then(() => {
+        const b = $('feedCopy');
+        if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy address'; }, 1500); }
+      }).catch(() => {});
+    });
+    if (appBridge.onSlides) appBridge.onSlides(d => { feedSlides = d; });
+  }
+  appBridge.getUpdatePrefs().then(showUpdatePrefs).catch(() => {});
+  on('updPause', 'change', () => sendUpdatePrefs({
+    paused: $('updPause').checked,
+    pinnedPage: $('updUnpin') && $('updUnpin').style.display !== 'none'
+  }));
+  on('updUnskip', 'click', () => sendUpdatePrefs({
+    skip: null,
+    paused: $('updPause').checked,
+    pinnedPage: $('updUnpin') && $('updUnpin').style.display !== 'none'
+  }));
+  on('updUnpin', 'click', () => sendUpdatePrefs({
+    pinnedPage: false,
+    paused: $('updPause').checked
+  }));
+  on('updCheck', 'click', () => {
+    const btn = $('updCheck');
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+    appBridge.checkNow().then(r => {
+      const note = $('updNote');
+      if (note) {
+        note.textContent = !r.checked
+          ? (r.reason === 'paused' ? 'Updates are paused.' : 'Could not check: ' + r.reason)
+          : (r.version ? `Newest available is ${r.version}.` : 'Checked — nothing new.');
+      }
+    }).catch(() => {}).then(() => {
+      if (btn) { btn.disabled = false; btn.textContent = 'Check now'; }
+    });
+  });
+}
+
 on('layoutCopy', 'click', () => {
   const out = {};
   document.querySelectorAll('.win').forEach(w => {
@@ -2093,6 +2265,7 @@ function switchTarget(next) {
   rlTarget = next;
   rlayout = layouts[next];
   rlSelected = null;
+  rlSel = new Set();
   const a = arrowOpts[next] || { style: 'same', stacked: false };
   if ($('rlArrowStyle')) $('rlArrowStyle').value = a.style;
   if ($('rlStacked')) $('rlStacked').checked = !!a.stacked;
@@ -2140,6 +2313,12 @@ function applyRemoteBg(bg, publishIt) {
   }
 }
 let rlSelected = null;
+// Shift- or ctrl-click adds to the selection, so several boxes can be aligned
+// or spread at once. rlSelected stays the one the inspector edits.
+let rlSel = new Set();
+function rlSelKeys() {
+  return [...rlSel].filter(k => rlayout[k] && rlayout[k].on);
+}
 
 function rlSample(k) {
   if (k === 'timer') {
@@ -2191,7 +2370,7 @@ function renderRlStage() {
       rlBindElement(el);
     }
     el.classList.toggle('hidden', !b.on);
-    el.classList.toggle('sel', rlSelected === k);
+    el.classList.toggle('sel', rlSel.has(k) || rlSelected === k);
     el.style.left = b.x + '%';
     el.style.top = b.y + '%';
     el.style.width = b.w + '%';
@@ -2253,6 +2432,7 @@ function renderRlList() {
   });
   list.querySelectorAll('div[data-k]').forEach(row => row.addEventListener('click', () => {
     rlSelected = row.dataset.k;
+    rlSel = new Set([rlSelected]);
     renderRlStage(); renderRlInspector();
   }));
 }
@@ -2291,6 +2471,11 @@ function rlBindElement(el) {
     e.preventDefault();
     e.stopPropagation();
     const k = el.dataset.k;
+    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+      if (rlSel.has(k) && rlSel.size > 1) rlSel.delete(k); else rlSel.add(k);
+    } else if (!rlSel.has(k)) {
+      rlSel = new Set([k]);
+    }
     rlSelected = k;
     renderRlInspector();
     const b = rlayout[k];
@@ -2326,8 +2511,17 @@ function rlBindElement(el) {
           b.h = Math.max(3, Math.min(100 - y0, snap(h0 + dy)));
         }
       } else {
-        b.x = Math.max(0, Math.min(100 - b.w, snap(((ev.clientX - rect.left - ox) / rect.width) * 100)));
-        b.y = Math.max(0, Math.min(100 - b.h, snap(((ev.clientY - rect.top - oy) / rect.height) * 100)));
+        const nx = Math.max(0, Math.min(100 - b.w, snap(((ev.clientX - rect.left - ox) / rect.width) * 100)));
+        const ny = Math.max(0, Math.min(100 - b.h, snap(((ev.clientY - rect.top - oy) / rect.height) * 100)));
+        const dx = nx - b.x, dy = ny - b.y;
+        b.x = nx; b.y = ny;
+        // anything else selected comes along
+        rlSelKeys().forEach(other => {
+          if (other === k) return;
+          const o = rlayout[other];
+          o.x = Math.max(0, Math.min(100 - o.w, o.x + dx));
+          o.y = Math.max(0, Math.min(100 - o.h, o.y + dy));
+        });
       }
       renderRlStage();
       showGuides(k);
@@ -2343,6 +2537,59 @@ function rlBindElement(el) {
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   });
+}
+
+// With one box selected these work against the screen itself; with several,
+// against the group. Spreading needs three or more.
+function rlAlign(action) {
+  let keys = rlSelKeys();
+  if (!keys.length && rlSelected && rlayout[rlSelected] && rlayout[rlSelected].on) keys = [rlSelected];
+  if (!keys.length) return;
+  const boxes = keys.map(k => rlayout[k]);
+  const round = v => Math.round(v * 10) / 10;
+
+  const many = boxes.length > 1;
+  const left   = many ? Math.min(...boxes.map(b => b.x)) : 0;
+  const right  = many ? Math.max(...boxes.map(b => b.x + b.w)) : 100;
+  const top    = many ? Math.min(...boxes.map(b => b.y)) : 0;
+  const bottom = many ? Math.max(...boxes.map(b => b.y + b.h)) : 100;
+
+  if (action === 'left')   boxes.forEach(b => b.x = round(left));
+  if (action === 'right')  boxes.forEach(b => b.x = round(right - b.w));
+  if (action === 'hcent')  boxes.forEach(b => b.x = round(left + (right - left - b.w) / 2));
+  if (action === 'top')    boxes.forEach(b => b.y = round(top));
+  if (action === 'bottom') boxes.forEach(b => b.y = round(bottom - b.h));
+  if (action === 'vcent')  boxes.forEach(b => b.y = round(top + (bottom - top - b.h) / 2));
+
+  if (action === 'width' && many) {
+    const w = round(boxes.reduce((a, b) => a + b.w, 0) / boxes.length);
+    boxes.forEach(b => { b.w = Math.min(w, 100 - b.x); });
+  }
+  if (action === 'height' && many) {
+    const h = round(boxes.reduce((a, b) => a + b.h, 0) / boxes.length);
+    boxes.forEach(b => { b.h = Math.min(h, 100 - b.y); });
+  }
+
+  if (action === 'hdist' && boxes.length > 2) {
+    const sorted = [...boxes].sort((a, b) => a.x - b.x);
+    const span = (right - left) - sorted.reduce((a, b) => a + b.w, 0);
+    const gap = span / (sorted.length - 1);
+    let cursor = left;
+    sorted.forEach(b => { b.x = round(cursor); cursor += b.w + gap; });
+  }
+  if (action === 'vdist' && boxes.length > 2) {
+    const sorted = [...boxes].sort((a, b) => a.y - b.y);
+    const span = (bottom - top) - sorted.reduce((a, b) => a + b.h, 0);
+    const gap = span / (sorted.length - 1);
+    let cursor = top;
+    sorted.forEach(b => { b.y = round(cursor); cursor += b.h + gap; });
+  }
+
+  boxes.forEach(b => {
+    b.x = Math.max(0, Math.min(100 - b.w, b.x));
+    b.y = Math.max(0, Math.min(100 - b.h, b.y));
+  });
+  renderRlStage(); renderRlInspector(); save(); publish(true);
 }
 
 function showGuides(k) {
@@ -2372,6 +2619,8 @@ function initRlayout() {
   renderRlList();
   renderRlStage();
   renderRlInspector();
+  document.querySelectorAll('.ral').forEach(btn =>
+    btn.addEventListener('click', () => rlAlign(btn.dataset.a)));
   on('rlTarget', 'change', e => switchTarget(e.target.value));
   on('rlArrowStyle', 'change', () => { readArrowOpts(); save(); pushView(); publish(true); });
   on('rlStacked', 'change', () => { readArrowOpts(); save(); pushView(); publish(true); });
@@ -2583,6 +2832,7 @@ function screenDoc(which) {
 let lastBgSent = null, pushViewTimer = null;
 function pushView() {
   if (popoutPanel) return;
+  if (typeof pushFeed === 'function') pushFeed();
   try {
     channel.postMessage({ type: 'view', doc: screenDoc('show') });
     // a background can be a whole photo, so only send it when it changes
