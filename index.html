@@ -289,7 +289,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b104</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b105</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -741,7 +741,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 104;
+const BUILD = 105;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -848,7 +848,7 @@ function broadcast() {
 channel.addEventListener('message', e => {
   if (popoutPanel || !e.data) return;
   if (e.data.type === 'hello') broadcast();
-  else if (e.data.type === 'hello-view') pushView();
+  else if (e.data.type === 'hello-view') pushView(true);
 });
 if (!popoutPanel) setInterval(broadcast, 5000);
 
@@ -2830,14 +2830,16 @@ function screenDoc(which) {
 }
 
 let lastBgSent = null, pushViewTimer = null;
-function pushView() {
+function pushView(force) {
   if (popoutPanel) return;
   if (typeof pushFeed === 'function') pushFeed();
   try {
     channel.postMessage({ type: 'view', doc: screenDoc('show') });
-    // a background can be a whole photo, so only send it when it changes
+    // A background can be a whole photo, so it is normally only sent when it
+    // changes — but a window that has just opened has never seen it, so a
+    // greeting forces it through.
     const bg = JSON.stringify(bgs.show || null);
-    if (bg !== lastBgSent) {
+    if (force || bg !== lastBgSent) {
       lastBgSent = bg;
       channel.postMessage({ type: 'viewbg', bg: bgs.show });
     }

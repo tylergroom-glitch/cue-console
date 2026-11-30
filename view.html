@@ -226,7 +226,7 @@ function startLocal() {
     else if (d.type === 'viewbg') { try { applyBackground(d.bg); } catch {} }
     else if (d.type === 'cue' && d.cue) { try { flash(d.cue); } catch {} }
   });
-  channel.postMessage({ type: 'hello-view' });
+  channel.postMessage({ type: 'hello-view', want: 'all' });
   setInterval(() => channel.postMessage({ type: 'hello-view' }), 5000);
   document.addEventListener('keydown', ev => {
     const k = (ev.key || '').toLowerCase();
@@ -288,8 +288,9 @@ function applyRemoteLayout(layout) {
     el.style.width = b.w + '%';
     el.style.height = b.h + '%';
     el.style.justifyContent = b.align === 'left' ? 'flex-start' : b.align === 'right' ? 'flex-end' : 'center';
-    if (k !== 'arrows' && k !== 'timer') el.style.color = (b.color && b.color !== 'auto') ? b.color : '';
-    if (k === 'timer' && b.color && b.color !== 'auto') el.style.color = b.color;
+    // Always write the colour, so going back to Auto clears the inline one and
+    // lets the green / amber / red rules take over again.
+    if (k !== 'arrows') el.style.color = (b.color && b.color !== 'auto') ? b.color : '';
   }
   sizeText();
 }
