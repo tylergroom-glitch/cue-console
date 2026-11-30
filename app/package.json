@@ -35,7 +35,8 @@
       {
         "provider": "github",
         "owner": "tylergroom-glitch",
-        "repo": "cue-console"
+        "repo": "cue-console",
+        "releaseType": "release"
       }
     ],
     "win": {
