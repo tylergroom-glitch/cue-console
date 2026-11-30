@@ -1,0 +1,3479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue Console</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#10151C">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#10151C; --panel:#1B222C; --head:#222B37; --line:#2C3542;
+  --text:#DCE2E8; --dim:#8C98A5;
+  --green:#3FB950; --amber:#E3B341; --red:#F85149; --blue:#6CB6FF;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+body.dragging,body.dragging *{user-select:none !important;cursor:grabbing !important}
+#bgLayer{position:fixed;inset:0;background-size:cover;background-position:center;z-index:-1}
+button{font:inherit;color:inherit;background:#263040;border:1px solid var(--line);border-radius:6px;padding:7px 13px;cursor:pointer}
+button:hover{background:#2F3B4E}
+button.primary{background:#1F4E8C;border-color:#2B63AD}
+button.primary:hover{background:#2660A8}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;color:var(--text);background:#131920;border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+
+#bar{display:flex;align-items:center;gap:14px;padding:9px 14px;background:rgba(14,18,25,.92);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{font-weight:600;font-size:15px;letter-spacing:.01em;white-space:nowrap}
+.brand .build{font-weight:400;font-size:11px;color:var(--dim);margin-left:4px}
+.chips{display:flex;gap:8px;margin-right:auto;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);
+  padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#151B24}
+.bar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button.ghost{background:#19202B;border:1px solid var(--line);color:var(--text);border-radius:8px;
+  padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+button.ghost:hover{background:#222C3A;border-color:#3A475A}
+button.ghost.primary{background:#1F4E8C;border-color:#2B63AD}
+button.ghost.primary:hover{background:#2660A8}
+button.ghost.on{background:#1F4E8C;border-color:#2B63AD}
+button.ghost.tiny{padding:4px 9px;font-size:12px}
+.menuwrap{position:relative;display:inline-flex}
+
+#scrim{position:fixed;inset:0;background:#0008;z-index:10000;opacity:0;pointer-events:none;transition:opacity .15s}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:330px;max-width:88vw;z-index:10001;
+  background:#141A23;border-left:1px solid var(--line);transform:translateX(104%);
+  transition:transform .18s ease;display:flex;flex-direction:column;box-shadow:-20px 0 50px #0007}
+#drawer.on{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer-body{flex:1;overflow:auto;padding:6px 16px 40px;overscroll-behavior:contain}
+.grp{padding:14px 0;border-bottom:1px solid #202833}
+.grp:last-child{border-bottom:0}
+.grp h4{margin:0 0 10px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.grp .hint{color:var(--dim);font-size:12px;margin:8px 0 0;line-height:1.45}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-bottom:10px}
+.row2 select{background:#0F141C;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px}
+.sw{display:flex;align-items:center;gap:9px;font-size:13px;padding:6px 0;cursor:pointer}
+.sw input{width:16px;height:16px;accent-color:#2B63AD}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.swatches{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.swatch{width:22px;height:22px;padding:0;border-radius:6px;border:1px solid #0006;cursor:pointer}
+.swatch:hover{outline:2px solid var(--blue);outline-offset:1px}
+.swatch.on{outline:2px solid var(--text);outline-offset:1px}
+input.swatch{background:none;-webkit-appearance:none;appearance:none}
+input.swatch::-webkit-color-swatch-wrapper{padding:0}
+input.swatch::-webkit-color-swatch{border:0;border-radius:5px}
+input.swatch::-moz-color-swatch{border:0;border-radius:5px}
+.al{padding:5px 9px;font-size:14px;background:#19202B;border:1px solid var(--line);color:var(--text);border-radius:7px;cursor:pointer}
+.al:hover{background:#222C3A}
+.dot{width:8px;height:8px;border-radius:50%;background:#46505C}
+.dot.on{background:var(--green)}
+.dot.flash{background:#BFF3C8}
+#winMenu{display:none;position:absolute;top:100%;right:0;margin-top:8px;background:#141A23;
+  border:1px solid var(--line);border-radius:10px;padding:8px 10px;z-index:10000;min-width:210px;box-shadow:0 14px 40px #0009}
+#winMenu.open{display:block}
+#winMenu label{display:flex;align-items:center;gap:8px;padding:5px 2px;color:var(--text);font-size:13px;cursor:pointer;white-space:nowrap}
+#winMenu input{accent-color:#2B63AD}
+#workspace{position:relative;height:calc(100% - 53px);overflow:hidden}
+.win{position:absolute;background:rgba(27,34,44,.9);border:1px solid var(--line);border-radius:10px;
+  display:flex;flex-direction:column;min-width:110px;min-height:70px;box-shadow:0 10px 30px #0006}
+.win header{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 11px;background:var(--head);border-bottom:1px solid var(--line);
+  border-radius:9px 9px 0 0;cursor:grab;user-select:none;font-size:13px;color:var(--dim)}
+.win header .name{margin-right:auto;font-weight:500;color:var(--text)}
+.win.active{outline:1px solid var(--blue);outline-offset:2px}
+.win.clear{background:transparent;border-color:transparent;box-shadow:none}
+.win.clear header{opacity:0;background:transparent;border-bottom-color:transparent;transition:opacity .12s ease}
+.win.clear:hover header{opacity:1;background:var(--head);border-bottom-color:var(--line)}
+.win.clear .grip{opacity:0}
+.win.clear:hover .grip{opacity:1}
+.win.clear .time,.win.clear .count{filter:drop-shadow(0 3px 9px rgba(0,0,0,.65))}
+.win.clear .cue-arrow{filter:drop-shadow(0 3px 9px rgba(0,0,0,.6))}
+.win header button{padding:1px 8px;font-size:13px;background:transparent;border-color:transparent;color:var(--dim);line-height:1.3}
+.win header button:hover{background:#2F3B4E;color:var(--text)}
+.body{flex:1;overflow:auto;padding:4px;container-type:size;cursor:grab}
+.win:has(.arrows),.win:has(.solo){overflow:visible}
+.body:has(.arrows),.body:has(.solo){overflow:visible}
+#remote,#camBody{cursor:default}
+#remote,#camBody,.body:has(.stat),.body:has(#log){padding:10px 12px}
+.rsz{position:absolute;width:16px;height:16px;z-index:6}
+.rsz.nw{left:0;top:0;cursor:nwse-resize}
+.rsz.ne{right:0;top:0;cursor:nesw-resize}
+.rsz.sw{left:0;bottom:0;cursor:nesw-resize}
+.win.clear .rsz{opacity:0}
+.grip{position:absolute;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) 60%,transparent 60%,transparent 72%,var(--line) 72%,var(--line) 82%,transparent 82%)}
+
+#winMenu{display:none;position:absolute;top:100%;left:0;margin-top:6px;background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;padding:8px 10px;z-index:10000;min-width:190px;box-shadow:0 10px 30px #0008}
+#winMenu.open{display:block}
+#winMenu label{display:flex;align-items:center;gap:7px;padding:3px 0;color:var(--text);font-size:13px;cursor:pointer;white-space:nowrap}
+#dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 12px;flex-wrap:wrap;
+  z-index:9999;pointer-events:none;align-items:center}
+#dock:not(:empty){background:rgba(16,21,28,.92);border-top:1px solid var(--line)}
+#dock button{pointer-events:auto;background:var(--head);border-color:var(--line)}
+#dock button::before{content:'\2197';margin-right:6px;color:var(--dim)}
+
+.timer{display:flex;flex-direction:column;height:100%;justify-content:center;border-radius:8px;overflow:hidden}
+.timer.flashing .time{animation:zeroFlash 1s steps(1,end) infinite}
+@keyframes zeroFlash{0%,49%{opacity:1}50%,100%{opacity:.12}}
+.time{font-weight:500;font-variant-numeric:tabular-nums;line-height:.9;letter-spacing:-.03em;text-align:center;font-size:min(96cqh,30cqw)}
+body.hide-details .timer{justify-content:center}
+body.hide-details .time{font-size:min(100cqh,31cqw)}
+.time.green{color:var(--green)}
+.time.amber{color:var(--amber)}
+.time.red{color:var(--red)}
+.time.over{animation:blink 1s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.35}}
+.sub{color:var(--dim);text-align:center;margin-top:4px;font-size:clamp(10px,5cqh,14px)}
+.prog{padding:3px 9px;font-size:12px;opacity:.75}
+.prog.on{background:#1F4E8C;border-color:#2B63AD;opacity:1}
+.prog.live{outline:1px solid var(--green)}
+body.hide-details #tSource,body.hide-details #progRow{display:none}
+.win.clear #progRow{opacity:0;transition:opacity .12s ease}
+.win.clear:hover #progRow{opacity:1}
+
+.solo{display:flex;align-items:center;justify-content:center;height:100%}
+.solo svg{height:100%;width:100%;cursor:pointer}
+.arrows{display:flex;align-items:center;justify-content:center;gap:5%;height:100%}
+.arrows svg{height:100%;width:48%;cursor:pointer}
+.arrows.stacked{flex-direction:column;gap:0;justify-content:center;align-items:center}
+.arrows.stacked svg{height:52%;width:auto;max-width:100%}
+.arrows.stacked .style-bulbs{height:55%}
+.arrows.stacked .style-bulbs.back{margin-top:-14%}
+.arrows.stacked .style-classic{height:55%}
+.arrows.stacked .style-classic.back{margin-top:-28%}
+.arrows.stacked .style-chase{height:46%}
+.arrows.stacked .style-chase.back{margin-top:-14%}
+.arrows.stacked .style-star,.arrows.stacked .style-pointer{height:46%}
+.arrows.stacked .style-star.back,.arrows.stacked .style-pointer.back{margin-top:-4%}
+.arrows.stacked .cue-arrow.next{transform:translate(3%,-4%)}
+.arrows.stacked .cue-arrow.back{transform:translate(5%,0)}
+
+.cue-arrow polygon,.cue-arrow path,.cue-arrow circle{opacity:.4;transition:opacity .22s ease}
+.cue-arrow.lit polygon,.cue-arrow.lit path,.cue-arrow.lit circle{opacity:1;transition:none;animation:none !important}
+.cue-arrow.lit text{opacity:1}
+.cue-arrow.next polygon,.cue-arrow.next path,.cue-arrow.next circle{fill:var(--green)}
+.cue-arrow.back polygon,.cue-arrow.back path,.cue-arrow.back circle{fill:var(--red)}
+.cue-arrow text{opacity:.45;font-size:66px}
+
+/* classic: solid triangle, light sweeps left to right */
+.cue-arrow.style-classic.fire .shape{
+  -webkit-mask-image:linear-gradient(90deg,#000 0 48%,transparent 78%);
+  mask-image:linear-gradient(90deg,#000 0 48%,transparent 78%);
+  -webkit-mask-size:230% 100%;mask-size:230% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  animation:lightUp .45s ease-out}
+@keyframes lightUp{
+  0%{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0}
+  50%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
+  78%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
+  100%{opacity:.4;-webkit-mask-position:0% 0;mask-position:0% 0}}
+
+/* chase: three chevrons in sequence */
+.cue-arrow.style-chase path{opacity:.45}
+.cue-arrow.style-chase.fire .ch1{animation:flare .5s ease-out 0s}
+.cue-arrow.style-chase.fire .ch2{animation:flare .5s ease-out .07s}
+.cue-arrow.style-chase.fire .ch3{animation:flare .5s ease-out .14s}
+@keyframes flare{0%{opacity:.45}12%{opacity:1}65%{opacity:1}100%{opacity:.45}}
+
+/* bulbs: lamp array that lights column by column */
+.cue-arrow.style-bulbs circle{opacity:.3}
+.cue-arrow.style-bulbs .gloss{fill:#fff !important;opacity:.13}
+.cue-arrow.style-bulbs.fire .gloss{animation:gloss .85s ease-out}
+@keyframes gloss{0%{opacity:.13}10%{opacity:.5}65%{opacity:.45}100%{opacity:.13}}
+.cue-arrow.style-bulbs.fire .b1 circle{animation:lamp .5s ease-out 0.000s}
+.cue-arrow.style-bulbs.fire .b2 circle{animation:lamp .5s ease-out 0.030s}
+.cue-arrow.style-bulbs.fire .b3 circle{animation:lamp .5s ease-out 0.061s}
+.cue-arrow.style-bulbs.fire .b4 circle{animation:lamp .5s ease-out 0.091s}
+.cue-arrow.style-bulbs.fire .b5 circle{animation:lamp .5s ease-out 0.121s}
+.cue-arrow.style-bulbs.fire .b6 circle{animation:lamp .5s ease-out 0.151s}
+.cue-arrow.style-bulbs.fire .b7 circle{animation:lamp .5s ease-out 0.182s}
+@keyframes lamp{0%{opacity:.3}10%{opacity:1}65%{opacity:1}100%{opacity:.3}}
+
+/* star: pops and spins */
+.cue-arrow.style-star .shape{transform-box:fill-box;transform-origin:center}
+.cue-arrow.style-star.fire .shape{animation:starPop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes starPop{0%{opacity:.4;transform:scale(.55) rotate(-35deg)}
+  45%{opacity:1;transform:scale(1.12) rotate(8deg)}
+  70%{opacity:1;transform:scale(1) rotate(0)}
+  100%{opacity:.4;transform:scale(1) rotate(0)}}
+
+/* pointer: a finger that jabs */
+.cue-arrow.style-pointer .shape{transform-box:fill-box;transform-origin:center}
+.cue-arrow.style-pointer.fire .shape{animation:jab .5s ease-out}
+@keyframes jab{0%{opacity:.45;transform:translateX(-14px) scale(.9)}
+  35%{opacity:1;transform:translateX(10px) scale(1.12)}
+  65%{opacity:1;transform:translateX(0) scale(1)}
+  100%{opacity:.45;transform:translateX(0) scale(1)}}
+
+.count{font-weight:500;font-variant-numeric:tabular-nums;line-height:.95;text-align:center;font-size:min(52cqh,42cqw)}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+
+#log{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+#log div{display:grid;grid-template-columns:78px 52px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid #222A35}
+#log .t,#log .gap{color:var(--dim)}
+#log .next{color:var(--green)}
+#log .back{color:var(--amber)}
+.empty{color:var(--dim);font-size:14px}
+.stat{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #222A35;font-size:14px}
+.stat span:last-child{font-variant-numeric:tabular-nums}
+#remote input{width:100%;margin:6px 0}
+#remote p{margin:6px 0;font-size:13px;color:var(--dim)}
+#remote label{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:5px;cursor:pointer}
+#link{word-break:break-all;font-size:13px}
+.msgshow{display:none;align-items:center;justify-content:center;text-align:center;font-weight:500;
+  line-height:1.15;color:var(--amber);font-size:min(30cqh,13cqw);padding:4px}
+.msgshow.on{display:flex;flex:1}
+body.msg-live #msgEdit{opacity:.55}
+.rospace{font-size:15px;margin-bottom:8px}
+.rospace b{font-variant-numeric:tabular-nums}
+#rosList{font-size:13px}
+#rosList div{display:grid;grid-template-columns:1fr 64px 64px 54px;gap:6px;padding:3px 0;border-bottom:1px solid #222A35;align-items:center}
+#rosList .now{color:var(--green);font-weight:500}
+#rosList .done{color:var(--dim)}
+#rosList button{padding:1px 6px;font-size:11px}
+body.locked .grip,body.locked .rsz,body.locked .al,body.locked #msgEdit,body.locked #rosBody .row{display:none}
+body.locked .win header button.mini,body.locked .win header button.clearbg{display:none}
+#rlBody{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+#rlTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+#rlTop label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#rlTop select{background:#131920;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+#rlMain{flex:1;display:flex;gap:10px;min-height:0}
+#rlStageWrap{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+#rlStage{position:relative;width:100%;aspect-ratio:16/9;max-height:100%;background:#000;border:1px solid var(--line);
+  border-radius:6px;overflow:hidden;touch-action:none}
+#rlSide{width:190px;overflow:auto;font-size:12px}
+#rlElements div{display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer;color:var(--dim)}
+#rlElements div.sel{color:var(--text);font-weight:500}
+#rlInspector{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+#rlInspector label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0;color:var(--dim)}
+#rlInspector input[type=range]{width:96px}
+#rlInspector input[type=number]{width:58px;background:#131920;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:2px 4px}
+#rlInspector .hint{color:var(--dim);margin:0}
+#remote .row label{white-space:nowrap;display:flex;align-items:center;gap:4px}
+#remote input[type=url],#remote input[type=text]{width:100%}
+.rlel{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  line-height:1;cursor:grab;user-select:none;font-variant-numeric:tabular-nums}
+.rlel.sel{outline:1px solid var(--blue);outline-offset:1px}
+.rlel.hidden{display:none}
+.rlel .hand{position:absolute;width:12px;height:12px;background:transparent}
+.rlel .hand.se{right:0;bottom:0;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,var(--blue) 50%)}
+.rlel .hand.nw{left:0;top:0;cursor:nwse-resize}
+.rlel .hand.ne{right:0;top:0;cursor:nesw-resize}
+.rlel .hand.sw{left:0;bottom:0;cursor:nesw-resize}
+.rlel.sel .hand.nw,.rlel.sel .hand.ne,.rlel.sel .hand.sw{
+  background:linear-gradient(135deg,transparent 60%,var(--blue) 60%);opacity:.6}
+.rlguide{position:absolute;background:var(--blue);opacity:.8;pointer-events:none}
+#camBody{display:flex;flex-direction:column;gap:8px;padding:10px}
+#camView{flex:1;min-height:0;display:none;background:#000;border-radius:6px;overflow:hidden}
+#camView.on{display:block}
+#camView img,#camView video,#camView iframe{width:100%;height:100%;object-fit:contain;border:0;display:block}
+.win.showing-cam #camSetup{display:none}
+.win.showing-cam:hover #camSetup{display:block}
+
+body.popout #bar,body.popout .grip,body.popout .rsz,body.popout #dock{display:none}
+body.popout.combo #workspace{display:flex;flex-direction:row;gap:0}
+body.popout.combo .win{position:static;flex:1 1 0;height:100%;width:auto;min-width:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+body.popout.combo.vertical #workspace{flex-direction:column}
+body.popout #workspace{height:100%}
+body.popout .win{position:static;height:100%;width:100%;border:0;border-radius:0;box-shadow:none;background:transparent}
+body.popout .win header{display:none}
+</style>
+</head>
+<body>
+<div id="bgLayer"></div>
+
+<div id="bar">
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b108</span></div>
+
+  <div class="chips">
+    <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
+    <span class="chip"><span class="dot" id="dotT"></span><span id="statusT">Timer</span></span>
+    <span class="chip"><span class="dot" id="dotNet"></span><span id="statusNet">Link</span></span>
+  </div>
+
+  <div class="bar-actions">
+    <button class="ghost" id="connect">Connect</button>
+    <button class="ghost" id="showView" title="Show view full screen (F)">Show view</button>
+    <span class="menuwrap" id="winMenuBtn"><button class="ghost">Windows</button><div id="winMenu"></div></span>
+    <button class="ghost" id="helpBtn" title="How this works">Help</button>
+    <button class="ghost" id="lockBtn" title="Lock the layout">Lock</button>
+    <button class="ghost primary" id="settingsBtn" title="Settings">Settings</button>
+  </div>
+</div>
+
+<div id="scrim"></div>
+<aside id="drawer">
+  <div class="drawer-head">
+    <strong>Settings</strong>
+    <button class="ghost" id="drawerClose">Close</button>
+  </div>
+
+  <div class="drawer-body">
+    <section class="grp">
+      <h4>Cue arrows</h4>
+      <label class="row2">Style
+        <select id="arrowStyle">
+          <option value="classic">Classic</option>
+          <option value="chase">Chase</option>
+          <option value="star">Stars</option>
+          <option value="pointer">Finger</option>
+          <option value="bulbs">Bulbs</option>
+        </select>
+      </label>
+      <label class="sw"><input type="checkbox" id="stacked"><span>Stacked layout</span></label>
+      <label class="sw"><input type="checkbox" id="sound"><span>Click sound</span></label>
+      <button class="ghost" id="reset">Reset cue count</button>
+    </section>
+
+    <section class="grp">
+      <h4>Timer</h4>
+      <label class="sw"><input type="checkbox" id="stopZero"><span>Stop at 0:00</span></label>
+      <label class="sw"><input type="checkbox" id="flashZero"><span>Flash at 0:00</span></label>
+      <label class="sw"><input type="checkbox" id="showDetails"><span>Show clock details</span></label>
+    </section>
+
+    <section class="grp">
+      <h4>Console background</h4>
+      <div class="swatches">
+        <button class="swatch" data-color="#00B140" title="Chroma green" style="background:#00B140"></button>
+        <button class="swatch" data-color="#0047BB" title="Chroma blue" style="background:#0047BB"></button>
+        <button class="swatch" data-color="#B4232A" title="Red" style="background:#B4232A"></button>
+        <button class="swatch" data-color="#000000" title="Black" style="background:#000"></button>
+        <input class="swatch" type="color" id="bgCustom" value="#000000" title="Pick any colour">
+        <label class="ghost tiny" for="bgFile">Photo<input id="bgFile" type="file" accept="image/*" hidden></label>
+        <button class="ghost tiny" id="bgClear">None</button>
+      </div>
+    </section>
+
+    <section class="grp">
+      <h4>Show view</h4>
+      <label class="row2">Panel
+        <select id="showPanel">
+          <option value="screen">Built layout</option>
+          <option value="timer">Speaker timer</option>
+          <option value="combo">Timer + cue lights</option>
+          <option value="combo-v">Timer above cue lights</option>
+          <option value="arrows">Cue lights</option>
+          <option value="next">Next arrow</option>
+          <option value="back">Back arrow</option>
+          <option value="clock">Time of day</option>
+        </select>
+      </label>
+      <label class="row2">Monitor
+        <select id="showScreen"><option value="">Detect monitors…</option></select>
+      </label>
+      <div class="btnrow">
+        <button class="ghost" id="detectScreens">Detect monitors</button>
+        <button class="ghost" id="openShow">Open full screen</button>
+      </div>
+      <p class="hint">Chrome asks once for permission to place windows across displays.</p>
+    </section>
+
+    <section class="grp">
+      <h4>Layouts</h4>
+      <label class="row2">Saved
+        <select id="layoutPick"><option value="">—</option></select>
+      </label>
+      <div class="btnrow">
+        <button class="ghost" id="layoutSave">Save as…</button>
+        <button class="ghost" id="layoutDelete">Delete</button>
+        <button class="ghost" id="resetLayout">Reset</button>
+        <button class="ghost" id="layoutCopy" title="Copy this arrangement so it can be shipped as the default">Copy this layout</button>
+      </div>
+    </section>
+
+    <section class="grp" id="grpFeed" style="display:none">
+      <h4>Timer feed for other apps</h4>
+      <label class="chk"><input type="checkbox" id="feedOn" checked> Share the timer on this network</label>
+      <label>Port <input id="feedPort" type="number" min="1" max="65535" value="8787" style="width:84px"></label>
+      <p class="hint" id="feedNote" style="margin:4px 0 6px"></p>
+      <div id="feedUrls" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
+        background:#0B1016;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;
+        word-break:break-all"></div>
+      <div class="btnrow">
+        <button class="ghost" id="feedCopy">Copy address</button>
+        <button class="ghost" id="feedRefresh">Refresh</button>
+      </div>
+    </section>
+
+    <section class="grp" id="grpUpdates" style="display:none">
+      <h4>Updates</h4>
+      <label class="chk"><input type="checkbox" id="updPause"> Pause updates</label>
+      <p class="hint" id="updNote" style="margin:4px 0 6px"></p>
+      <div class="btnrow">
+        <button class="ghost" id="updCheck">Check now</button>
+        <button class="ghost" id="updUnskip" style="display:none">Un-skip version</button>
+        <button class="ghost" id="updUnpin" style="display:none">Use the website page again</button>
+      </div>
+    </section>
+
+    <section class="grp">
+      <h4>Arrange selected windows</h4>
+      <div class="btnrow" id="alignBar">
+        <button class="al" data-a="left" title="Align left">&#8676;</button>
+        <button class="al" data-a="hcenter" title="Centre across">&#8703;</button>
+        <button class="al" data-a="right" title="Align right">&#8677;</button>
+        <button class="al" data-a="top" title="Align top">&#8673;</button>
+        <button class="al" data-a="vcenter" title="Centre down">&#8691;</button>
+        <button class="al" data-a="bottom" title="Align bottom">&#8675;</button>
+        <button class="al" data-a="hdist" title="Space evenly across">&#8596;</button>
+        <button class="al" data-a="vdist" title="Space evenly down">&#8597;</button>
+      </div>
+      <label class="sw"><input type="checkbox" id="alignPage"><span>Align to the screen</span></label>
+      <p class="hint">Shift-click windows to select more than one. Arrow keys nudge, Alt plus arrows resizes.</p>
+    </section>
+
+    <section class="grp">
+      <h4>Lock</h4>
+      <label class="sw"><input type="checkbox" id="lockUi"><span>Lock layout and settings</span></label>
+    </section>
+  </div>
+</aside>
+
+<div id="workspace">
+  <section class="win" id="win-timer" style="left:16px;top:16px;width:330px;height:200px">
+    <header><span class="name">Speaker timer</span><button class="clearbg" title="Toggle panel background">&#9635;</button><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body">
+      <div class="timer">
+        <div class="time" id="time">--:--</div>
+        <div class="sub" id="tSource">Waiting for the speaker timer</div>
+        <div class="row" id="progRow" style="margin-top:6px">
+          <button class="prog on" data-prog="auto">Auto</button>
+          <button class="prog" data-prog="0">P1</button>
+          <button class="prog" data-prog="1">P2</button>
+          <button class="prog" data-prog="2">P3</button>
+          <button class="prog" data-prog="3">P4</button>
+        </div>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-arrows" style="left:16px;top:226px;width:330px;height:200px">
+    <header><span class="name">Cue lights</span><button class="clearbg" title="Toggle panel background">&#9635;</button><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body">
+      <div class="arrows">
+        <svg viewBox="0 0 100 100" role="img" aria-label="Back cue" id="arrowBack" class="cue-arrow back style-classic"></svg>
+        <svg viewBox="0 0 100 100" role="img" aria-label="Next cue" id="arrowNext" class="cue-arrow next style-classic"></svg>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-remote" style="left:420px;top:60px;width:380px;height:460px">
+    <header><span class="name">Remote link</span><button class="mini" title="Minimize">&minus;</button></header>
+    <div class="body" id="remote">
+      <div class="row" style="justify-content:flex-start;gap:6px;align-items:center">
+        <input id="dbUrl" type="url" placeholder="Firebase database URL" spellcheck="false" readonly
+               title="This is the database the console writes to — not the link you send"
+               style="flex:1;min-width:0;opacity:.55;cursor:default">
+        <button id="dbEdit" class="ghost" style="flex:none" title="Change the database">Change</button>
+      </div>
+      <p style="margin:2px 0 6px;color:var(--dim);font-size:11px">Database, not the link to send. The link is at the bottom.</p>
+      <input id="showName" type="text" placeholder="Show name, e.g. ballroom-a" spellcheck="false">
+      <input id="showPass" type="text" placeholder="Viewer passcode (optional)" spellcheck="false">
+      <div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-top:4px">
+        <label><input type="checkbox" class="vopt" data-k="tod" checked> Time of day</label>
+        <label><input type="checkbox" class="vopt" data-k="timer" checked> Timer</label>
+        <label><input type="checkbox" class="vopt" data-k="arrows" checked> Arrows</label>
+        <label><input type="checkbox" class="vopt" data-k="extras" checked> Now / next</label>
+        <label><input type="checkbox" class="vopt" data-k="detail"> Timer detail</label>
+        <label><input type="checkbox" class="vopt" data-k="clear"> Transparent</label>
+      </div>
+      <div class="row" style="justify-content:flex-start;margin-top:8px">
+        <label style="min-width:84px">Viewer site</label>
+        <input id="viewerBase" style="flex:1;min-width:200px" placeholder="https://timer-xi-red.vercel.app/">
+      </div>
+      <div class="row" style="justify-content:flex-start;margin-top:8px">
+        <button id="copyLink">Copy link</button>
+        <button id="openLink">Open</button>
+        <button id="newLink">New link</button>
+      </div>
+      <p id="shareState">Not sharing.</p>
+      <div id="link" style="word-break:break-all;background:#0B1016;border:1px solid var(--line);
+        border-radius:6px;padding:8px;font-size:12px"></div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-msg" style="left:420px;top:120px;width:420px;height:250px">
+    <header><span class="name">Message</span><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body" id="msgBody">
+      <div id="msgShow" class="msgshow"></div>
+      <div id="msgEdit">
+        <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">
+          <button class="quick">Wrap up</button>
+          <button class="quick">2 minutes</button>
+          <button class="quick">Time is up</button>
+          <button class="quick">Slow down</button>
+          <button class="quick">Repeat the question</button>
+          <button class="quick">Check your mic</button>
+        </div>
+        <div class="row" style="justify-content:flex-start;margin-top:8px">
+          <input id="msgText" type="text" placeholder="Type a message" style="flex:1">
+          <button class="primary" id="msgSend">Send</button>
+          <button id="msgClear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-ros" style="left:460px;top:160px;width:460px;height:300px">
+    <header><span class="name">Run of show</span><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body" id="rosBody">
+      <div id="rosPace" class="rospace">No schedule yet</div>
+      <div id="rosList"></div>
+      <div class="row" style="justify-content:flex-start;margin-top:8px">
+        <input id="rosName" type="text" placeholder="Segment name" style="flex:1">
+        <input id="rosMins" type="text" placeholder="min" style="width:64px">
+        <button id="rosAdd">Add</button>
+      </div>
+      <div class="row" style="justify-content:flex-start;margin-top:6px">
+        <button class="primary" id="rosStart">Start first</button>
+        <button id="rosNext">Next segment</button>
+        <button id="rosStop">Stop</button>
+        <button id="rosExport">Export report</button>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-clock" style="left:16px;top:436px;width:330px;height:200px">
+    <header><span class="name">Time of day</span><button class="clearbg" title="Toggle panel background">&#9635;</button><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body">
+      <div class="timer">
+        <div class="time" id="tod">--:--</div>
+        <div id="todFace" style="display:none;flex:1;min-height:0;align-items:center;justify-content:center">
+          <svg viewBox="0 0 100 100" style="height:100%;width:100%;max-height:100%">
+            <circle cx="50" cy="50" r="47" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+            <g id="todTicks"></g>
+            <line id="todHour" x1="50" y1="50" x2="50" y2="28" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+            <line id="todMin" x1="50" y1="50" x2="50" y2="16" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round"/>
+            <line id="todSec" x1="50" y1="56" x2="50" y2="12" stroke="var(--red)" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="2.4" fill="var(--text)"/>
+          </svg>
+        </div>
+        <div class="sub">
+          <button id="todMode" style="padding:3px 9px;font-size:12px">Analog</button>
+          <button id="todFormat" style="padding:3px 9px;font-size:12px">24 hour</button>
+          <button id="todSeconds" style="padding:3px 9px;font-size:12px">Hide seconds</button>
+        </div>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-next" style="left:120px;top:200px;width:320px;height:200px">
+    <header><span class="name">Next arrow</span><button class="clearbg" title="Toggle panel background">&#9635;</button><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body"><div class="solo"><svg viewBox="0 0 100 100" role="img" aria-label="Next cue" class="cue-arrow next style-classic"></svg></div></div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-back" style="left:460px;top:200px;width:320px;height:200px">
+    <header><span class="name">Back arrow</span><button class="clearbg" title="Toggle panel background">&#9635;</button><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body"><div class="solo"><svg viewBox="0 0 100 100" role="img" aria-label="Back cue" class="cue-arrow back style-classic"></svg></div></div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-rlayout" style="left:356px;top:16px;width:900px;height:620px">
+    <header><span class="name">Screen builder</span><button class="mini" title="Minimize">&minus;</button><button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body" id="rlBody">
+      <div id="rlTop">
+        <label>Building
+          <select id="rlTarget">
+            <option value="show">Show view</option>
+            <option value="remote">Remote screen</option>
+          </select>
+        </label>
+        <span id="rlAlignBar" style="display:flex;align-items:center;gap:3px">
+          <span style="color:var(--dim);margin-right:2px">Align</span>
+          <button class="ghost ral" data-a="left"   title="Align left edges">&#8676;</button>
+          <button class="ghost ral" data-a="hcent"  title="Centre across">&#8596;</button>
+          <button class="ghost ral" data-a="right"  title="Align right edges">&#8677;</button>
+          <button class="ghost ral" data-a="top"    title="Align top edges">&#8673;</button>
+          <button class="ghost ral" data-a="vcent"  title="Centre down">&#8597;</button>
+          <button class="ghost ral" data-a="bottom" title="Align bottom edges">&#8675;</button>
+          <span style="color:var(--dim);margin:0 2px 0 6px">Spread</span>
+          <button class="ghost ral" data-a="hdist" title="Even gaps across (needs 3)">&#8942;&#8942;</button>
+          <button class="ghost ral" data-a="vdist" title="Even gaps down (needs 3)">&#8943;</button>
+          <button class="ghost ral" data-a="width" title="Match widths">&#8660;</button>
+          <button class="ghost ral" data-a="height" title="Match heights">&#8661;</button>
+        </span>
+        <label>Preset
+          <select id="rlPreset">
+            <option value="">—</option>
+            <option value="greenroom">Green room</option>
+            <option value="confidence">Confidence monitor</option>
+            <option value="clock">Clean clock</option>
+            <option value="board">Full board</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="rlSnap" checked> Snap</label>
+        <label>Arrows
+          <select id="rlArrowStyle">
+            <option value="same">Same as console</option>
+            <option value="classic">Classic</option>
+            <option value="chase">Chase</option>
+            <option value="star">Stars</option>
+            <option value="pointer">Finger</option>
+            <option value="bulbs">Bulbs</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="rlStacked"> Stacked</label>
+        <span style="display:flex;align-items:center;gap:4px">Background
+          <button class="swatch rlsw" data-color="#000000" title="Black" style="background:#000"></button>
+          <button class="swatch rlsw" data-color="#101520" title="Dark" style="background:#101520"></button>
+          <button class="swatch rlsw" data-color="#00B140" title="Chroma green" style="background:#00B140"></button>
+          <button class="swatch rlsw" data-color="#0047BB" title="Chroma blue" style="background:#0047BB"></button>
+          <input class="swatch" type="color" id="rlBgCustom" value="#000000" title="Pick any colour">
+          <label for="rlBgFile" class="pill" style="padding:2px 8px;cursor:pointer">Photo<input id="rlBgFile" type="file" accept="image/*" hidden></label>
+        </span>
+        <span id="rlBgAdjust" style="display:none;align-items:center;gap:6px">
+          <select id="rlBgFit">
+            <option value="cover">Fill</option>
+            <option value="contain">Fit</option>
+            <option value="stretch">Stretch</option>
+          </select>
+          <label>Zoom <input type="range" id="rlBgZoom" min="50" max="300" value="100" style="width:80px"></label>
+          <label>X <input type="range" id="rlBgX" min="0" max="100" value="50" style="width:60px"></label>
+          <label>Y <input type="range" id="rlBgY" min="0" max="100" value="50" style="width:60px"></label>
+        </span>
+        <button id="rlPreview">Open preview</button>
+      </div>
+
+      <div id="rlMain">
+        <div id="rlStageWrap"><div id="rlStage"></div></div>
+        <div id="rlSide">
+          <div id="rlElements"></div>
+          <div id="rlInspector"><p class="hint">Select an element on the screen to adjust it.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-debug" style="left:200px;top:100px;width:470px;height:420px">
+    <header><span class="name">Dongles</span><button class="mini" title="Minimize">&minus;</button></header>
+    <div class="body">
+      <div id="debug" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.7">No dongles connected.</div>
+      <div class="row" style="justify-content:flex-start;margin-top:10px;flex-wrap:wrap;gap:8px">
+        <label><input type="checkbox" id="rawOn"> Show raw data</label>
+        <label><input type="checkbox" id="rawDedupe" checked> Hide repeats</label>
+        <button id="rawClear">Clear</button>
+        <button id="rawCopy">Copy</button>
+      </div>
+      <pre id="rawOut" style="display:none;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
+        line-height:1.5;white-space:pre-wrap;word-break:break-all;background:#0B1016;border:1px solid var(--line);
+        border-radius:6px;padding:8px;margin-top:8px;max-height:240px;overflow:auto"></pre>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <section class="win" id="win-help" data-min="1" style="left:70px;top:70px;width:560px;height:560px;display:none">
+    <header><span class="name">Help</span><button class="mini" title="Minimize">&minus;</button></header>
+    <div class="body">
+      <div id="helpBody" style="font-size:13px;line-height:1.65">
+
+        <div id="helpVersion" style="background:#0B1016;border:1px solid var(--line);border-radius:6px;
+          padding:8px 10px;margin:0 0 12px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px"></div>
+
+        <h3 style="margin:0 0 6px;font-size:14px">Getting the hardware connected</h3>
+        <p style="margin:0 0 4px">Plug the DSAN dongle into USB, and run the Cat-5 from the Limitimer or
+        PerfectCue into it. Then press <strong>Connect</strong> in the top bar.</p>
+        <p style="margin:0 0 10px">The newer VC-2000-2 appears as two ports, one for the timer and one for cues,
+        so press Connect a second time to pick up the other. The app works out which is which on its own by
+        listening for a few seconds. After the first time it reconnects by itself on every launch.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">Reading the top bar</h3>
+        <p style="margin:0 0 10px">The three dots are <strong>Cues</strong>, <strong>Timer</strong> and
+        <strong>Link</strong>. Grey means nothing is arriving, green means data is flowing. Link refers to the
+        remote viewer, not the hardware.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">Putting a clock on a monitor</h3>
+        <p style="margin:0 0 10px">Press <strong>Show view</strong>, choose what to display, and pick a monitor.
+        You can show the speaker timer, the cue arrows, or both side by side or stacked.
+        <strong>F</strong> toggles full screen and <strong>Escape</strong> leaves it.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">Sending a view to someone else</h3>
+        <p style="margin:0 0 10px">Open the <strong>Remote link</strong> window, tick what the viewer should see,
+        and press <strong>Copy link</strong>. Anyone with that link sees the same clock and arrows on a phone or
+        laptop. <strong>New link</strong> makes a fresh address and retires the old one. A passcode can be set so
+        the link only opens for someone who has it.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">Arranging the screen</h3>
+        <p style="margin:0 0 10px">Drag any window by its title bar or its body, and resize from the bottom-right
+        corner. <strong>Windows</strong> shows and hides panels. Save an arrangement under a name with
+        <strong>Save as…</strong> and switch between them from the Layout box. <strong>Lock</strong> freezes
+        everything so nothing moves by accident once a show is running.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">During a show</h3>
+        <p style="margin:0 0 10px">The timer mirrors whatever the Limitimer is doing, including the warning and
+        red times set on the unit itself. <strong>Run of show</strong> tracks your segments and shows whether
+        you are ahead or behind. <strong>Message</strong> puts a line of text on the speaker's screen — the
+        preset buttons are one tap, or type your own.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">When something is wrong</h3>
+        <p style="margin:0 0 4px"><strong>No arrows or no clock:</strong> open <strong>Dongles</strong>. It shows
+        each connected device, whether data is arriving, and lets you force which is the timer and which is the
+        cue system if it guessed wrong.</p>
+        <p style="margin:0 0 4px"><strong>"Port is busy":</strong> another program has the dongle. Close any
+        browser tab or second copy of this app that might be using it; the console retries by itself every few
+        seconds.</p>
+        <p style="margin:0 0 10px"><strong>Nothing at all:</strong> unplug the dongle, wait five seconds and plug
+        it back in, leaving this panel open. It reconnects on its own.</p>
+
+        <h3 style="margin:14px 0 6px;font-size:14px">Updates</h3>
+        <p style="margin:0 0 10px">The app updates itself whenever it has internet, and asks before installing so
+        it never interrupts a show. With no internet it runs happily on the version it already has.
+        <strong>Ctrl+Shift+B</strong> goes back to the version built into the app if an update ever misbehaves.</p>
+
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
+  <div id="dock"></div>
+</div>
+
+<script>
+const BUILD = 108;
+
+// A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
+// adopts this arrangement once on its next launch; after that the operator can
+// move things freely and it is not forced again until the stamp changes.
+// Press "Copy this layout" in Settings to produce a replacement block.
+const LAYOUT_STAMP = 1;
+const FORCED_LAYOUT = {
+  'win-timer':   { left: '16px',  top: '16px',  width: '330px', height: '200px' },
+  'win-arrows':  { left: '16px',  top: '226px', width: '330px', height: '200px' },
+  'win-clock':   { left: '16px',  top: '436px', width: '330px', height: '200px' },
+  'win-rlayout': { left: '356px', top: '16px',  width: '900px', height: '620px' },
+  'win-remote':  { left: '420px', top: '60px',  width: '380px', height: '460px', min: true },
+  'win-msg':     { left: '420px', top: '120px', width: '420px', height: '250px', min: true },
+  'win-ros':     { left: '460px', top: '160px', width: '460px', height: '300px', min: true },
+  'win-debug':   { left: '200px', top: '100px', width: '470px', height: '420px', min: true },
+  'win-next':    { left: '120px', top: '200px', width: '320px', height: '200px', min: true },
+  'win-back':    { left: '460px', top: '200px', width: '320px', height: '200px', min: true },
+  'win-help':    { left: '70px',  top: '70px',  width: '560px', height: '560px', min: true }
+};
+// the desktop app passes its own version in; a browser tab just shows the build
+(function () {
+  const el = document.getElementById('brandVer');
+  if (!el) return;
+  const appVer = new URLSearchParams(location.search).get('v');
+  el.textContent = appVer ? `v${appVer} · b${BUILD}` : `b${BUILD}`;
+  el.title = appVer ? `App version ${appVer}, console build ${BUILD}` : `Console build ${BUILD}`;
+})();
+const VID = 0x0483, PID = 0x101a;
+// DSAN dongles have shown up under more than one product id
+const isDsan = d => d.vendorId === VID && (d.productId === 0x101a || d.productId === 0x2080 ||
+  /dsan|videoclock/i.test((d.productName || '') + (d.manufacturerName || '')));
+const DEBOUNCE_MS = 10;
+const params = new URLSearchParams(location.search);
+const popoutPanel = params.get('panel');
+const channel = new BroadcastChannel('tcg-cue-console');
+
+const state = {
+  slide: 0, total: 0, lastCue: null, lastCueAt: null,
+  connected: false, timerConnected: false, live: null
+};
+
+const $ = id => document.getElementById(id);
+function on(id, ev, fn) { const el = $(id); if (el) el.addEventListener(ev, fn); }
+const pad = n => String(n).padStart(2, '0');
+const clockOf = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+function duration(ms) { if (ms == null) return '—'; const s = Math.round(ms / 1000); return s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${pad(s%60)}s`; }
+function escapeHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function fmtTime(sec) { const a = Math.abs(Math.round(sec)); return `${sec < 0 ? '+' : ''}${Math.floor(a/60)}:${pad(a%60)}`; }
+
+let showKey = null, sharing = false, lastPublish = 0, publishTimer = null;
+
+/* ---------- Pop-out windows ---------- */
+if (popoutPanel) {
+  document.body.classList.add('popout');
+  if (popoutPanel === 'combo') {
+    document.body.classList.add('combo');
+    if (params.get('vertical') === '1') document.body.classList.add('vertical');
+  }
+  const goFull = () => { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
+  if (params.get('full') === '1') {
+    setTimeout(() => goFull(), 150);
+    const once = () => { goFull(); window.removeEventListener('click', once); };
+    window.addEventListener('click', once);
+  }
+  document.addEventListener('dblclick', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else goFull();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else goFull();
+    }
+  });
+  let popRenderTimer = null;
+  const keep = popoutPanel === 'combo' ? ['win-timer', 'win-arrows'] : ['win-' + popoutPanel];
+  document.querySelectorAll('.win').forEach(w => { if (!keep.includes(w.id)) w.remove(); });
+  channel.addEventListener('message', e => {
+    if (!e.data) return;
+    if (e.data.type === 'state') {
+      Object.assign(state, e.data.state);
+      if (typeof e.data.message === 'string') { message = e.data.message; renderMessage(); }
+      // a redraw in the middle of an arrow flash wipes it, so wait it out
+      const since = Date.now() - lastPulseAt;
+      if (since < 700) {
+        clearTimeout(popRenderTimer);
+        popRenderTimer = setTimeout(() => { try { render(); } catch {} }, 700 - since);
+      } else render();
+    }
+    else if (e.data.type === 'cue') { state.lastCue = { at: Date.now(), type: e.data.cue }; pulse(e.data.cue); }
+  });
+  channel.postMessage({ type: 'hello' });
+}
+document.querySelectorAll('.pop').forEach(btn => btn.addEventListener('click', () => {
+  const id = btn.closest('.win').id.replace('win-', '');
+  window.open(`${location.pathname}?panel=${id}`, `cue-${id}`, 'width=640,height=460');
+}));
+function broadcast() {
+  if (popoutPanel) return;
+  channel.postMessage({ type: 'state', state, message });
+  pushView();
+  if (typeof pushFeed === 'function') pushFeed();
+}
+channel.addEventListener('message', e => {
+  if (popoutPanel || !e.data) return;
+  if (e.data.type === 'hello') broadcast();
+  else if (e.data.type === 'hello-view') pushView(true);
+});
+if (!popoutPanel) setInterval(broadcast, 5000);
+
+/* ---------- Saved settings ---------- */
+let layoutForced = false;
+function loadSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('cue-console') || '{}');
+    // A new shipped layout wins once, then the operator's own choices take over.
+    const forcing = !popoutPanel && FORCED_LAYOUT && saved.layoutStamp !== LAYOUT_STAMP;
+    const useLayout = forcing ? FORCED_LAYOUT : saved.layout;
+    if (forcing) layoutForced = true;
+    if (!popoutPanel && useLayout) {
+      for (const [id, box] of Object.entries(useLayout)) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (box.left) el.style.left = box.left;
+        if (box.top) el.style.top = box.top;
+        if (box.width) el.style.width = box.width;
+        if (box.height) el.style.height = box.height;
+        if (box.clear) el.classList.add('clear');
+        if (box.min) minimize(el, true);
+      }
+    }
+    if (typeof saved.slide === 'number') state.slide = saved.slide;
+    if ($('dbUrl')) $('dbUrl').value = saved.dbUrl || DEFAULT_DB;
+    if (saved.showName && $('showName')) $('showName').value = saved.showName;
+    if (saved.showPass && $('showPass')) $('showPass').value = saved.showPass;
+    if (saved.viewerOpts) document.querySelectorAll('.vopt').forEach(c => {
+      if (saved.viewerOpts[c.dataset.k] !== undefined) c.checked = !!saved.viewerOpts[c.dataset.k];
+    });
+    if (saved.arrowStyle) arrowStyle = saved.arrowStyle;
+    if (typeof saved.arrowStacked === 'boolean') arrowStacked = saved.arrowStacked;
+    if (typeof saved.soundOn === 'boolean') soundOn = saved.soundOn;
+    if (typeof saved.stopAtZero === 'boolean') stopAtZero = saved.stopAtZero;
+    if (saved.selectedProgram !== undefined) selectedProgram = saved.selectedProgram;
+    if (typeof saved.flashAtZero === 'boolean') flashAtZero = saved.flashAtZero;
+    if (typeof saved.showDetails === 'boolean') showDetails = saved.showDetails;
+    if (typeof saved.message === 'string') message = saved.message;
+    if (saved.ros && Array.isArray(saved.ros.items)) ros = Object.assign({ items: [], current: -1, startedAt: null }, saved.ros, { startedAt: null, current: -1 });
+    if (typeof saved.locked === 'boolean') locked = saved.locked;
+    if (saved.rlayout) Object.keys(saved.rlayout).forEach(k => { if (layouts.remote[k]) layouts.remote[k] = Object.assign(layouts.remote[k], saved.rlayout[k]); });
+    if (saved.layouts) ['remote', 'show'].forEach(t => {
+      if (!saved.layouts[t]) return;
+      Object.keys(saved.layouts[t]).forEach(k => {
+        if (layouts[t][k]) layouts[t][k] = Object.assign(layouts[t][k], saved.layouts[t][k]);
+      });
+    });
+    if (saved.bgs) ['remote', 'show'].forEach(t => { if (saved.bgs[t]) bgs[t] = saved.bgs[t]; });
+    else if (saved.rlBg) bgs.remote = saved.rlBg;
+    if (saved.arrowOpts) ['remote', 'show'].forEach(t => { if (saved.arrowOpts[t]) arrowOpts[t] = saved.arrowOpts[t]; });
+    else if (saved.rlArrow) arrowOpts.remote = { style: saved.rlArrow, stacked: !!saved.rlStacked };
+    rlTarget = saved.rlTarget === 'remote' ? 'remote' : 'show';
+    rlayout = layouts[rlTarget];
+    rlBg = bgs[rlTarget];
+    if ($('rlTarget')) $('rlTarget').value = rlTarget;
+    const aNow = arrowOpts[rlTarget] || { style: 'same', stacked: false };
+    if ($('rlArrowStyle')) $('rlArrowStyle').value = aNow.style;
+    if ($('rlStacked')) $('rlStacked').checked = !!aNow.stacked;
+    if (typeof saved.clock24 === 'boolean') clock24 = saved.clock24;
+    if (typeof saved.clockSeconds === 'boolean') clockSeconds = saved.clockSeconds;
+    if (typeof saved.clockAnalog === 'boolean') clockAnalog = saved.clockAnalog;
+    if (saved.showPanel && $('showPanel')) $('showPanel').value = saved.showPanel;
+    if (saved.camUrl && $('camUrl')) $('camUrl').value = saved.camUrl;
+    if (saved.camMode && $('camMode')) $('camMode').value = saved.camMode;
+    if (saved.showKey) showKey = saved.showKey;
+    const bg = readBg();
+    applyBackground(bg, false);
+  } catch {}
+}
+function clampWindows() {
+  const ws = $('workspace');
+  if (!ws) return;
+  const W = ws.clientWidth, H = ws.clientHeight;
+  document.querySelectorAll('.win').forEach(el => {
+    if (el.dataset.min === '1') return;
+    const w = Math.min(el.offsetWidth, W - 20);
+    const h = Math.min(el.offsetHeight, H - 20);
+    if (el.offsetWidth > W - 20) el.style.width = w + 'px';
+    if (el.offsetHeight > H - 20) el.style.height = h + 'px';
+    const left = parseFloat(el.style.left) || 0;
+    const top = parseFloat(el.style.top) || 0;
+    el.style.left = Math.max(60 - w, Math.min(left, W - 60)) + 'px';
+    el.style.top = Math.max(0, Math.min(top, H - 34)) + 'px';
+  });
+}
+window.addEventListener('resize', () => { clampWindows(); });
+
+function save() {
+  if (popoutPanel) return;
+  try {
+    const layout = {};
+    document.querySelectorAll('.win').forEach(w => {
+      layout[w.id] = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height,
+                       min: w.dataset.min === '1', clear: w.classList.contains('clear') };
+    });
+    localStorage.setItem('cue-console', JSON.stringify({ layout, slide: state.slide, arrowStyle, arrowStacked, soundOn, stopAtZero, flashAtZero, showDetails, clock24, clockSeconds, clockAnalog,
+      layoutStamp: LAYOUT_STAMP,
+      showPanel: $('showPanel') ? $('showPanel').value : 'timer', selectedProgram, message, ros, locked, rlayout, rlBg,
+      layouts, bgs, rlTarget,
+      arrowOpts: (function () { readArrowOpts(); return arrowOpts; })(),
+      rlArrow: $('rlArrowStyle') ? $('rlArrowStyle').value : 'same',
+      rlStacked: $('rlStacked') ? $('rlStacked').checked : false,
+      camUrl: $('camUrl') ? $('camUrl').value.trim() : '', camMode: $('camMode') ? $('camMode').value : 'snapshot',
+      dbUrl: $('dbUrl') ? $('dbUrl').value.trim() : '', showKey,
+      showName: $('showName') ? $('showName').value.trim() : '',
+      showPass: $('showPass') ? $('showPass').value.trim() : '', viewerOpts: viewerOptions() }));
+  } catch {}
+}
+
+/* ---------- Arrow styles ---------- */
+const arrowIdPrefix = 'arrow';
+const ARROW_STYLES = {
+  classic: '<polygon class="shape" points="8,10 8,90 94,50"/>',
+  chase: ['<g class="ch1" transform="translate(0,0)"><path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/></g>',
+          '<g class="ch2" transform="translate(25,0)"><path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/></g>',
+          '<g class="ch3" transform="translate(50,0)"><path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/></g>'].join(''),
+  star: '<polygon class="shape" points="50,5 61,37 95,37 67,57 78,92 50,71 22,92 33,57 5,37 39,37"/>',
+  pointer: '<text class="shape" x="50" y="52" text-anchor="middle" dominant-baseline="central">\u{1F449}</text>',
+  bulbs: '<g class="b1"><circle cx="8" cy="9.2" r="6.4"/><circle class="gloss" cx="6.2" cy="7.2" r="2.1"/><circle cx="8" cy="22.8" r="6.4"/><circle class="gloss" cx="6.2" cy="20.8" r="2.1"/><circle cx="8" cy="36.4" r="6.4"/><circle class="gloss" cx="6.2" cy="34.4" r="2.1"/><circle cx="8" cy="50.0" r="6.4"/><circle class="gloss" cx="6.2" cy="48.0" r="2.1"/><circle cx="8" cy="63.6" r="6.4"/><circle class="gloss" cx="6.2" cy="61.6" r="2.1"/><circle cx="8" cy="77.2" r="6.4"/><circle class="gloss" cx="6.2" cy="75.2" r="2.1"/><circle cx="8" cy="90.8" r="6.4"/><circle class="gloss" cx="6.2" cy="88.8" r="2.1"/></g><g class="b2"><circle cx="22" cy="16.0" r="6.4"/><circle class="gloss" cx="20.2" cy="14.0" r="2.1"/><circle cx="22" cy="29.6" r="6.4"/><circle class="gloss" cx="20.2" cy="27.6" r="2.1"/><circle cx="22" cy="43.2" r="6.4"/><circle class="gloss" cx="20.2" cy="41.2" r="2.1"/><circle cx="22" cy="56.8" r="6.4"/><circle class="gloss" cx="20.2" cy="54.8" r="2.1"/><circle cx="22" cy="70.4" r="6.4"/><circle class="gloss" cx="20.2" cy="68.4" r="2.1"/><circle cx="22" cy="84.0" r="6.4"/><circle class="gloss" cx="20.2" cy="82.0" r="2.1"/></g><g class="b3"><circle cx="36" cy="22.8" r="6.4"/><circle class="gloss" cx="34.2" cy="20.8" r="2.1"/><circle cx="36" cy="36.4" r="6.4"/><circle class="gloss" cx="34.2" cy="34.4" r="2.1"/><circle cx="36" cy="50.0" r="6.4"/><circle class="gloss" cx="34.2" cy="48.0" r="2.1"/><circle cx="36" cy="63.6" r="6.4"/><circle class="gloss" cx="34.2" cy="61.6" r="2.1"/><circle cx="36" cy="77.2" r="6.4"/><circle class="gloss" cx="34.2" cy="75.2" r="2.1"/></g><g class="b4"><circle cx="50" cy="29.6" r="6.4"/><circle class="gloss" cx="48.2" cy="27.6" r="2.1"/><circle cx="50" cy="43.2" r="6.4"/><circle class="gloss" cx="48.2" cy="41.2" r="2.1"/><circle cx="50" cy="56.8" r="6.4"/><circle class="gloss" cx="48.2" cy="54.8" r="2.1"/><circle cx="50" cy="70.4" r="6.4"/><circle class="gloss" cx="48.2" cy="68.4" r="2.1"/></g><g class="b5"><circle cx="64" cy="36.4" r="6.4"/><circle class="gloss" cx="62.2" cy="34.4" r="2.1"/><circle cx="64" cy="50.0" r="6.4"/><circle class="gloss" cx="62.2" cy="48.0" r="2.1"/><circle cx="64" cy="63.6" r="6.4"/><circle class="gloss" cx="62.2" cy="61.6" r="2.1"/></g><g class="b6"><circle cx="78" cy="43.2" r="6.4"/><circle class="gloss" cx="76.2" cy="41.2" r="2.1"/><circle cx="78" cy="56.8" r="6.4"/><circle class="gloss" cx="76.2" cy="54.8" r="2.1"/></g><g class="b7"><circle cx="92" cy="50.0" r="6.4"/><circle class="gloss" cx="90.2" cy="48.0" r="2.1"/></g>'
+};
+const ARROW_BOXES = { classic: '8 10 86 80', chase: '0 12 98 76', bulbs: '1 2 98 96', star: '4 4 92 90', pointer: '0 0 100 100' };
+const ARROW_NAMES = { classic: 'Classic', chase: 'Chase', star: 'Stars', pointer: 'Finger', bulbs: 'Bulbs' };
+function applyLayout(on) {
+  document.querySelectorAll('.arrows').forEach(row => {
+    row.classList.toggle('stacked', !!on);
+    const next = row.querySelector('.cue-arrow.next');
+    const back = row.querySelector('.cue-arrow.back');
+    if (!next || !back) return;
+    if (on) row.prepend(next); else row.prepend(back);
+  });
+}
+
+function paintArrows(style) {
+  const s = ARROW_STYLES[style] ? style : 'classic';
+  document.querySelectorAll('.cue-arrow').forEach(svg => {
+    const dir = svg.classList.contains('back') ? 'back' : 'next';
+    const inner = ARROW_STYLES[s];
+    svg.innerHTML = dir === 'back'
+      ? `<g transform="scale(-1,1) translate(-100,0)">${inner}</g>`
+      : inner;
+    svg.setAttribute('class', `cue-arrow ${dir} style-${s}`);
+    svg.setAttribute('viewBox', ARROW_BOXES[s] || '0 0 100 100');
+  });
+}
+let arrowStyle = 'classic';
+let arrowStacked = false;
+let stopAtZero = false;
+let flashAtZero = false;
+let showDetails = false;
+
+/* ---------- Background ---------- */
+function readBg() {
+  try {
+    const raw = localStorage.getItem('cue-console-bg');
+    if (!raw) return null;
+    if (raw.startsWith('{')) return JSON.parse(raw);
+    return { type: 'image', value: raw };
+  } catch { return null; }
+}
+function applyBackground(bg, store) {
+  const layer = $('bgLayer');
+  if (!layer) return;
+  if (!bg) {
+    layer.style.backgroundImage = '';
+    layer.style.backgroundColor = '';
+  } else if (bg.type === 'color') {
+    layer.style.backgroundImage = '';
+    layer.style.backgroundColor = bg.value;
+  } else {
+    layer.style.backgroundColor = '';
+    layer.style.backgroundImage = `url(${bg.value})`;
+  }
+  document.querySelectorAll('.swatch:not(.rlsw)').forEach(b => {
+    b.classList.toggle('on', !!bg && bg.type === 'color' && b.dataset.color === bg.value);
+  });
+  if (store) {
+    try {
+      if (bg) localStorage.setItem('cue-console-bg', JSON.stringify(bg));
+      else localStorage.removeItem('cue-console-bg');
+    } catch {}
+  }
+}
+
+/* ---------- Selection, keyboard nudging, alignment ---------- */
+let selection = [];
+function setSelection(list) {
+  document.querySelectorAll('.win.active').forEach(w => w.classList.remove('active'));
+  selection = list.filter(Boolean);
+  selection.forEach(w => w.classList.add('active'));
+  if (selection.length) selection[selection.length - 1].style.zIndex = ++z;
+}
+function box(w) {
+  return { left: parseFloat(w.style.left) || 0, top: parseFloat(w.style.top) || 0,
+           width: w.offsetWidth, height: w.offsetHeight };
+}
+function place(w, left, top) {
+  w.style.left = Math.round(left) + 'px';
+  w.style.top = Math.round(top) + 'px';
+}
+
+if (!popoutPanel) {
+  document.addEventListener('pointerdown', e => {
+    const win = e.target.closest('.win');
+    if (win) {
+      if (e.shiftKey || e.metaKey || e.ctrlKey) {
+        setSelection(selection.includes(win) ? selection.filter(w => w !== win) : selection.concat(win));
+      } else if (!selection.includes(win)) {
+        setSelection([win]);
+      }
+    } else if (!e.target.closest('#bar, #dock')) setSelection([]);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (locked) return;
+    if (!selection.length) return;
+    if (e.target.closest('input, select, textarea')) return;
+    if (e.key === 'Escape') { setSelection([]); return; }
+    const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const dir = keys[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    selection.forEach(w => {
+      const b = box(w);
+      if (e.altKey) {
+        w.style.width = Math.max(110, b.width + dir[0] * step) + 'px';
+        w.style.height = Math.max(70, b.height + dir[1] * step) + 'px';
+      } else {
+        place(w, b.left + dir[0] * step, b.top + dir[1] * step);
+      }
+    });
+    save();
+  });
+
+  document.querySelectorAll('.al').forEach(btn => btn.addEventListener('click', () => {
+    const toPage = $('alignPage').checked;
+    let wins = selection.filter(w => w.dataset.min !== '1');
+    if (!wins.length) return;
+    const ws = $('workspace').getBoundingClientRect();
+    const boxes = wins.map(box);
+    const bounds = toPage
+      ? { l: 0, t: 0, r: ws.width, b: ws.height }
+      : { l: Math.min(...boxes.map(b => b.left)), t: Math.min(...boxes.map(b => b.top)),
+          r: Math.max(...boxes.map(b => b.left + b.width)), b: Math.max(...boxes.map(b => b.top + b.height)) };
+    const a = btn.dataset.a;
+
+    if (a === 'hdist' || a === 'vdist') {
+      if (wins.length < 3) return;
+      const horiz = a === 'hdist';
+      const sorted = wins.map((w, i) => ({ w, b: boxes[i] }))
+        .sort((x, y) => horiz ? x.b.left - y.b.left : x.b.top - y.b.top);
+      const first = sorted[0].b, last = sorted[sorted.length - 1].b;
+      const span = horiz ? (last.left - first.left) : (last.top - first.top);
+      const gap = span / (sorted.length - 1);
+      sorted.forEach((item, i) => {
+        if (horiz) place(item.w, first.left + gap * i, item.b.top);
+        else place(item.w, item.b.left, first.top + gap * i);
+      });
+      save();
+      return;
+    }
+
+    wins.forEach((w, i) => {
+      const b = boxes[i];
+      if (a === 'left') place(w, bounds.l, b.top);
+      if (a === 'right') place(w, bounds.r - b.width, b.top);
+      if (a === 'hcenter') place(w, (bounds.l + bounds.r) / 2 - b.width / 2, b.top);
+      if (a === 'top') place(w, b.left, bounds.t);
+      if (a === 'bottom') place(w, b.left, bounds.b - b.height);
+      if (a === 'vcenter') place(w, b.left, (bounds.t + bounds.b) / 2 - b.height / 2);
+    });
+    save();
+  }));
+}
+
+/* ---------- Named layouts ---------- */
+function currentLayout() {
+  const layout = {};
+  document.querySelectorAll('.win').forEach(w => {
+    layout[w.id] = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height,
+                     min: w.dataset.min === '1', clear: w.classList.contains('clear') };
+  });
+  return layout;
+}
+function readLayouts() {
+  try { return JSON.parse(localStorage.getItem('cue-console-layouts') || '{}'); } catch { return {}; }
+}
+function writeLayouts(all) {
+  try { localStorage.setItem('cue-console-layouts', JSON.stringify(all)); } catch {}
+}
+function fillLayoutList(selected) {
+  const sel = $('layoutPick');
+  if (!sel) return;
+  const all = readLayouts();
+  sel.innerHTML = '<option value="">—</option>' + Object.keys(all).sort()
+    .map(n => `<option value="${n}">${n}</option>`).join('');
+  if (selected) sel.value = selected;
+}
+function applyLayout2(layout) {
+  if (!layout) return;
+  $('dock').innerHTML = '';
+  document.querySelectorAll('.win').forEach(w => {
+    w.style.display = '';
+    w.dataset.min = '0';
+    w.classList.remove('clear');
+  });
+  for (const [id, box] of Object.entries(layout)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (box.left) el.style.left = box.left;
+    if (box.top) el.style.top = box.top;
+    if (box.width) el.style.width = box.width;
+    if (box.height) el.style.height = box.height;
+    if (box.clear) el.classList.add('clear');
+    if (box.min) minimize(el, true);
+  }
+  save();
+}
+
+/* ---------- Move, resize, minimize ---------- */
+let z = 10;
+function minimize(win, restoring) {
+  win.dataset.min = '1';
+  win.style.display = 'none';
+  const btn = document.createElement('button');
+  btn.textContent = win.querySelector('.name').textContent;
+  btn.addEventListener('click', () => {
+    win.style.display = '';
+    win.dataset.min = '0';
+    win.style.zIndex = ++z;
+    btn.remove();
+    save();
+  });
+  $('dock').append(btn);
+  if (!restoring) save();
+}
+
+if (!popoutPanel) {
+  document.querySelectorAll('.win').forEach(win => {
+    const head = win.querySelector('header');
+    const mini = win.querySelector('.mini');
+    if (mini) mini.addEventListener('click', () => minimize(win));
+    const startDrag = e => {
+      if (locked) return;
+      if (e.target.closest('button, select, input, label, a, textarea')) return;
+      // the remote screen builder and the camera view handle their own dragging
+      if (e.target.closest('#rlStage, #rlSide, #rlTop, #camView')) return;
+      if (e.button !== 0) return;
+      const ws = $('workspace').getBoundingClientRect();
+      const r = win.getBoundingClientRect();
+      const ox = e.clientX - r.left, oy = e.clientY - r.top;
+      const sx = e.clientX, sy = e.clientY;
+      let moved = false;
+      win.style.zIndex = ++z;
+      const target = e.currentTarget;
+      target.setPointerCapture(e.pointerId);
+      const move = ev => {
+        if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
+        moved = true;
+        win.dataset.dragged = '1';
+        document.body.classList.add('dragging');
+        head.style.cursor = 'grabbing';
+        // windows may hang off any edge; 40px stays on screen to grab
+        const x = Math.max(60 - r.width, Math.min(ev.clientX - ws.left - ox, ws.width - 60));
+        const y = Math.max(0, Math.min(ev.clientY - ws.top - oy, ws.height - 34));
+        win.style.left = Math.round(x) + 'px';
+        win.style.top = Math.round(y) + 'px';
+      };
+      const up = () => {
+        target.removeEventListener('pointermove', move);
+        target.removeEventListener('pointerup', up);
+        head.style.cursor = 'grab';
+        document.body.classList.remove('dragging');
+        if (moved) { save(); setTimeout(() => { win.dataset.dragged = '0'; }, 0); }
+      };
+      target.addEventListener('pointermove', move);
+      target.addEventListener('pointerup', up);
+    };
+    head.addEventListener('pointerdown', startDrag);
+    win.querySelector('.body').addEventListener('pointerdown', startDrag);
+
+    // Resize from any corner. The bottom-right one is the visible grip; the
+    // other three are invisible pads sitting over the corners.
+    const MIN_W = 180, MIN_H = 120;
+    const startResize = (handle, ex, ey) => handle.addEventListener('pointerdown', e => {
+      if (locked) return;
+      e.preventDefault();
+      e.stopPropagation();          // otherwise the window starts dragging too
+      const startL = win.offsetLeft, startT = win.offsetTop;
+      const startW = win.offsetWidth, startH = win.offsetHeight;
+      const sx = e.clientX, sy = e.clientY;
+      try { handle.setPointerCapture(e.pointerId); } catch {}
+      win.style.zIndex = ++z;
+      const move = ev => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        let w = startW, h = startH, l = startL, t = startT;
+        if (ex > 0) w = startW + dx;
+        if (ex < 0) { w = startW - dx; l = startL + dx; }
+        if (ey > 0) h = startH + dy;
+        if (ey < 0) { h = startH - dy; t = startT + dy; }
+        if (w < MIN_W) { if (ex < 0) l = startL + (startW - MIN_W); w = MIN_W; }
+        if (h < MIN_H) { if (ey < 0) t = startT + (startH - MIN_H); h = MIN_H; }
+        if (l < 0) { w += l; l = 0; }
+        if (t < 0) { h += t; t = 0; }
+        win.style.left = l + 'px';
+        win.style.top = t + 'px';
+        win.style.width = Math.max(MIN_W, w) + 'px';
+        win.style.height = Math.max(MIN_H, h) + 'px';
+      };
+      const up = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        save();
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up);
+    });
+
+    const grip = win.querySelector('.grip');
+    if (grip) startResize(grip, 1, 1);
+    [['nw', -1, -1], ['ne', 1, -1], ['sw', -1, 1]].forEach(([dir, ex, ey]) => {
+      let pad = win.querySelector('.rsz.' + dir);
+      if (!pad) {
+        pad = document.createElement('div');
+        pad.className = 'rsz ' + dir;
+        win.append(pad);
+      }
+      startResize(pad, ex, ey);
+    });
+  });
+}
+
+/* ---------- Rendering ---------- */
+function renderTimer() {
+  const el = $('time');
+  if (!el) return;
+  const live = state.live;
+  const src = $('tSource');
+  if (!live) {
+    el.textContent = '--:--';
+    el.className = 'time';
+    document.querySelectorAll('#win-timer .timer').forEach(t => t.classList.remove('flashing'));
+    if (src) src.textContent = state.timerConnected ? 'Connected, waiting for data' : 'Waiting for the speaker timer';
+    return;
+  }
+  let left = live.total - live.elapsed;
+  const over = left < 0;
+  if (stopAtZero && over) left = 0;
+  el.textContent = fmtTime(left);
+  const blinkNow = flashAtZero && left <= 0;
+  el.className = 'time ' + (left <= 0 ? (blinkNow ? 'red over' : 'red') : left <= live.yellow ? 'amber' : 'green');
+  document.querySelectorAll('#win-timer .timer').forEach(t => t.classList.toggle('flashing', left <= 0 && flashAtZero));
+  const tags = (live.blink ? ' · BLINK' : '') + (live.beep ? ' · BEEP' : '');
+  if (src) src.textContent = `Program ${live.program} · set ${fmtTime(live.total)} · yellow at ${fmtTime(live.yellow)} · ${live.running ? 'running' : 'stopped'}${tags}`;
+  document.querySelectorAll('.prog').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.prog === String(selectedProgram));
+    btn.classList.toggle('live', btn.dataset.prog === String(autoProgram));
+    if (state.programs && btn.dataset.prog !== 'auto') {
+      const p = state.programs[Number(btn.dataset.prog)];
+      if (p) btn.title = `Set ${fmtTime(p.total)}, yellow at ${fmtTime(p.yellow)}`;
+    }
+  });
+}
+
+function render() {
+  renderTimer();
+  if ($('dot')) {
+    $('dot').classList.toggle('on', state.connected);
+    $('status').textContent = state.connected ? 'Cues' : 'No cues';
+    $('dotT').classList.toggle('on', !!state.live);
+    $('statusT').textContent = state.live ? 'Timer' : (state.timerConnected ? 'Timer…' : 'No timer');
+  }
+}
+
+let lastPulseAt = 0;
+function pulse(type) {
+  const now = Date.now();
+  lastPulseAt = now;
+  const staged = arrowStyle === 'chase' || arrowStyle === 'bulbs';
+  document.querySelectorAll('.cue-arrow.' + type).forEach(svg => {
+    const rapid = now - (svg._last || 0) < 600;
+    svg._last = now;
+    clearTimeout(svg._t);
+    if (staged && !rapid) {
+      svg.classList.remove('lit');
+      svg.classList.remove('fire');
+      void svg.offsetWidth;
+      svg.classList.add('fire');
+      svg._t = setTimeout(() => svg.classList.remove('fire'), 600);
+    } else {
+      svg.classList.remove('fire');
+      svg.classList.add('lit');
+      svg._t = setTimeout(() => svg.classList.remove('lit'), 160);
+    }
+  });
+}
+
+/* ---------- Cues ---------- */
+let lastCode = null, lastAt = 0;
+let heavyTimer = null;
+function scheduleHeavy() {
+  if (heavyTimer) return;
+  heavyTimer = setTimeout(() => {
+    heavyTimer = null;
+    render();
+    save();
+    broadcast();
+    publish(true);
+  }, 180);
+}
+
+function applyCue(type) {
+  const now = Date.now();
+  state.slide = Math.max(0, state.slide + (type === 'next' ? 1 : -1));
+  state.total++;
+  state.lastCueAt = now;
+  state.lastCue = { at: now, type, slide: state.slide };
+
+  // instant feedback only; the log, saving and sharing catch up a moment later
+  pulse(type);
+  playClick();
+  if ($('dot')) { $('dot').classList.add('flash'); setTimeout(() => $('dot').classList.remove('flash'), 120); }
+  if (!popoutPanel) channel.postMessage({ type: 'cue', cue: type });
+  scheduleHeavy();
+}
+
+let cueFrames = 0, cueApplied = 0, cueDropped = 0;
+function onReport(bytes) {
+  if (bytes.length < 6) return;
+  // accept any press frame from the cue dongle, not just the exact shape seen before
+  if (!(bytes[1] === 0x81 && bytes[2] === 0x0f)) return;
+  const code = bytes[4];
+  if (code !== 0 && code !== 1) return;
+  cueFrames++;
+  const now = Date.now();
+  if (code === lastCode && now - lastAt < DEBOUNCE_MS) { cueDropped++; return; }
+  lastCode = code; lastAt = now;
+  cueApplied++;
+  applyCue(code === 0 ? 'next' : 'back');
+}
+
+/* ---------- Timer packets ---------- */
+let candidate = null, liveSeen = 0, lastKey = null;
+let lastPrograms = null, lastBlink = null, lastFlagsSeen = -1, lastTickAt = 0, runningNow = false;
+let autoProgram = 0;
+let selectedProgram = 'auto';
+function onTimerReport(role, bytes) {
+  const n = bytes[0];
+  if (!n || n > 7) return;
+  role.buf = role.buf || [];
+  for (let i = 1; i <= n; i++) role.buf.push(bytes[i]);
+  let i = 0;
+  while (i < role.buf.length - 6) {
+    // header is 81 00 20 <length>; the length byte varies between units
+    if (role.buf[i] === 0x81 && role.buf[i+1] === 0x00 && role.buf[i+2] === 0x20) {
+      let end = -1;
+      for (let j = i + 20; j < Math.min(i + 200, role.buf.length); j++) {
+        if (role.buf[j] === 0x83) { end = j; break; }
+      }
+      if (end < 0) {
+        if (role.buf.length - i > 200) { i++; continue; }
+        break;                                  // wait for the rest
+      }
+      role.pktLen = end - i + 1;
+      if (role.pktLen >= 40) {
+        role.kind = 'timer';
+        state.timerConnected = true;
+        applyLive(role.buf.slice(i, end + 1));
+      }
+      i = end + 1;
+    } else i++;
+  }
+  role.buf = role.buf.slice(i);
+  if (role.buf.length > 8192) role.buf = [];
+}
+
+function applyLive(b) {
+  const programs = [];
+  for (let k = 0; k < 4; k++) {
+    const o = 9 + 11 * k;
+    programs.push({
+      total: b[o] * 128 + b[o + 1],
+      yellow: b[o + 3] * 128 + b[o + 4],
+      elapsed: b[o + 6] * 128 + b[o + 7]
+    });
+  }
+  if (programs.some(p => p.total > 86400 || p.elapsed > 86400)) return;
+  const selected = b[5] >= 0 && b[5] <= 3 ? b[5] : 0;
+  // flags live one block ahead of the times: P1 at byte 6, P2 at 17, P3 at 28, P4 at 39
+  const allFlags = [0, 1, 2, 3].map(k => b[6 + 11 * k] || 0);
+  const flags = allFlags[selected] || 0;
+  const anyFlags = allFlags.reduce((a, v) => a | v, 0);
+  const blink = !!(flags & 2);
+  const beep = !!(flags & 4);
+  liveSeen = Date.now();
+
+  if (blink !== lastBlink) {
+    lastBlink = blink;
+    flashAtZero = blink;
+    if ($('flashZero')) $('flashZero').checked = flashAtZero;
+    save();
+  }
+  if (anyFlags !== lastFlagsSeen) {
+    lastFlagsSeen = anyFlags;
+    if (state.live) renderTimer();
+  }
+
+  const key = programs.map(p => `${p.total},${p.yellow},${p.elapsed}`).join('|') + '|' + selected;
+  const same = key === lastKey;
+  if (!same && candidate !== key) { candidate = key; return; }
+  candidate = key;
+
+  try {
+    // the timer counts up while it runs, so a moving clock means running
+    if (lastPrograms && programs[selected].elapsed !== lastPrograms[selected].elapsed) lastTickAt = Date.now();
+    runningNow = Date.now() - lastTickAt < 2500;
+
+    autoProgram = selected;
+    lastPrograms = programs;
+    lastKey = key;
+
+    const pickIndex = selectedProgram === 'auto' ? autoProgram : Number(selectedProgram);
+    const p = programs[pickIndex] || programs[0];
+    state.programs = programs;
+    var wasBeeping = state.live && state.live.beep;
+    state.live = { total: p.total, yellow: p.yellow, elapsed: p.elapsed,
+      running: runningNow && pickIndex === selected, program: (programs[pickIndex] ? pickIndex : 0) + 1, blink, beep };
+
+  } catch {
+    return;
+  }
+
+  if (beep && !wasBeeping) { try { playClick(); } catch {} }
+  try { renderTimer(); } catch {}
+  try { render(); } catch {}
+  try { broadcast(); publish(); } catch {}
+}
+
+// Both of these watch the hardware, so they belong to the main window only.
+// A pop-out has no dongle of its own: running them there wiped the time a
+// second after every update and cancelled the arrow flash.
+if (!popoutPanel) {
+  // keep the running flag honest when the clock stops changing
+  setInterval(() => {
+    if (!state.live) return;
+    const r = Date.now() - lastTickAt < 2500;
+    if (r !== state.live.running) {
+      state.live.running = r;
+      renderTimer(); broadcast(); publish();
+    }
+  }, 1000);
+
+  setInterval(() => {
+    if (state.live && Date.now() - liveSeen > 5000) {
+      state.live = null; state.timerConnected = false;
+      render(); broadcast(); publish(true);
+    }
+  }, 1000);
+}
+
+/* ---------- Devices ---------- */
+const attached = [], roles = [];
+async function attach(d) {
+  try { if (!d.opened) await d.open(); } catch { return false; }
+  if (attached.includes(d)) return true;
+  attached.push(d);
+  const role = { device: d, kind: null, probes: 0, lastSeen: 0, probeTimer: null };
+  roles.push(role);
+
+  d.addEventListener('inputreport', e => {
+    const bytes = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+    role.count = (role.count || 0) + 1;
+    if (rawOn) {
+      const hex = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join(' ');
+      if (hex !== role.rawLast || !rawDedupe) {
+        role.rawLast = hex;
+        role.raw = role.raw || [];
+        role.raw.unshift(`${new Date().toTimeString().slice(0, 8)}  ${hex}`);
+        if (role.raw.length > 60) role.raw.length = 60;
+      }
+    }
+    role.lastAt = Date.now();
+    if (bytes.some(x => x !== 0)) {
+      role.sawData = Date.now();
+      // a dongle that has never sent a cue press, but chatters, is a timer in the wrong mode
+      if (role.kind === 'cue' && !role.sawCue && !(bytes[0] === 0x05 && bytes[1] === 0x81 && bytes[2] === 0x0f)) {
+        role.junk = (role.junk || 0) + 1;
+        if (role.junk > 40) { role.junk = 0; role.kind = null; sendMode(role.device, 0x00, role); probe(role); }
+      }
+    }
+    // a cue press identifies itself instantly, whatever we thought before
+    if (bytes[0] === 0x05 && bytes[1] === 0x81 && bytes[2] === 0x0f) {
+      role.sawCue = true;
+      role.junk = 0;
+      clearInterval(role.probeTimer);
+      role.probeTimer = null;
+      if (role.kind !== 'cue') { role.kind = 'cue'; state.connected = true; render(); broadcast(); }
+      role.lastSeen = Date.now();
+      return onReport(bytes);
+    }
+    onTimerReport(role, bytes);
+  });
+
+  probe(role);
+  render();
+  broadcast();
+  return true;
+}
+
+/* ---------- Serial dongles (VC-2000-2) ----------
+   The VC-2000-2 shows up as two COM ports instead of a HID device:
+     VideoClock-Limitimer  19200 baud, same 52-byte packets as the old dongles
+     VideoClock-PerfectCue  9600 baud, one byte per press: F3 next, FB back      */
+const serialRoles = [];
+// Both ports of the VC-2000-2 run at 19200. The cue port sends one byte per
+// press: 0F next, 1F back — the same value with one bit flipped for direction.
+const SER_TIMER_BAUD = 19200, SER_CUE_BAUD = 19200;
+const SER_NEXT = 0x0F, SER_BACK = 0x1F;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function serOpen(r, baud) {
+  // Some builds refuse the fuller option set, so fall back step by step
+  // and remember which one worked.
+  const tries = [
+    { baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none', bufferSize: 65536 },
+    { baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none', bufferSize: 4096 },
+    { baudRate: baud, bufferSize: 4096 },
+    { baudRate: baud }
+  ];
+  let last = null;
+  for (let i = 0; i < tries.length; i++) {
+    try {
+      await r.port.open(tries[i]);
+      r.baud = baud; r.open = true; r.openVia = i + 1; r.openErr = null; r.error = null;
+      return;
+    } catch (e) {
+      last = e;
+      r.openErr = `try ${i + 1}: ${(e && e.name) || 'Error'} — ${(e && e.message) || e}`;
+      try { await r.port.close(); } catch {}
+      await sleep(150);
+    }
+  }
+  throw last || new Error('could not open');
+}
+async function serClose(r) {
+  r.running = false;
+  try { if (r.reader) await r.reader.cancel(); } catch {}
+  try { if (r.pump) await r.pump; } catch {}
+  r.reader = null; r.pump = null;
+  for (let i = 0; i < 6; i++) {
+    try { await r.port.close(); r.open = false; return true; } catch { await sleep(150); }
+  }
+  return false;
+}
+async function serPump(r) {
+  while (r.running) {
+    try { r.reader = r.port.readable.getReader(); } catch { await sleep(80); continue; }
+    let hiccup = false;
+    while (r.running) {
+      let res;
+      try { res = await r.reader.read(); } catch { hiccup = true; break; }
+      if (res.done) break;
+      if (res.value && res.value.length) serFeed(r, res.value);
+    }
+    try { r.reader.releaseLock(); } catch {}
+    r.reader = null;
+    if (!r.running) break;
+    if (hiccup) { r.hiccups = (r.hiccups || 0) + 1; await sleep(60); continue; }
+    break;
+  }
+}
+
+function serFeed(r, bytes) {
+  r.count = (r.count || 0) + bytes.length;
+  r.lastAt = Date.now();
+  if (rawOn) {
+    const hex = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join(' ');
+    if (hex !== r.rawLast || !rawDedupe) {
+      r.rawLast = hex;
+      r.raw = r.raw || [];
+      r.raw.unshift(`${new Date().toTimeString().slice(0, 8)}  ${hex}`);
+      if (r.raw.length > 60) r.raw.length = 60;
+    }
+  }
+  if (r.kind === 'timer') serFeedTimer(r, bytes);
+  else if (r.kind === 'cue') serFeedCue(r, bytes);
+  else {
+    r.probe = r.probe || [];
+    for (const b of bytes) r.probe.push(b);
+    if (r.probe.length > 4096) r.probe.splice(0, r.probe.length - 4096);
+  }
+}
+
+function serFeedTimer(r, bytes) {
+  r.buf = r.buf || [];
+  for (const b of bytes) r.buf.push(b);
+  let i = 0;
+  while (i < r.buf.length - 6) {
+    if (r.buf[i] === 0x81 && r.buf[i+1] === 0x00 && (r.buf[i+2] === 0x20 || r.buf[i+2] === 0x21)) {
+      let end = -1;
+      for (let j = i + 20; j < Math.min(i + 200, r.buf.length); j++) {
+        if (r.buf[j] === 0x83) { end = j; break; }
+      }
+      if (end < 0) { if (r.buf.length - i > 200) { i++; continue; } break; }
+      if (end - i + 1 >= 40) {
+        r.pkts = (r.pkts || 0) + 1;
+        state.timerConnected = true;
+        applyLive(r.buf.slice(i, end + 1));
+      }
+      i = end + 1;
+    } else i++;
+  }
+  r.buf = r.buf.slice(i);
+  if (r.buf.length > 8192) r.buf = [];
+}
+
+function serFeedCue(r, bytes) {
+  for (const b of bytes) {
+    if (b !== SER_NEXT && b !== SER_BACK) continue;
+    const now = Date.now();
+    if (now - (r.lastCueAt || 0) < DEBOUNCE_MS) continue;
+    r.lastCueAt = now;
+    r.sawCue = true;
+    r.presses = (r.presses || 0) + 1;
+    if (!state.connected) { state.connected = true; render(); broadcast(); }
+    applyCue(b === SER_NEXT ? 'next' : 'back');
+  }
+}
+
+function serHasHeader(buf) {
+  for (let i = 0; i < buf.length - 3; i++) {
+    if (buf[i] === 0x81 && buf[i+1] === 0x00 && (buf[i+2] === 0x20 || buf[i+2] === 0x21)) return true;
+  }
+  return false;
+}
+
+function serRetry(r, why) {
+  r.error = why + ' — retrying';
+  render();
+  clearTimeout(r.retryTimer);
+  r.retryTimer = setTimeout(() => {
+    if (serialRoles.includes(r) && !r.open) serDetect(r);
+  }, 3000);
+}
+
+async function serDetect(r) {
+  clearTimeout(r.retryTimer);
+  r.kind = null; r.probe = []; r.buf = [];
+  try { await serOpen(r, SER_TIMER_BAUD); }
+  catch (e) {
+    const msg = (e && e.message) || 'could not open';
+    serRetry(r, /open/i.test(msg) ? 'Port is busy — close other apps using it' : msg);
+    return;
+  }
+  r.running = true;
+  r.pump = serPump(r);
+  await sleep(1800);
+  const carry = r.probe;
+  r.probe = [];
+  if (serHasHeader(carry)) {
+    r.kind = 'timer';
+    state.timerConnected = true;
+    serFeedTimer(r, carry);
+    render(); broadcast();
+    return;
+  }
+  // nothing that looks like timer data: it is the cue port, at the same speed
+  r.kind = 'cue';
+  state.connected = true;
+  if (SER_CUE_BAUD !== r.baud) {
+    await serClose(r);
+    try { await serOpen(r, SER_CUE_BAUD); }
+    catch (e) {
+      const msg = (e && e.message) || 'could not open';
+      serRetry(r, /open/i.test(msg) ? 'Port is busy — close other apps using it' : msg);
+      return;
+    }
+    r.running = true;
+    r.pump = serPump(r);
+  } else {
+    // a press during those first seconds still counts
+    serFeedCue(r, carry);
+  }
+  render(); broadcast();
+}
+
+async function attachSerial(port) {
+  if (serialRoles.some(r => r.port === port)) return true;
+  const r = { port, kind: null, count: 0, lastAt: 0, buf: [], probe: [], raw: [], serial: true };
+  serialRoles.push(r);
+  render(); broadcast();
+  await serDetect(r);
+  return true;
+}
+
+async function serSetRole(r, kind) {
+  const baud = kind === 'timer' ? SER_TIMER_BAUD : SER_CUE_BAUD;
+  clearTimeout(r.retryTimer);
+  await serClose(r);
+  try { await serOpen(r, baud); }
+  catch (e) {
+    const msg = (e && e.message) || 'could not open';
+    serRetry(r, /open/i.test(msg) ? 'Port is busy — close other apps using it' : msg);
+    return;
+  }
+  r.kind = kind; r.buf = []; r.probe = []; r.error = null;
+  if (kind === 'timer') state.timerConnected = true; else state.connected = true;
+  r.running = true;
+  r.pump = serPump(r);
+  render(); broadcast();
+}
+
+// Rule: a dongle sending real (non-zero) traffic is a timer, even if we can't parse it
+// yet. Only a dongle that sends nothing but zeros gets put into cue mode.
+function probe(role) {
+  sendMode(role.device, 0x00, role);
+  clearInterval(role.probeTimer);
+  role.probeTimer = setInterval(() => {
+    if (role.kind === 'timer' || role.sawCue) { clearInterval(role.probeTimer); role.probeTimer = null; return; }
+    const busy = role.sawData && Date.now() - role.sawData < 5000;
+    if (busy) {
+      // real data but nothing parsed yet: keep it in timer mode and try again
+      if (role.sent !== 0x00) sendMode(role.device, 0x00, role);
+      return;
+    }
+    // silent: it's the cue dongle
+    if (role.kind !== 'cue') {
+      sendMode(role.device, 0x01, role);
+      role.kind = 'cue';
+      state.connected = true;
+      render();
+      broadcast();
+    }
+  }, 3000);
+}
+
+function setRole(role, kind) {
+  clearTimeout(role.probeTimer);
+  role.kind = kind;
+  role.buf = [];
+  if (kind === 'timer') {
+    sendMode(role.device, 0x00, role);
+  } else {
+    sendMode(role.device, 0x01, role);
+    state.connected = true;
+  }
+  render();
+  broadcast();
+}
+
+async function sendMode(d, mode, role) {
+  const cmd = new Uint8Array(64);
+  cmd[0] = 0x8d; cmd[1] = mode;
+  try {
+    await d.sendReport(0, cmd);
+    if (role) { role.sent = mode; role.sendErr = null; }
+    return true;
+  } catch (e) {
+    if (role) { role.sent = mode; role.sendErr = (e && e.name) || 'failed'; }
+    return false;
+  }
+}
+
+
+/* ---------- Speaker messages ---------- */
+if (popoutPanel) { /* message mirrors the console */ }
+let message = '';
+function renderMessage() {
+  const el = $('msgShow');
+  if (el) {
+    el.textContent = message;
+    el.classList.toggle('on', !!message);
+  }
+  document.body.classList.toggle('msg-live', !!message);
+}
+function setMessage(text) {
+  message = (text || '').trim();
+  renderMessage();
+  if ($('msgText')) $('msgText').value = '';
+  save();
+  broadcast();
+  publish(true);
+}
+
+/* ---------- Run of show ---------- */
+let ros = { items: [], current: -1, startedAt: null };
+function rosTotalPlanned(upTo) {
+  return ros.items.slice(0, upTo).reduce((a, it) => a + (it.mins || 0) * 60, 0);
+}
+function rosActualSoFar() {
+  return ros.items.reduce((a, it) => a + (it.actual || 0), 0) +
+    (ros.current >= 0 && ros.startedAt ? (Date.now() - ros.startedAt) / 1000 : 0);
+}
+function renderRos() {
+  const list = $('rosList');
+  if (!list) return;
+  list.innerHTML = ros.items.length ? ros.items.map((it, i) => {
+    const cls = i === ros.current ? 'now' : (it.actual ? 'done' : '');
+    const actual = i === ros.current && ros.startedAt
+      ? fmtTime((Date.now() - ros.startedAt) / 1000)
+      : (it.actual ? fmtTime(it.actual) : '—');
+    return `<div class="${cls}"><span>${i + 1}. ${escapeHtml(it.name)}</span>` +
+      `<span>${it.mins} min</span><span>${actual}</span>` +
+      `<span><button data-up="${i}">&#8593;</button><button data-del="${i}">&times;</button></span></div>`;
+  }).join('') : '<div class="empty">Add segments below.</div>';
+
+  list.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+    ros.items.splice(Number(b.dataset.del), 1);
+    if (ros.current >= ros.items.length) ros.current = -1;
+    renderRos(); save(); publish(true);
+  }));
+  list.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
+    const i = Number(b.dataset.up);
+    if (i > 0) { const t = ros.items[i - 1]; ros.items[i - 1] = ros.items[i]; ros.items[i] = t; }
+    renderRos(); save(); publish(true);
+  }));
+
+  const pace = $('rosPace');
+  if (pace) {
+    if (ros.current < 0 || !ros.items.length) {
+      pace.textContent = ros.items.length ? 'Schedule ready. Press Start first.' : 'No schedule yet';
+    } else {
+      const planned = rosTotalPlanned(ros.current) + (ros.items[ros.current].mins || 0) * 60;
+      const diff = Math.round(rosActualSoFar() - rosTotalPlanned(ros.current + 1));
+      const word = diff > 0 ? 'behind' : 'ahead';
+      const next = ros.items[ros.current + 1];
+      pace.innerHTML = `Now: <b>${escapeHtml(ros.items[ros.current].name)}</b>` +
+        ` · next: ${next ? escapeHtml(next.name) : '—'}` +
+        ` · <b style="color:${Math.abs(diff) < 30 ? 'var(--green)' : (diff > 0 ? 'var(--red)' : 'var(--amber)')}">` +
+        `${fmtTime(Math.abs(diff))} ${Math.abs(diff) < 30 ? 'on time' : word}</b>`;
+    }
+  }
+}
+function rosGoto(index) {
+  if (ros.current >= 0 && ros.startedAt) {
+    ros.items[ros.current].actual = (ros.items[ros.current].actual || 0) + (Date.now() - ros.startedAt) / 1000;
+  }
+  ros.current = index;
+  ros.startedAt = index >= 0 ? Date.now() : null;
+  renderRos(); save(); broadcast(); publish(true);
+}
+setInterval(() => { if (ros.current >= 0) renderRos(); }, 1000);
+
+/* ---------- Lock ---------- */
+let locked = false;
+function applyLock() {
+  document.body.classList.toggle('locked', locked);
+  if ($('lockUi')) $('lockUi').checked = locked;
+  const btn = $('lockBtn');
+  if (btn) { btn.classList.toggle('on', locked); btn.textContent = locked ? 'Locked' : 'Lock'; }
+}
+
+/* ---------- Show view on a chosen monitor ---------- */
+let screenList = [];
+
+async function detectScreens() {
+  const sel = $('showScreen');
+  if (!sel) return;
+  if (!window.getScreenDetails) {
+    sel.innerHTML = '<option value="">This browser cannot list monitors</option>';
+    return;
+  }
+  try {
+    const details = await window.getScreenDetails();
+    screenList = details.screens;
+    const current = details.currentScreen;
+    sel.innerHTML = screenList.map((sc, i) => {
+      const name = sc.label || `Display ${i + 1}`;
+      const here = sc === current ? ' (this one)' : '';
+      return `<option value="${i}">${name} · ${sc.width}×${sc.height}${here}</option>`;
+    }).join('');
+    // default to a monitor that is not the one holding the console
+    const other = screenList.findIndex(sc => sc !== current);
+    sel.value = String(other >= 0 ? other : 0);
+    save();
+  } catch {
+    sel.innerHTML = '<option value="">Permission declined</option>';
+  }
+}
+
+async function openShowView(panel) {
+  let which = panel || ($('showPanel') ? $('showPanel').value : 'timer');
+  let extra = '';
+  if (which === 'combo-v') { which = 'combo'; extra = '&vertical=1'; }
+  // "Built layout" renders through the same engine as the remote screen
+  const url = which === 'screen'
+    ? `${location.pathname.replace(/[^/]*$/, '')}view.html?local=1&full=1`
+    : `${location.pathname}?panel=${which}&full=1${extra}`;
+  let features = 'width=1280,height=720';
+  try {
+    if (!screenList.length && window.getScreenDetails) {
+      const details = await window.getScreenDetails();
+      screenList = details.screens;
+    }
+    const sel = $('showScreen');
+    let target = null;
+    if (sel && sel.value !== '' && screenList[Number(sel.value)]) target = screenList[Number(sel.value)];
+    else if (screenList.length) {
+      const details = await window.getScreenDetails();
+      target = screenList.find(sc => sc !== details.currentScreen) || screenList[0];
+    }
+    if (target) features = `left=${target.availLeft},top=${target.availTop},width=${target.availWidth},height=${target.availHeight}`;
+  } catch {}
+  const win = window.open(url, 'cue-show-' + which, features + ',menubar=no,toolbar=no');
+  if (win) win.focus();
+}
+
+on('detectScreens', 'click', detectScreens);
+on('openShow', 'click', () => openShowView());
+on('showView', 'click', () => openShowView());
+on('showPanel', 'change', save);
+on('showScreen', 'change', save);
+document.addEventListener('keydown', e => {
+  if (e.key === 'f' && !e.target.closest('input, select, textarea')) openShowView();
+});
+
+/* ---------- Settings drawer ---------- */
+function openDrawer(open) {
+  const d = $('drawer'), sc = $('scrim');
+  if (!d) return;
+  d.classList.toggle('on', open);
+  if (sc) sc.classList.toggle('on', open);
+}
+on('settingsBtn', 'click', () => openDrawer(!$('drawer').classList.contains('on')));
+on('drawerClose', 'click', () => openDrawer(false));
+on('scrim', 'click', () => openDrawer(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') openDrawer(false);
+});
+on('lockBtn', 'click', () => {
+  const cb = $('lockUi');
+  if (!cb) return;
+  cb.checked = !cb.checked;
+  cb.dispatchEvent(new Event('change'));
+});
+
+/* ---------- Show and hide windows ---------- */
+function setWindowVisible(win, visible) {
+  if (visible) {
+    win.style.display = '';
+    win.dataset.min = '0';
+    win.style.zIndex = ++z;
+    const btn = Array.from($('dock').children).find(b => b.textContent === win.querySelector('.name').textContent);
+    if (btn) btn.remove();
+  } else {
+    minimize(win, true);
+  }
+  save();
+}
+
+function buildWindowMenu() {
+  const menu = $('winMenu');
+  if (!menu) return;
+  menu.innerHTML = Array.from(document.querySelectorAll('.win')).map(w =>
+    `<label><input type="checkbox" data-win="${w.id}" ${w.dataset.min === '1' ? '' : 'checked'}> ` +
+    `${w.querySelector('.name').textContent}</label>`).join('');
+  menu.querySelectorAll('[data-win]').forEach(cb => cb.addEventListener('change', e => {
+    e.stopPropagation();
+    const win = $(cb.dataset.win);
+    if (win) setWindowVisible(win, cb.checked);
+  }));
+}
+
+function versionLine() {
+  const appVer = params.get('v');
+  const src = params.get('src') === 'web' ? 'page from the website'
+    : params.get('src') === 'app' ? 'page built into the app' : 'page opened directly';
+  return (appVer ? `App version ${appVer}<br>` : '') +
+    `Console build ${BUILD}<br>${src}`;
+}
+
+/* ---------- Timer feed (desktop app only) ---------- */
+// Shape chosen to match what Deck Launcher accepts at its own /api/timer.
+let lastFeedSent = '', feedSlides = null;
+function feedPayload() {
+  const live = state.live;
+  let remaining = null, total = null, warning = null, running = false;
+  if (live) {
+    total = live.total;
+    warning = live.yellow || live.warning || 0;
+    remaining = live.total - live.elapsed;
+    running = !!live.running;
+  }
+  let st = 'idle';
+  if (live) {
+    if (remaining <= 0) st = 'expired';
+    else st = running ? 'running' : 'stopped';
+  }
+  return {
+    remaining: remaining == null ? null : Math.round(remaining),
+    state: st,
+    total, warning,
+    elapsed: live ? Math.round(live.elapsed) : null,
+    overtime: remaining != null && remaining < 0,
+    program: typeof selectedProgram === 'number' ? selectedProgram : null,
+    message: message || '',
+    cue: state.lastCue ? { direction: state.lastCue.type, at: state.lastCue.at } : null,
+    cueCount: state.total || 0,
+    at: Date.now()
+  };
+}
+function pushFeed(force) {
+  if (!appBridge || !appBridge.feedPush || popoutPanel) return;
+  const payload = feedPayload();
+  const key = JSON.stringify(Object.assign({}, payload, { at: 0 }));
+  if (!force && key === lastFeedSent) return;
+  lastFeedSent = key;
+  appBridge.feedPush(payload);
+}
+
+function showFeedStatus(st) {
+  if (!st) return;
+  const grp = $('grpFeed');
+  if (grp) grp.style.display = '';
+  if ($('feedOn')) $('feedOn').checked = !!st.running || st.enabled === true;
+  if (st.port && $('feedPort') && document.activeElement !== $('feedPort')) $('feedPort').value = st.port;
+  const urls = $('feedUrls');
+  if (urls) {
+    urls.textContent = (st.urls && st.urls.length)
+      ? st.urls.join('\n')
+      : (st.running ? `ws://localhost:${st.port}/feed` : 'Not running.');
+  }
+  const note = $('feedNote');
+  if (note) {
+    note.textContent = st.error ? st.error
+      : st.running
+        ? `Listening · ${st.clients} ${st.clients === 1 ? 'app' : 'apps'} connected. Paste an address below into Deck Launcher.`
+        : 'Off — nothing is shared.';
+  }
+}
+
+/* ---------- Update settings (desktop app only) ---------- */
+const appBridge = (typeof window !== 'undefined' && window.cueApp) ? window.cueApp : null;
+function showUpdatePrefs(p) {
+  if (!p) return;
+  const grp = $('grpUpdates');
+  if (grp) grp.style.display = '';
+  if ($('updPause')) $('updPause').checked = !!p.paused;
+  if ($('updUnskip')) $('updUnskip').style.display = p.skip ? '' : 'none';
+  if ($('updUnpin')) $('updUnpin').style.display = p.pinnedPage ? '' : 'none';
+  const bits = [];
+  if (p.paused) bits.push('Paused — nothing will be downloaded or installed.');
+  else bits.push('Checks on launch and every six hours.');
+  if (p.skip) bits.push(`Version ${p.skip} is being skipped.`);
+  if (p.pinnedPage) bits.push('Running the console page built into the app.');
+  const note = $('updNote');
+  if (note) note.textContent = bits.join(' ');
+}
+function sendUpdatePrefs(next) {
+  if (!appBridge) return;
+  appBridge.setUpdatePrefs(next).then(showUpdatePrefs).catch(() => {});
+}
+if (appBridge && !popoutPanel) {
+  if (appBridge.feedStatus) {
+    appBridge.feedStatus().then(showFeedStatus).catch(() => {});
+    setInterval(() => { appBridge.feedStatus().then(showFeedStatus).catch(() => {}); }, 4000);
+    setInterval(() => pushFeed(true), 2000);     // heartbeat for anything that reconnects
+    const applyFeed = () => appBridge.feedConfig({
+      enabled: $('feedOn') ? $('feedOn').checked : true,
+      port: $('feedPort') ? Number($('feedPort').value) : 8787
+    }).then(showFeedStatus).catch(() => {});
+    on('feedOn', 'change', applyFeed);
+    on('feedPort', 'change', applyFeed);
+    on('feedRefresh', 'click', () => appBridge.feedStatus().then(showFeedStatus).catch(() => {}));
+    on('feedCopy', 'click', () => {
+      const text = ($('feedUrls') && $('feedUrls').textContent.split('\n')[0]) || '';
+      navigator.clipboard.writeText(text.trim()).then(() => {
+        const b = $('feedCopy');
+        if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy address'; }, 1500); }
+      }).catch(() => {});
+    });
+    if (appBridge.onSlides) appBridge.onSlides(d => { feedSlides = d; });
+  }
+  appBridge.getUpdatePrefs().then(showUpdatePrefs).catch(() => {});
+  on('updPause', 'change', () => sendUpdatePrefs({
+    paused: $('updPause').checked,
+    pinnedPage: $('updUnpin') && $('updUnpin').style.display !== 'none'
+  }));
+  on('updUnskip', 'click', () => sendUpdatePrefs({
+    skip: null,
+    paused: $('updPause').checked,
+    pinnedPage: $('updUnpin') && $('updUnpin').style.display !== 'none'
+  }));
+  on('updUnpin', 'click', () => sendUpdatePrefs({
+    pinnedPage: false,
+    paused: $('updPause').checked
+  }));
+  on('updCheck', 'click', () => {
+    const btn = $('updCheck');
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+    appBridge.checkNow().then(r => {
+      const note = $('updNote');
+      if (note) {
+        note.textContent = !r.checked
+          ? (r.reason === 'paused' ? 'Updates are paused.' : 'Could not check: ' + r.reason)
+          : (r.version ? `Newest available is ${r.version}.` : 'Checked — nothing new.');
+      }
+    }).catch(() => {}).then(() => {
+      if (btn) { btn.disabled = false; btn.textContent = 'Check now'; }
+    });
+  });
+}
+
+on('layoutCopy', 'click', () => {
+  const out = {};
+  document.querySelectorAll('.win').forEach(w => {
+    out[w.id] = {
+      left: w.style.left, top: w.style.top,
+      width: w.style.width, height: w.style.height
+    };
+    if (w.dataset.min === '1') out[w.id].min = true;
+    if (w.classList.contains('clear')) out[w.id].clear = true;
+  });
+  const text = JSON.stringify(out, null, 2);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $('layoutCopy');
+    if (btn) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy this layout'; }, 1500); }
+  }).catch(() => {
+    window.prompt('Copy this and send it over:', text);
+  });
+});
+
+on('helpBtn', 'click', () => {
+  const w = $('win-help');
+  if (!w) return;
+  const v = $('helpVersion');
+  if (v) v.innerHTML = versionLine();
+  const hidden = w.style.display === 'none' || w.dataset.min === '1';
+  if (hidden) setWindowVisible(w, true);
+  else { w.style.zIndex = ++z; }
+  const body = w.querySelector('.body');
+  if (body) body.scrollTop = 0;
+});
+
+on('winMenuBtn', 'click', e => {
+  if (e.target.closest('#winMenu')) return;
+  const menu = $('winMenu');
+  if (!menu) return;
+  const opening = !menu.classList.contains('open');
+  if (opening) buildWindowMenu();
+  menu.classList.toggle('open', opening);
+});
+document.addEventListener('click', e => {
+  const menu = $('winMenu');
+  if (menu && menu.classList.contains('open') && !e.target.closest('#winMenuBtn')) menu.classList.remove('open');
+});
+
+/* ---------- Remote screen builder ---------- */
+const RL_ELEMENTS = [
+  { k: 'timer',   label: 'Timer' },
+  { k: 'tod',     label: 'Time of day' },
+  { k: 'arrows',  label: 'Cue arrows' },
+  { k: 'nownext', label: 'Now / next' },
+  { k: 'message', label: 'Message' }
+];
+
+const RL_PRESETS = {
+  greenroom: {
+    timer:   { x: 6,  y: 24, w: 88, h: 44, on: true,  size: 0.8, color: 'auto', align: 'center' },
+    tod:     { x: 6,  y: 4,  w: 40, h: 14, on: true,  size: 0.7, color: '#DCE2E8', align: 'left' },
+    nownext: { x: 6,  y: 72, w: 88, h: 10, on: true,  size: 0.6, color: '#DCE2E8', align: 'center' },
+    message: { x: 6,  y: 84, w: 88, h: 12, on: true,  size: 0.6, color: '#E3B341', align: 'center' },
+    arrows:  { x: 60, y: 4,  w: 34, h: 14, on: false, size: 1,   color: 'auto', align: 'center' }
+  },
+  confidence: {
+    timer:   { x: 4,  y: 6,  w: 92, h: 56, on: true,  size: 0.86, color: 'auto', align: 'center' },
+    arrows:  { x: 16, y: 64, w: 68, h: 30, on: true,  size: 1,    color: 'auto', align: 'center' },
+    tod:     { x: 4,  y: 6,  w: 20, h: 10, on: false, size: 0.7,  color: '#DCE2E8', align: 'left' },
+    nownext: { x: 4,  y: 94, w: 92, h: 6,  on: false, size: 0.5,  color: '#8C98A5', align: 'center' },
+    message: { x: 10, y: 2,  w: 80, h: 12, on: false, size: 0.6,  color: '#E3B341', align: 'center' }
+  },
+  clock: {
+    timer:   { x: 2,  y: 14, w: 96, h: 72, on: true,  size: 0.9, color: 'auto', align: 'center' },
+    tod:     { x: 2,  y: 2,  w: 96, h: 10, on: false, size: 0.7, color: '#DCE2E8', align: 'center' },
+    arrows:  { x: 30, y: 70, w: 40, h: 20, on: false, size: 1,   color: 'auto', align: 'center' },
+    nownext: { x: 2,  y: 88, w: 96, h: 8,  on: false, size: 0.5, color: '#8C98A5', align: 'center' },
+    message: { x: 2,  y: 2,  w: 96, h: 10, on: false, size: 0.6, color: '#E3B341', align: 'center' }
+  },
+  board: {
+    timer:   { x: 4,  y: 18, w: 60, h: 46, on: true,  size: 0.82, color: 'auto', align: 'center' },
+    tod:     { x: 66, y: 18, w: 30, h: 20, on: true,  size: 0.7,  color: '#DCE2E8', align: 'center' },
+    arrows:  { x: 66, y: 40, w: 30, h: 24, on: true,  size: 1,    color: 'auto', align: 'center' },
+    nownext: { x: 4,  y: 66, w: 92, h: 10, on: true,  size: 0.6,  color: '#DCE2E8', align: 'center' },
+    message: { x: 4,  y: 78, w: 92, h: 16, on: true,  size: 0.6,  color: '#E3B341', align: 'center' }
+  }
+};
+
+// The builder edits one of two screens: the remote link, and the Show view
+// that goes out to a monitor. rlayout always points at whichever is selected,
+// so everything below keeps working unchanged.
+const freshBg = () => ({ type: 'color', value: '#000000', fit: 'cover', zoom: 100, x: 50, y: 50 });
+const layouts = {
+  remote: JSON.parse(JSON.stringify(RL_PRESETS.confidence)),
+  show: JSON.parse(JSON.stringify(RL_PRESETS.confidence))
+};
+const bgs = { remote: freshBg(), show: freshBg() };
+const arrowOpts = { remote: { style: 'same', stacked: false }, show: { style: 'same', stacked: false } };
+let rlTarget = 'show';
+let rlayout = layouts.show;
+let rlBg = bgs.show;
+
+function readArrowOpts() {
+  arrowOpts[rlTarget] = {
+    style: $('rlArrowStyle') ? $('rlArrowStyle').value : 'same',
+    stacked: $('rlStacked') ? $('rlStacked').checked : false
+  };
+}
+function switchTarget(next) {
+  if (next === rlTarget) return;
+  readArrowOpts();
+  layouts[rlTarget] = rlayout;
+  bgs[rlTarget] = rlBg;
+  rlTarget = next;
+  rlayout = layouts[next];
+  rlSelected = null;
+  rlSel = new Set();
+  const a = arrowOpts[next] || { style: 'same', stacked: false };
+  if ($('rlArrowStyle')) $('rlArrowStyle').value = a.style;
+  if ($('rlStacked')) $('rlStacked').checked = !!a.stacked;
+  applyRemoteBg(bgs[next], false);
+  renderRlList(); renderRlStage(); renderRlInspector();
+  save(); publish(true);
+}
+
+function bgStyleFor(bg) {
+  const fit = bg.fit || 'cover';
+  const zoom = bg.zoom || 100;
+  return {
+    size: fit === 'stretch' ? '100% 100%' : fit === 'contain' ? 'contain' : (zoom === 100 ? 'cover' : zoom + '%'),
+    pos: `${bg.x == null ? 50 : bg.x}% ${bg.y == null ? 50 : bg.y}%`
+  };
+}
+
+function applyRemoteBg(bg, publishIt) {
+  rlBg = bg || { type: 'color', value: '#000000' };
+  bgs[rlTarget] = rlBg;
+  const stage = $('rlStage');
+  if (stage) {
+    if (rlBg.type === 'image') {
+      const st = bgStyleFor(rlBg);
+      stage.style.backgroundColor = '#000';
+      stage.style.backgroundImage = `url(${rlBg.value})`;
+      stage.style.backgroundSize = st.size;
+      stage.style.backgroundPosition = st.pos;
+      stage.style.backgroundRepeat = 'no-repeat';
+    } else {
+      stage.style.backgroundImage = '';
+      stage.style.backgroundColor = rlBg.value;
+    }
+  }
+  const adjust = $('rlBgAdjust');
+  if (adjust) adjust.style.display = rlBg.type === 'image' ? 'flex' : 'none';
+  if (rlBg.type === 'color' && $('rlBgCustom') && document.activeElement !== $('rlBgCustom')
+      && /^#[0-9a-f]{6}$/i.test(rlBg.value || '')) $('rlBgCustom').value = rlBg.value;
+  if ($('rlBgFit')) $('rlBgFit').value = rlBg.fit || 'cover';
+  if ($('rlBgZoom')) $('rlBgZoom').value = rlBg.zoom || 100;
+  if ($('rlBgX')) $('rlBgX').value = rlBg.x == null ? 50 : rlBg.x;
+  if ($('rlBgY')) $('rlBgY').value = rlBg.y == null ? 50 : rlBg.y;
+  save();
+  if (publishIt) {
+    if (rlTarget === 'show') pushView();
+    else publishBackground(rlBg);
+  }
+}
+let rlSelected = null;
+// Shift- or ctrl-click adds to the selection, so several boxes can be aligned
+// or spread at once. rlSelected stays the one the inspector edits.
+let rlSel = new Set();
+function rlSelKeys() {
+  return [...rlSel].filter(k => rlayout[k] && rlayout[k].on);
+}
+
+function rlSample(k) {
+  if (k === 'timer') {
+    if (state.live) return fmtTime(state.live.total - state.live.elapsed);
+    return '12:34';
+  }
+  if (k === 'tod') {
+    const d = new Date();
+    let h = d.getHours();
+    const suffix = h < 12 ? ' AM' : ' PM';
+    return `${h % 12 || 12}:${pad(d.getMinutes())}${suffix}`;
+  }
+  if (k === 'nownext') {
+    if (ros.current >= 0 && ros.items[ros.current]) {
+      const next = ros.items[ros.current + 1];
+      return `Now: ${ros.items[ros.current].name}${next ? ' · Next: ' + next.name : ''}`;
+    }
+    return 'Now: Opening remarks · Next: Keynote';
+  }
+  if (k === 'message') return message || 'Wrap up';
+  return '';
+}
+
+function rlColorFor(k, b) {
+  if (b.color && b.color !== 'auto') return b.color;
+  if (k === 'timer' && state.live) {
+    const left = state.live.total - state.live.elapsed;
+    return left <= 0 ? 'var(--red)' : left <= state.live.yellow ? 'var(--amber)' : 'var(--green)';
+  }
+  return k === 'timer' ? 'var(--green)' : 'var(--text)';
+}
+
+function renderRlStage() {
+  const stage = $('rlStage');
+  if (!stage) return;
+  const h = stage.clientHeight || 200;
+  stage.querySelectorAll('.rlguide').forEach(g => g.remove());
+  RL_ELEMENTS.forEach(({ k }) => {
+    const b = rlayout[k];
+    let el = stage.querySelector(`.rlel[data-k="${k}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'rlel';
+      el.dataset.k = k;
+      el.innerHTML = '<span class="txt"></span>' +
+        '<span class="hand nw"></span><span class="hand ne"></span>' +
+        '<span class="hand sw"></span><span class="hand se"></span>';
+      stage.append(el);
+      rlBindElement(el);
+    }
+    el.classList.toggle('hidden', !b.on);
+    el.classList.toggle('sel', rlSel.has(k) || rlSelected === k);
+    el.style.left = b.x + '%';
+    el.style.top = b.y + '%';
+    el.style.width = b.w + '%';
+    el.style.height = b.h + '%';
+    el.style.justifyContent = b.align === 'left' ? 'flex-start' : b.align === 'right' ? 'flex-end' : 'center';
+    const txt = el.querySelector('.txt');
+    if (k === 'arrows') {
+      // draw the style that is actually selected, not a stand-in
+      const pick = $('rlArrowStyle') ? $('rlArrowStyle').value : 'same';
+      const style = (pick && pick !== 'same') ? pick : arrowStyle;
+      const sName = ARROW_STYLES[style] ? style : 'classic';
+      const inner = ARROW_STYLES[sName];
+      const viewBox = ARROW_BOXES[sName] || '0 0 100 100';
+      const stacked = $('rlStacked') ? $('rlStacked').checked : false;
+      txt.innerHTML =
+        `<div class="arrows${stacked ? ' stacked' : ''}" style="width:100%;height:100%">` +
+        `<svg class="cue-arrow back style-${sName}" viewBox="${viewBox}">` +
+        `<g transform="scale(-1,1) translate(-100,0)">${inner}</g></svg>` +
+        `<svg class="cue-arrow next style-${sName}" viewBox="${viewBox}">${inner}</svg>` +
+        '</div>';
+      txt.style.width = '100%';
+      txt.style.height = '100%';
+    } else {
+      txt.textContent = rlSample(k);
+      txt.style.color = rlColorFor(k, b);
+      txt.style.fontWeight = (k === 'timer' || k === 'tod') ? 500 : 400;
+      txt.style.whiteSpace = 'nowrap';
+      // start from the box height, then shrink until it fits the width too,
+      // which is what the real screen does
+      const w = stage.clientWidth || 300;
+      let size = Math.max(7, (b.h / 100) * h * (b.size || 0.7));
+      txt.style.fontSize = size + 'px';
+      const maxW = (b.w / 100) * w - 4;
+      for (let i = 0; i < 24 && size > 6; i++) {
+        if (txt.scrollWidth <= maxW) break;
+        size *= 0.92;
+        txt.style.fontSize = size + 'px';
+      }
+    }
+  });
+  syncRlList();
+  if (rlTarget === 'show') schedulePushView();
+}
+
+// update the checkboxes without rebuilding them mid-click
+function syncRlList() {
+  const list = $('rlElements');
+  if (!list) return;
+  list.querySelectorAll('[data-on]').forEach(cb => {
+    const b = rlayout[cb.dataset.on];
+    if (b && cb.checked !== !!b.on) cb.checked = !!b.on;
+  });
+  list.querySelectorAll('div[data-k]').forEach(row => row.classList.toggle('sel', rlSelected === row.dataset.k));
+}
+
+function renderRlList() {
+  const list = $('rlElements');
+  if (!list) return;
+  list.innerHTML = RL_ELEMENTS.map(({ k, label }) =>
+    `<div data-k="${k}" class="${rlSelected === k ? 'sel' : ''}">` +
+    `<input type="checkbox" data-on="${k}" ${rlayout[k].on ? 'checked' : ''}> ${label}</div>`).join('');
+  list.querySelectorAll('[data-on]').forEach(cb => {
+    cb.addEventListener('click', e => e.stopPropagation());
+    cb.addEventListener('change', e => {
+      e.stopPropagation();
+      rlayout[cb.dataset.on].on = cb.checked;
+      renderRlStage(); save(); publish(true);
+    });
+  });
+  list.querySelectorAll('div[data-k]').forEach(row => row.addEventListener('click', () => {
+    rlSelected = row.dataset.k;
+    rlSel = new Set([rlSelected]);
+    renderRlStage(); renderRlInspector();
+  }));
+}
+
+function renderRlInspector() {
+  const box = $('rlInspector');
+  if (!box) return;
+  if (!rlSelected) { box.innerHTML = '<p class="hint">Select an element on the screen to adjust it.</p>'; return; }
+  const b = rlayout[rlSelected];
+  const label = (RL_ELEMENTS.find(e => e.k === rlSelected) || {}).label || rlSelected;
+  box.innerHTML =
+    `<div style="color:var(--text);font-weight:500;margin-bottom:4px">${label}</div>` +
+    (rlSelected === 'arrows' ? '' :
+      `<label>Text size <input type="range" id="rlSize" min="20" max="100" value="${Math.round((b.size || 0.7) * 100)}"></label>` +
+      `<label>Colour <input type="color" id="rlColor" value="${b.color && b.color !== 'auto' ? b.color : '#DCE2E8'}"></label>` +
+      `<label>Auto colour <input type="checkbox" id="rlAuto" ${(!b.color || b.color === 'auto') ? 'checked' : ''}></label>` +
+      `<label>Align <select id="rlAlign"><option value="left"${b.align === 'left' ? ' selected' : ''}>Left</option>` +
+      `<option value="center"${b.align !== 'left' && b.align !== 'right' ? ' selected' : ''}>Centre</option>` +
+      `<option value="right"${b.align === 'right' ? ' selected' : ''}>Right</option></select></label>`) +
+    `<label>X <input type="number" id="rlX" value="${b.x}" step="0.5"></label>` +
+    `<label>Y <input type="number" id="rlY" value="${b.y}" step="0.5"></label>` +
+    `<label>Width <input type="number" id="rlW" value="${b.w}" step="0.5"></label>` +
+    `<label>Height <input type="number" id="rlH" value="${b.h}" step="0.5"></label>`;
+
+  const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('input', () => { fn(el); renderRlStage(); save(); publish(true); }); };
+  bind('rlSize', el => { b.size = Number(el.value) / 100; });
+  bind('rlColor', el => { b.color = el.value; const a = $('rlAuto'); if (a) a.checked = false; });
+  bind('rlAuto', el => { b.color = el.checked ? 'auto' : ($('rlColor') ? $('rlColor').value : '#DCE2E8'); });
+  bind('rlAlign', el => { b.align = el.value; });
+  ['X', 'Y', 'W', 'H'].forEach(axis => bind('rl' + axis, el => { b[axis.toLowerCase()] = Number(el.value); }));
+}
+
+function rlBindElement(el) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const k = el.dataset.k;
+    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+      if (rlSel.has(k) && rlSel.size > 1) rlSel.delete(k); else rlSel.add(k);
+    } else if (!rlSel.has(k)) {
+      rlSel = new Set([k]);
+    }
+    rlSelected = k;
+    renderRlInspector();
+    const b = rlayout[k];
+    const stage = $('rlStage');
+    const rect = stage.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const hand = e.target.classList.contains('hand') ? e.target : null;
+    const resizing = !!hand;
+    const west = hand && hand.classList.contains('nw') || hand && hand.classList.contains('sw');
+    const north = hand && hand.classList.contains('nw') || hand && hand.classList.contains('ne');
+    const x0 = b.x, y0 = b.y, w0 = b.w, h0 = b.h;
+    const right0 = b.x + b.w, bottom0 = b.y + b.h;
+    const sx = e.clientX, sy = e.clientY;
+    const ox = e.clientX - box.left, oy = e.clientY - box.top;
+    const snap = v => $('rlSnap') && $('rlSnap').checked ? Math.round(v / 2.5) * 2.5 : Math.round(v * 10) / 10;
+
+    const move = ev => {
+      if (resizing) {
+        const dx = ((ev.clientX - sx) / rect.width) * 100;
+        const dy = ((ev.clientY - sy) / rect.height) * 100;
+        if (west) {
+          const left = Math.max(0, Math.min(right0 - 4, snap(x0 + dx)));
+          b.x = left;
+          b.w = right0 - left;
+        } else {
+          b.w = Math.max(4, Math.min(100 - x0, snap(w0 + dx)));
+        }
+        if (north) {
+          const top = Math.max(0, Math.min(bottom0 - 3, snap(y0 + dy)));
+          b.y = top;
+          b.h = bottom0 - top;
+        } else {
+          b.h = Math.max(3, Math.min(100 - y0, snap(h0 + dy)));
+        }
+      } else {
+        const nx = Math.max(0, Math.min(100 - b.w, snap(((ev.clientX - rect.left - ox) / rect.width) * 100)));
+        const ny = Math.max(0, Math.min(100 - b.h, snap(((ev.clientY - rect.top - oy) / rect.height) * 100)));
+        const dx = nx - b.x, dy = ny - b.y;
+        b.x = nx; b.y = ny;
+        // anything else selected comes along
+        rlSelKeys().forEach(other => {
+          if (other === k) return;
+          const o = rlayout[other];
+          o.x = Math.max(0, Math.min(100 - o.w, o.x + dx));
+          o.y = Math.max(0, Math.min(100 - o.h, o.y + dy));
+        });
+      }
+      renderRlStage();
+      showGuides(k);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      $('rlStage').querySelectorAll('.rlguide').forEach(g => g.remove());
+      renderRlStage(); renderRlInspector(); save(); publish(true);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+}
+
+// With one box selected these work against the screen itself; with several,
+// against the group. Spreading needs three or more.
+function rlAlign(action) {
+  let keys = rlSelKeys();
+  if (!keys.length && rlSelected && rlayout[rlSelected] && rlayout[rlSelected].on) keys = [rlSelected];
+  if (!keys.length) return;
+  const boxes = keys.map(k => rlayout[k]);
+  const round = v => Math.round(v * 10) / 10;
+
+  const many = boxes.length > 1;
+  const left   = many ? Math.min(...boxes.map(b => b.x)) : 0;
+  const right  = many ? Math.max(...boxes.map(b => b.x + b.w)) : 100;
+  const top    = many ? Math.min(...boxes.map(b => b.y)) : 0;
+  const bottom = many ? Math.max(...boxes.map(b => b.y + b.h)) : 100;
+
+  if (action === 'left')   boxes.forEach(b => b.x = round(left));
+  if (action === 'right')  boxes.forEach(b => b.x = round(right - b.w));
+  if (action === 'hcent')  boxes.forEach(b => b.x = round(left + (right - left - b.w) / 2));
+  if (action === 'top')    boxes.forEach(b => b.y = round(top));
+  if (action === 'bottom') boxes.forEach(b => b.y = round(bottom - b.h));
+  if (action === 'vcent')  boxes.forEach(b => b.y = round(top + (bottom - top - b.h) / 2));
+
+  if (action === 'width' && many) {
+    const w = round(boxes.reduce((a, b) => a + b.w, 0) / boxes.length);
+    boxes.forEach(b => { b.w = Math.min(w, 100 - b.x); });
+  }
+  if (action === 'height' && many) {
+    const h = round(boxes.reduce((a, b) => a + b.h, 0) / boxes.length);
+    boxes.forEach(b => { b.h = Math.min(h, 100 - b.y); });
+  }
+
+  if (action === 'hdist' && boxes.length > 2) {
+    const sorted = [...boxes].sort((a, b) => a.x - b.x);
+    const span = (right - left) - sorted.reduce((a, b) => a + b.w, 0);
+    const gap = span / (sorted.length - 1);
+    let cursor = left;
+    sorted.forEach(b => { b.x = round(cursor); cursor += b.w + gap; });
+  }
+  if (action === 'vdist' && boxes.length > 2) {
+    const sorted = [...boxes].sort((a, b) => a.y - b.y);
+    const span = (bottom - top) - sorted.reduce((a, b) => a + b.h, 0);
+    const gap = span / (sorted.length - 1);
+    let cursor = top;
+    sorted.forEach(b => { b.y = round(cursor); cursor += b.h + gap; });
+  }
+
+  boxes.forEach(b => {
+    b.x = Math.max(0, Math.min(100 - b.w, b.x));
+    b.y = Math.max(0, Math.min(100 - b.h, b.y));
+  });
+  renderRlStage(); renderRlInspector(); save(); publish(true);
+}
+
+function showGuides(k) {
+  const stage = $('rlStage');
+  stage.querySelectorAll('.rlguide').forEach(g => g.remove());
+  const b = rlayout[k];
+  const mine = [b.x, b.x + b.w / 2, b.x + b.w];
+  const mineY = [b.y, b.y + b.h / 2, b.y + b.h];
+  const line = (vertical, pos) => {
+    const g = document.createElement('div');
+    g.className = 'rlguide';
+    if (vertical) { g.style.left = pos + '%'; g.style.top = 0; g.style.width = '1px'; g.style.height = '100%'; }
+    else { g.style.top = pos + '%'; g.style.left = 0; g.style.height = '1px'; g.style.width = '100%'; }
+    stage.append(g);
+  };
+  RL_ELEMENTS.forEach(({ k: other }) => {
+    if (other === k || !rlayout[other].on) return;
+    const o = rlayout[other];
+    [o.x, o.x + o.w / 2, o.x + o.w].forEach(v => { if (mine.some(m => Math.abs(m - v) < 1)) line(true, v); });
+    [o.y, o.y + o.h / 2, o.y + o.h].forEach(v => { if (mineY.some(m => Math.abs(m - v) < 1)) line(false, v); });
+  });
+  [50].forEach(v => { if (mine.some(m => Math.abs(m - v) < 1)) line(true, v); if (mineY.some(m => Math.abs(m - v) < 1)) line(false, v); });
+}
+
+function initRlayout() {
+  if (!$('rlStage')) return;
+  renderRlList();
+  renderRlStage();
+  renderRlInspector();
+  document.querySelectorAll('.ral').forEach(btn =>
+    btn.addEventListener('click', () => rlAlign(btn.dataset.a)));
+  on('rlTarget', 'change', e => switchTarget(e.target.value));
+  on('rlArrowStyle', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
+  on('rlStacked', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
+  on('rlPreset', 'change', e => {
+    const preset = RL_PRESETS[e.target.value];
+    if (!preset) return;
+    rlayout = JSON.parse(JSON.stringify(preset));
+    layouts[rlTarget] = rlayout;
+    renderRlList(); renderRlStage(); renderRlInspector(); save(); publish(true);
+  });
+  setInterval(() => { if ($('rlStage') && $('win-rlayout') && $('win-rlayout').style.display !== 'none') renderRlStage(); }, 1000);
+}
+
+/* ---------- Raw data reader ---------- */
+let rawOn = false, rawDedupe = true;
+function rawText() {
+  const hid = roles.map((r, i) => {
+    const head = `#${i + 1} ${r.kind || 'unknown'} (usb id ${r.device.productId.toString(16)})`;
+    return head + '\n' + ((r.raw || []).join('\n') || '  (nothing yet)');
+  });
+  const ser = serialRoles.map((r, i) => {
+    const head = `S${i + 1} ${r.kind || 'identifying'} (serial ${r.baud || '-'} baud)`;
+    return head + '\n' + ((r.raw || []).join('\n') || '  (nothing yet)');
+  });
+  return hid.concat(ser).join('\n\n');
+}
+setInterval(() => {
+  const out = $('rawOut');
+  if (!out) return;
+  out.style.display = rawOn ? 'block' : 'none';
+  if (rawOn) out.textContent = rawText();
+}, 400);
+on('rawOn', 'change', e => { rawOn = e.target.checked; });
+on('rawDedupe', 'change', e => { rawDedupe = e.target.checked; });
+on('rawClear', 'click', () => {
+  roles.concat(serialRoles).forEach(r => { r.raw = []; r.rawLast = ''; });
+});
+on('rawCopy', 'click', () => {
+  navigator.clipboard.writeText(rawText()).then(() => {
+    const btn = $('rawCopy');
+    if (btn) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1200); }
+  });
+});
+
+/* ---------- Dongle diagnostics ---------- */
+function kindName(k) {
+  return k === 'timer' ? 'speaker timer' : k === 'cue' ? 'cue system' : 'identifying…';
+}
+setInterval(() => {
+  const box = $('debug');
+  if (!box) return;
+  const cr = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1];
+  const appVer = params.get('v');
+  const src = params.get('src') === 'web' ? 'page from website'
+    : params.get('src') === 'app' ? 'page built into the app' : 'page from this file';
+  const head = `<div style="color:var(--dim);margin-bottom:6px">` +
+    (appVer ? `app ${appVer} · ` : '') + `build ${BUILD} · ${src}<br>` +
+    `engine ${cr || '?'} · serial ${'serial' in navigator ? 'yes' : 'no'} · usb ${'hid' in navigator ? 'yes' : 'no'}</div>`;
+  if (!roles.length && !serialRoles.length) {
+    box.innerHTML = head + 'No dongles connected. Press Connect and pick your dongle.';
+    return;
+  }
+  const hid = roles.map((r, i) => {
+    const age = r.lastAt ? Math.round((Date.now() - r.lastAt) / 1000) + 's ago' : 'never';
+    const cueInfo = r.kind === 'cue' ? `<br>&nbsp;&nbsp;presses ${cueFrames} · used ${cueApplied} · ignored ${cueDropped}` : '';
+    return `<div>#${i + 1} · usb dongle · ${kindName(r.kind)} · ${r.count ? 'receiving' : 'no data'} (${age})${cueInfo}<br>` +
+      `&nbsp;&nbsp;<button class="setrole" data-i="${i}" data-k="timer">Use as timer</button> ` +
+      `<button class="setrole" data-i="${i}" data-k="cue">Use as cue</button></div>`;
+  });
+  const ser = serialRoles.map((r, i) => {
+    const age = r.lastAt ? Math.round((Date.now() - r.lastAt) / 1000) + 's ago' : 'never';
+    const extra = r.kind === 'timer' ? `<br>&nbsp;&nbsp;packets ${r.pkts || 0}`
+      : r.kind === 'cue' ? `<br>&nbsp;&nbsp;presses ${r.presses || 0}` : '';
+    const detail = r.openErr ? `<br>&nbsp;&nbsp;<span style="color:var(--dim)">${r.openErr}</span>` : '';
+    const via = r.open && r.openVia > 1 ? `<br>&nbsp;&nbsp;opened on fallback ${r.openVia}` : '';
+    const err = (r.error ? `<br>&nbsp;&nbsp;<span style="color:var(--red)">${r.error}</span>` : '') + detail + via;
+    return `<div>S${i + 1} · VC-2000-2 port · ${kindName(r.kind)} · ${r.baud || '-'} baud · ` +
+      `${r.count ? 'receiving' : 'no data'} (${age})${extra}${err}<br>` +
+      `&nbsp;&nbsp;<button class="setser" data-i="${i}" data-k="timer">Use as timer</button> ` +
+      `<button class="setser" data-i="${i}" data-k="cue">Use as cue</button></div>`;
+  });
+  box.innerHTML = head + hid.concat(ser).join('');
+  box.querySelectorAll('.setrole').forEach(btn => btn.addEventListener('click', () => {
+    const r = roles[Number(btn.dataset.i)];
+    if (r) setRole(r, btn.dataset.k);
+  }));
+  box.querySelectorAll('.setser').forEach(btn => btn.addEventListener('click', () => {
+    const r = serialRoles[Number(btn.dataset.i)];
+    if (r) serSetRole(r, btn.dataset.k);
+  }));
+}, 1500);
+
+/* ---------- Remote sharing ---------- */
+let netOk = null;
+function setNet(stateName) {
+  const dot = $('dotNet'), label = $('statusNet');
+  if (!dot || !label) return;
+  dot.classList.toggle('on', stateName === 'on');
+  dot.style.background = stateName === 'error' ? 'var(--red)' : (stateName === 'on' ? '' : '#46505C');
+  label.textContent = stateName === 'on' ? 'Link' : stateName === 'error' ? 'Link off' : 'No link';
+}
+const DEFAULT_DB = 'https://dsan-f12e2-default-rtdb.firebaseio.com';
+
+// A passcode becomes part of the storage path, so without it there is nothing to read.
+let passPath = '';
+async function hashPass(text) {
+  if (!text) return '';
+  const data = new TextEncoder().encode('tcg-cue:' + text);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20);
+}
+async function refreshPassPath() {
+  const pass = $('showPass') ? $('showPass').value.trim() : '';
+  passPath = pass ? await hashPass(pass) : '';
+  refreshLink();
+  publish(true);
+}
+function showPath() { return passPath ? `${showKey}-${passPath}` : showKey; }
+function viewerOptions() {
+  const opts = {};
+  document.querySelectorAll('.vopt').forEach(c => { opts[c.dataset.k] = c.checked; });
+  return opts;
+}
+function dbBase() {
+  const el = $('dbUrl');
+  const raw = (el ? (el.value || '').trim() : '').replace(/\/+$/, '') || DEFAULT_DB;
+  return /^https?:\/\//.test(raw) ? raw : null;
+}
+const HOSTED_VIEWER = 'https://timer-xi-red.vercel.app/';
+const DEAD_VIEWERS = [/timer\.touchstonecreativegroup\.com/i];
+function viewerBase() {
+  const el = $('viewerBase');
+  const typed = el ? (el.value || '').trim() : '';
+  if (/^https?:\/\//.test(typed)) return typed.replace(/view\.html.*$/, '').replace(/\/?$/, '/');
+  // The desktop app runs from a local file, which is no use to anyone else,
+  // so fall back to the hosted copy of the viewer.
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return HOSTED_VIEWER;
+  return location.origin + location.pathname.replace(/index\.html$/, '');
+}
+function viewerLink() {
+  const base = viewerBase();
+  const o = viewerOptions();
+  const flags = ['tod', 'timer', 'arrows', 'extras', 'detail', 'clear']
+    .map(k => `${k}=${o[k] ? 1 : 0}`).join('&');
+  return `${base}view.html?db=${encodeURIComponent(dbBase() || '')}&k=${showKey}&${flags}` + (passPath ? '&lock=1' : '');
+}
+on('viewerBase', 'input', () => {
+  try { localStorage.setItem('tcg-viewer-base', $('viewerBase').value.trim()); } catch {}
+  refreshLink();
+});
+(function () {
+  const el = $('viewerBase');
+  if (!el) return;
+  let saved = '';
+  try { saved = localStorage.getItem('tcg-viewer-base') || ''; } catch {}
+  // an address that was never live would make every copied link dead
+  if (saved && DEAD_VIEWERS.some(re => re.test(saved))) {
+    saved = '';
+    try { localStorage.removeItem('tcg-viewer-base'); } catch {}
+  }
+  if (!saved && location.protocol !== 'http:' && location.protocol !== 'https:') saved = HOSTED_VIEWER;
+  el.value = saved;
+})();
+function refreshLink() {
+  if (!dbBase()) {
+    $('link').textContent = '';
+    $('shareState').textContent = 'Enter the database URL to start sharing.';
+    return;
+  }
+  const named = $('showName') ? $('showName').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') : '';
+  if (named) showKey = named;
+  else if (!showKey) showKey = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+  sharing = true;
+  $('link').innerHTML = `<a href="${viewerLink()}" target="_blank" rel="noopener">${viewerLink()}</a>`;
+  save();
+}
+// What a laid-out screen needs to draw itself. The remote link gets this over
+// the network; the Show view gets the same thing over a channel in the browser.
+function screenDoc(which) {
+  const a = which === rlTarget ? {
+    style: $('rlArrowStyle') ? $('rlArrowStyle').value : 'same',
+    stacked: $('rlStacked') ? $('rlStacked').checked : false
+  } : (arrowOpts[which] || { style: 'same', stacked: false });
+  return {
+    layout: which === rlTarget ? rlayout : layouts[which],
+    remoteArrow: a.style !== 'same' ? a.style : arrowStyle,
+    remoteStacked: a.stacked,
+    message,
+    ros: ros.current >= 0 && ros.items[ros.current] ? {
+      now: ros.items[ros.current].name,
+      next: ros.items[ros.current + 1] ? ros.items[ros.current + 1].name : null,
+      diff: Math.round(rosActualSoFar() - rosTotalPlanned(ros.current + 1))
+    } : null,
+    live: state.live,
+    slide: state.slide,
+    lastCue: state.lastCue || null,
+    cueSeq: state.total,
+    connected: state.connected,
+    arrowStyle,
+    arrowStacked,
+    stopAtZero,
+    flashAtZero,
+    clock24,
+    clockSeconds,
+    at: Date.now()
+  };
+}
+
+let lastBgSent = null, pushViewTimer = null;
+function pushView(force) {
+  if (popoutPanel) return;
+  if (typeof pushFeed === 'function') pushFeed();
+  try {
+    channel.postMessage({ type: 'view', doc: screenDoc('show') });
+    // A background can be a whole photo, so it is normally only sent when it
+    // changes — but a window that has just opened has never seen it, so a
+    // greeting forces it through.
+    const bg = JSON.stringify(bgs.show || null);
+    if (force || bg !== lastBgSent) {
+      lastBgSent = bg;
+      channel.postMessage({ type: 'viewbg', bg: bgs.show });
+    }
+  } catch {}
+}
+
+// Builder edits should land on the monitor as they happen, not on the next
+// heartbeat. Every edit redraws the stage, so that is the place to hook.
+function schedulePushView() {
+  if (popoutPanel || pushViewTimer) return;
+  pushViewTimer = setTimeout(() => { pushViewTimer = null; pushView(); }, 80);
+}
+
+function publish(force) {
+  pushView();
+  if (!sharing || !showKey || popoutPanel || !dbBase()) return;
+  const now = Date.now();
+  if (!force && now - lastPublish < 700) {
+    clearTimeout(publishTimer);
+    publishTimer = setTimeout(() => publish(true), 700);
+    return;
+  }
+  lastPublish = now;
+  const payload = screenDoc('remote');
+  fetch(`${dbBase()}/shows/${showPath()}/state.json`, { method: 'PUT', body: JSON.stringify(payload) })
+    .then(r => {
+      netOk = r.ok;
+      $('shareState').textContent = r.ok ? `Sharing · updated ${clockOf(Date.now())}` : `Share error ${r.status}`;
+      setNet(r.ok ? 'on' : 'error');
+    })
+    .catch(() => {
+      netOk = false;
+      setNet('error');
+      $('shareState').textContent = 'Offline — the show keeps running; the link resumes when the network returns.';
+    });
+}
+function publishBackground(bg) {
+  if (!dbBase()) return;
+  if (!showKey) refreshLink();
+  const size = bg && bg.value ? Math.round(JSON.stringify(bg).length / 1024) : 0;
+  if ($('shareState')) $('shareState').textContent = size ? `Sending background (${size} KB)…` : 'Clearing background…';
+  fetch(`${dbBase()}/shows/${showPath()}/bg.json`, { method: 'PUT', body: JSON.stringify(bg || null) })
+    .then(r => {
+      if ($('shareState')) $('shareState').textContent = r.ok
+        ? `Background sent${size ? ' (' + size + ' KB)' : ''}`
+        : `Background failed: HTTP ${r.status}`;
+    })
+    .catch(err => {
+      if ($('shareState')) $('shareState').textContent = 'Background failed: ' + (err && err.message);
+    });
+}
+
+/* ---------- Time of day ---------- */
+let clock24 = false, clockSeconds = true, clockAnalog = false;
+
+function buildFace() {
+  const g = $('todTicks');
+  if (!g || g.childNodes.length) return;
+  let marks = '';
+  for (let i = 0; i < 60; i++) {
+    const major = i % 5 === 0;
+    const len = major ? 7 : 3;
+    marks += `<line x1="50" y1="${5 + 0}" x2="50" y2="${5 + len}" stroke="${major ? 'var(--text)' : 'var(--dim)'}" ` +
+      `stroke-width="${major ? 1.8 : 0.8}" transform="rotate(${i * 6} 50 50)"/>`;
+  }
+  g.innerHTML = marks;
+}
+
+function renderClock() {
+  const el = $('tod');
+  const face = $('todFace');
+  if (!el) return;
+  const d = new Date();
+
+  if (clockAnalog) {
+    el.style.display = 'none';
+    if (face) face.style.display = 'flex';
+    buildFace();
+    const sec = d.getSeconds() + d.getMilliseconds() / 1000;
+    const min = d.getMinutes() + sec / 60;
+    const hr = (d.getHours() % 12) + min / 60;
+    const set = (id, deg) => { const h = $(id); if (h) h.setAttribute('transform', `rotate(${deg} 50 50)`); };
+    set('todHour', hr * 30);
+    set('todMin', min * 6);
+    const s2 = $('todSec');
+    if (s2) {
+      s2.style.display = clockSeconds ? '' : 'none';
+      set('todSec', sec * 6);
+    }
+    return;
+  }
+
+  el.style.display = '';
+  if (face) face.style.display = 'none';
+  let h = d.getHours();
+  let suffix = '';
+  if (!clock24) {
+    suffix = h < 12 ? ' AM' : ' PM';
+    h = h % 12 || 12;
+  }
+  el.textContent = `${clock24 ? pad(h) : h}:${pad(d.getMinutes())}${clockSeconds ? ':' + pad(d.getSeconds()) : ''}${suffix}`;
+  el.className = 'time';
+  fitTimeText(el);
+}
+
+// The clock can read "6:11:28 PM" or just "18:11", and the window can be any
+// shape, so size the type to whatever space there is instead of guessing.
+const fitSeen = new WeakMap();
+function fitTimeText(el) {
+  if (!el || el.style.display === 'none') return;
+  const text = el.textContent || '';
+  if (!text) return;
+  const box = el.parentElement;
+  if (!box || !box.clientHeight) return;
+  const sub = box.querySelector('.sub');
+  const availH = Math.max(14, box.clientHeight - (sub ? sub.offsetHeight : 0) - 6);
+  const availW = Math.max(20, box.clientWidth);
+  const key = text.length + '|' + Math.round(availW) + '|' + Math.round(availH);
+  if (fitSeen.get(el) === key) return;
+  fitSeen.set(el, key);
+  el.style.whiteSpace = 'nowrap';
+  let size = availH;
+  el.style.fontSize = size + 'px';
+  for (let i = 0; i < 40 && size > 8; i++) {
+    if (el.scrollWidth <= el.clientWidth + 1) break;
+    size *= 0.93;
+    el.style.fontSize = size + 'px';
+  }
+}
+
+// resizing a panel changes the space available, so re-fit when it happens
+(function () {
+  if (typeof ResizeObserver !== 'function') return;
+  const ro = new ResizeObserver(() => {
+    const el = $('tod');
+    if (el) { fitSeen.delete(el); fitTimeText(el); }
+  });
+  ['win-clock'].forEach(id => {
+    const w = $(id);
+    const body = w && w.querySelector('.body');
+    if (body) ro.observe(body);
+  });
+})();
+setInterval(renderClock, 120);
+
+/* ---------- Cue sound ---------- */
+const CLICK_SOUND = 'data:audio/mpeg;base64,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r///2289qhiGIV0qYMWw/Pzbjd0AAEyAR2zcUjFMTWDTHJx76c8HKmamCIiAQhOABc5AcMjN2XOj8NFk+msSV5i6jdE9RIanK2sak0KkUaYvE8GAxCXv19WUxpI0rp4yYCuO72zSs9KETbaazozWSaRssn/LtpwRrX5JpDy2yVvRwoaSoZqLXJ///////s6hs/2TYshEJFDYcOXGEBOSH9FiaBfiIjG2CYlkP6gPiLOwUC4dAwdXCUtaowZM4BU2AKI/ksHIm5mKFhQeELmSJP/7cMTWg43NQzxtGFSKCSclyaYKqXFAciAA0aRAC6oBNQlkLSU1XZbC8kZUakMopsH1YjJqbMLpzBE8GSTG/kiUBh6iqFldCFYRIpqtEroll4f2pkhk9/qdSWfHJhhJDnCgKOGmf//y6silM7I91l0DKisysY7S/8qcG7/2HnAVM1djUSc57DOUPU5THB8QCRj4QlSFglJkwItMqAjY34BVQCq5ZsukOjQGCZyFwIZgZr+ggK81exF4E6o/ORp9msmrzS56UoIoxBA6DURVLRKjvWAyMl1tKolKs+V1l1mXFy46PnrWOVLS765dbCYu1r1rTZcfQremrpL/LUCIGXEYlKgq5QUPFToNSz56z/9BlzhkEJiUwAUiNYOrQYsCrElbGLgGGhgGESfgTYy7TSiNVkzlDAGLXpf/+3DE8AOSfVkobSUYwkusI4mkixgJnIAS3QoGSiFQUUFHRCQUgAQno8JjrEXe7ZAqiIREMh4DwdB4DxAKyQ+ZaRISIQiIZBwRiAodLFSx0oXKHE0k1JwnCrlFZVJNJZVZNJeE4ZsZRkmknYqIzNQsLN9IMhUVFRQWFhYLCoqz/9Qs3//Z//8VTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tyxO6D0fTZBg3hjQJxm0+BrKVoVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+let soundOn = false;
+let clickAudio = null;
+function playClick() {
+  if (!soundOn) return;
+  try {
+    if (!clickAudio) clickAudio = new Audio(CLICK_SOUND);
+    const a = clickAudio.cloneNode();
+    a.volume = 1;
+    a.play().catch(() => {});
+  } catch {}
+}
+
+/* ---------- Camera ---------- */
+let camTimer = null;
+function stopCamera() {
+  clearInterval(camTimer);
+  camTimer = null;
+  $('camView').innerHTML = '';
+  $('camView').classList.remove('on');
+  $('win-camera').classList.remove('showing-cam');
+  $('camState').textContent = '';
+}
+function startCamera(url, mode) {
+  stopCamera();
+  if (!url) { $('camState').textContent = 'Enter a camera URL first.'; return; }
+  const view = $('camView');
+  view.classList.add('on');
+  $('win-camera').classList.add('showing-cam');
+  if (mode === 'snapshot') {
+    const img = document.createElement('img');
+    img.alt = 'Camera';
+    img.onerror = () => { $('camState').textContent = 'Could not load the image — check the URL and the certificate warning.'; };
+    view.append(img);
+    const tick = () => { img.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(); };
+    tick();
+    camTimer = setInterval(tick, 1000);
+    $('camState').textContent = 'Refreshing once a second.';
+  } else if (mode === 'hls') {
+    const video = document.createElement('video');
+    video.autoplay = true; video.muted = true; video.playsInline = true; video.controls = false;
+    view.append(video);
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = url;
+    } else if (window.Hls) {
+      const hls = new window.Hls({ lowLatencyMode: true });
+      hls.loadSource(url); hls.attachMedia(video);
+    } else {
+      const tag = document.createElement('script');
+      tag.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';
+      tag.onload = () => { const hls = new window.Hls({ lowLatencyMode: true }); hls.loadSource(url); hls.attachMedia(video); };
+      tag.onerror = () => { $('camState').textContent = 'Could not load the stream player.'; };
+      document.head.append(tag);
+    }
+    $('camState').textContent = 'Streaming.';
+  } else {
+    const frame = document.createElement('iframe');
+    frame.src = url;
+    frame.allow = 'autoplay; fullscreen';
+    view.append(frame);
+    $('camState').textContent = 'If this stays blank, the camera page blocks embedding.';
+  }
+  save();
+}
+
+/* ---------- Wiring ---------- */
+if (!popoutPanel) {
+  on('dbUrl', 'change', () => {
+    refreshLink();
+    publish(true);
+    const bg = readBg();
+    if (bg) publishBackground(bg);
+  });
+  on('showName', 'change', () => { refreshLink(); publish(true); });
+  on('showPass', 'change', () => { refreshPassPath(); });
+  document.querySelectorAll('.vopt').forEach(c => c.addEventListener('change', () => { refreshLink(); save(); }));
+  on('openLink', 'click', () => window.open(viewerLink(), '_blank', 'noopener'));
+  on('dbEdit', 'click', () => {
+  const el = $('dbUrl'), btn = $('dbEdit');
+  if (!el || !btn) return;
+  const locked = el.hasAttribute('readonly');
+  if (locked) {
+    el.removeAttribute('readonly');
+    el.style.opacity = '1';
+    el.style.cursor = '';
+    btn.textContent = 'Done';
+    el.focus();
+    el.select();
+  } else {
+    el.setAttribute('readonly', '');
+    el.style.opacity = '.55';
+    el.style.cursor = 'default';
+    btn.textContent = 'Change';
+    save();
+    refreshLink();
+  }
+});
+
+on('copyLink', 'click', () => {
+    navigator.clipboard.writeText(viewerLink()).then(() => { $('shareState').textContent = 'Link copied.'; });
+  });
+  on('newLink', 'click', () => {
+    showKey = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+    refreshLink();
+    publish(true);
+    const bg = readBg();
+    if (bg) publishBackground(bg);
+  });
+  setInterval(() => publish(), 2000);
+
+  document.querySelectorAll('.clearbg').forEach(btn => btn.addEventListener('click', () => {
+    btn.closest('.win').classList.toggle('clear');
+    save();
+  }));
+
+  document.querySelectorAll('.swatch:not(.rlsw)').forEach(btn => btn.addEventListener('click', () => {
+    const bg = { type: 'color', value: btn.dataset.color };
+    applyBackground(bg, true);
+  }));
+
+  // Any colour, not just the four presets. The console's own background goes
+  // to viewers over the network, so that one waits until the picker closes;
+  // the builder's is local, so it follows the cursor.
+  on('bgCustom', 'change', e => applyBackground({ type: 'color', value: e.target.value }, true));
+  on('rlBgCustom', 'input', e => applyRemoteBg({ type: 'color', value: e.target.value }, true));
+
+  // Screen builder background: colour swatches, a photo, and how it sits.
+  document.querySelectorAll('.swatch.rlsw').forEach(btn => btn.addEventListener('click', () => {
+    applyRemoteBg({ type: 'color', value: btn.dataset.color }, true);
+  }));
+
+  on('rlBgFile', 'change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 2200 / img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        applyRemoteBg({ type: 'image', value: c.toDataURL('image/jpeg', 0.82),
+                        fit: 'cover', zoom: 100, x: 50, y: 50 }, true);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  const bgAdjust = () => {
+    if (rlBg.type !== 'image') return;
+    applyRemoteBg(Object.assign({}, rlBg, {
+      fit: $('rlBgFit') ? $('rlBgFit').value : 'cover',
+      zoom: $('rlBgZoom') ? Number($('rlBgZoom').value) : 100,
+      x: $('rlBgX') ? Number($('rlBgX').value) : 50,
+      y: $('rlBgY') ? Number($('rlBgY').value) : 50
+    }), true);
+  };
+  on('rlBgFit', 'change', bgAdjust);
+  ['rlBgZoom', 'rlBgX', 'rlBgY'].forEach(id => on(id, 'input', bgAdjust));
+
+  on('bgFile', 'change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 2200 / img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        applyBackground({ type: 'image', value: c.toDataURL('image/jpeg', 0.82) }, true);
+        const small = document.createElement('canvas');
+        const s2 = Math.min(1, 1400 / c.width);
+        small.width = Math.round(c.width * s2);
+        small.height = Math.round(c.height * s2);
+        small.getContext('2d').drawImage(c, 0, 0, small.width, small.height);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  on('bgClear', 'click', () => {
+    applyBackground(null, true);
+  });
+
+  on('layoutSave', 'click', () => {
+    const name = prompt('Name this layout (for example: Ballroom, Breakout, Stage left)');
+    if (!name) return;
+    const all = readLayouts();
+    all[name.trim()] = currentLayout();
+    writeLayouts(all);
+    fillLayoutList(name.trim());
+  });
+  on('layoutPick', 'change', e => {
+    const all = readLayouts();
+    if (all[e.target.value]) applyLayout2(all[e.target.value]);
+  });
+  on('layoutDelete', 'click', () => {
+    const sel = $('layoutPick');
+    if (!sel.value) return;
+    const all = readLayouts();
+    delete all[sel.value];
+    writeLayouts(all);
+    fillLayoutList('');
+clampWindows();
+renderMessage();
+renderRos();
+initRlayout();
+applyLock();
+setNet('off');
+  });
+  on('resetLayout', 'click', () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('cue-console') || '{}');
+      delete raw.layout;
+      localStorage.setItem('cue-console', JSON.stringify(raw));
+    } catch {}
+    location.reload();
+  });
+  on('reset', 'click', () => {
+    state.slide = 0; state.total = 0; state.lastCue = null; state.lastCueAt = null;
+    render(); save(); broadcast(); publish(true);
+  });
+  on('plus', 'click', () => applyCue('next'));
+  on('minus', 'click', () => applyCue('back'));
+  document.querySelectorAll('.prog').forEach(btn => btn.addEventListener('click', () => {
+    selectedProgram = btn.dataset.prog === 'auto' ? 'auto' : Number(btn.dataset.prog);
+    if (state.programs) {
+      const pick = selectedProgram === 'auto' ? autoProgram : selectedProgram;
+      const p = state.programs[pick];
+      if (p) state.live = { total: p.total, yellow: p.yellow, elapsed: p.elapsed, running: state.live ? state.live.running : false, program: pick + 1 };
+    }
+    renderTimer();
+    save();
+    publish(true);
+  }));
+  on('todMode', 'click', e => {
+    clockAnalog = !clockAnalog;
+    e.target.textContent = clockAnalog ? 'Digital' : 'Analog';
+    const fmt = $('todFormat');
+    if (fmt) fmt.style.display = clockAnalog ? 'none' : '';
+    renderClock();
+    save();
+  });
+  on('todFormat', 'click', e => {
+    clock24 = !clock24;
+    e.target.textContent = clock24 ? '12 hour' : '24 hour';
+    renderClock();
+    save();
+  });
+  on('todSeconds', 'click', e => {
+    clockSeconds = !clockSeconds;
+    e.target.textContent = clockSeconds ? 'Hide seconds' : 'Show seconds';
+    renderClock();
+    save();
+  });
+  on('showDetails', 'change', e => {
+    showDetails = e.target.checked;
+    document.body.classList.toggle('hide-details', !showDetails);
+    save();
+  });
+  on('flashZero', 'change', e => {
+    flashAtZero = e.target.checked;
+    renderTimer();
+    save();
+    publish(true);
+  });
+  document.querySelectorAll('.quick').forEach(b => b.addEventListener('click', () => setMessage(b.textContent)));
+  on('msgSend', 'click', () => setMessage($('msgText').value));
+  on('msgText', 'keydown', e => { if (e.key === 'Enter') setMessage($('msgText').value); });
+  on('msgClear', 'click', () => setMessage(''));
+
+  on('rosAdd', 'click', () => {
+    const name = $('rosName').value.trim();
+    const mins = parseFloat($('rosMins').value);
+    if (!name || isNaN(mins)) return;
+    ros.items.push({ name, mins, actual: 0 });
+    $('rosName').value = ''; $('rosMins').value = '';
+    renderRos(); save(); publish(true);
+  });
+  on('rosName', 'keydown', e => { if (e.key === 'Enter') $('rosMins').focus(); });
+  on('rosMins', 'keydown', e => { if (e.key === 'Enter') $('rosAdd').click(); });
+  on('rosStart', 'click', () => { if (ros.items.length) rosGoto(0); });
+  on('rosNext', 'click', () => {
+    if (ros.current < 0) return rosGoto(0);
+    rosGoto(ros.current + 1 < ros.items.length ? ros.current + 1 : -1);
+  });
+  on('rosStop', 'click', () => rosGoto(-1));
+  on('rosExport', 'click', () => {
+    const rows = [['Segment', 'Planned (min)', 'Actual (min)', 'Difference (min)']];
+    ros.items.forEach(it => {
+      const actual = (it.actual || 0) / 60;
+      rows.push([it.name, it.mins, actual.toFixed(1), (actual - it.mins).toFixed(1)]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const d = new Date();
+    a.download = `run-of-show-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  on('lockUi', 'change', e => { locked = e.target.checked; applyLock(); save(); });
+  on('rlArrowStyle', 'change', () => { save(); publish(true); });
+  on('rlStacked', 'change', () => { save(); publish(true); });
+
+  on('stopZero', 'change', e => {
+    stopAtZero = e.target.checked;
+    renderTimer();
+    save();
+    publish(true);
+  });
+  on('sound', 'change', e => {
+    soundOn = e.target.checked;
+    if (soundOn) playClick();
+    save();
+  });
+  on('stacked', 'change', e => {
+    arrowStacked = e.target.checked;
+    applyLayout(arrowStacked);
+    save();
+    publish(true);
+  });
+  on('camApply', 'click', () => startCamera($('camUrl').value.trim(), $('camMode').value));
+  on('camStop', 'click', stopCamera);
+  on('arrowStyle', 'change', e => {
+    arrowStyle = e.target.value;
+    paintArrows(arrowStyle);
+    save();
+    publish(true);
+  });
+  document.querySelectorAll('.cue-arrow').forEach(svg => {
+    svg.addEventListener('click', () => {
+      const win = svg.closest('.win');
+      if (win && win.dataset.dragged === '1') return;
+      applyCue(svg.classList.contains('back') ? 'back' : 'next');
+    });
+  });
+}
+
+function updateConnectLabel() {
+  const btn = $('connect');
+  if (!btn) return;
+  const n = attached.length + serialRoles.length;
+  btn.textContent = n === 0 ? 'Connect a dongle'
+    : n === 1 ? 'Connect the other dongle'
+    : 'Dongles connected';
+}
+
+if (!popoutPanel && ('hid' in navigator || 'serial' in navigator)) {
+  on('connect', 'click', async () => {
+    // The VC-2000-2 is a pair of COM ports, so offer serial first.
+    if ('serial' in navigator) {
+      let port = null;
+      try { port = await navigator.serial.requestPort(); } catch {}
+      if (port) { await attachSerial(port); updateConnectLabel(); return; }
+    }
+    if ('hid' in navigator) {
+      let list = [];
+      try { list = await navigator.hid.requestDevice({ filters: [{ vendorId: VID }] }); } catch {}
+      for (const d of list) await attach(d);
+      const granted = await navigator.hid.getDevices();
+      for (const d of granted.filter(isDsan)) await attach(d);
+    }
+    updateConnectLabel();
+  });
+  setInterval(updateConnectLabel, 2000);
+
+  if ('serial' in navigator) {
+    navigator.serial.getPorts().then(async ports => {
+      for (const port of ports) await attachSerial(port);
+      updateConnectLabel();
+    }).catch(() => {});
+    const eventPort = e => {
+      const t = e && e.target;
+      if (t && typeof t.open === 'function') return t;
+      const p = e && e.port;
+      return (p && typeof p.open === 'function') ? p : null;
+    };
+    navigator.serial.addEventListener('connect', async e => {
+      const port = eventPort(e);
+      if (port) { await attachSerial(port); updateConnectLabel(); }
+    });
+    navigator.serial.addEventListener('disconnect', e => {
+      const port = eventPort(e);
+      const i = serialRoles.findIndex(r => r.port === port);
+      if (i < 0) return;
+      const r = serialRoles[i];
+      r.running = false;
+      if (r.kind === 'cue') state.connected = false;
+      if (r.kind === 'timer') { state.timerConnected = false; state.live = null; }
+      serialRoles.splice(i, 1);
+      render(); broadcast(); publish(true);
+    });
+  }
+
+  if ('hid' in navigator) {
+    navigator.hid.getDevices().then(async devices => {
+      for (const d of devices.filter(isDsan)) await attach(d);
+    }).catch(() => {});
+    navigator.hid.addEventListener('connect', async e => {
+      if (isDsan(e.device)) await attach(e.device);
+    });
+    navigator.hid.addEventListener('disconnect', e => {
+      const i = attached.indexOf(e.device);
+      if (i >= 0) attached.splice(i, 1);
+      const r = roles.findIndex(x => x.device === e.device);
+      if (r >= 0) {
+        if (roles[r].kind === 'cue') state.connected = false;
+        if (roles[r].kind === 'timer') { state.timerConnected = false; state.live = null; }
+        roles.splice(r, 1);
+      }
+      render(); broadcast(); publish(true);
+    });
+  }
+} else if (!popoutPanel) {
+  $('status').textContent = 'This browser cannot read the hardware. Use Chrome or Edge.';
+  $('connect').disabled = true;
+}
+
+loadSaved();
+// pull anything that would sit off-screen back into view
+(function () {
+  const ws = document.getElementById('workspace');
+  if (!ws) return;
+  const h = ws.clientHeight, w = ws.clientWidth;
+  document.querySelectorAll('.win').forEach(el => {
+    if (el.dataset.min === '1') return;
+    const top = parseFloat(el.style.top) || 0;
+    const left = parseFloat(el.style.left) || 0;
+    if (top > h - 40) el.style.top = Math.max(10, h - 120) + 'px';
+    if (left > w - 60) el.style.left = Math.max(10, w - 200) + 'px';
+  });
+})();
+fillLayoutList('');
+clampWindows();
+renderMessage();
+renderRos();
+initRlayout();
+applyLock();
+setNet('off');
+if ($('arrowStyle')) $('arrowStyle').value = arrowStyle;
+if ($('stacked')) $('stacked').checked = arrowStacked;
+try {
+  const savedLayout = JSON.parse(localStorage.getItem('cue-console') || '{}').layout || {};
+  ['win-next', 'win-back', 'win-remote', 'win-msg', 'win-ros', 'win-debug']
+    .forEach(id => { if (!savedLayout[id]) minimize($(id), true); });
+} catch {}
+if ($('sound')) $('sound').checked = soundOn;
+if ($('stopZero')) $('stopZero').checked = stopAtZero;
+if ($('flashZero')) $('flashZero').checked = flashAtZero;
+if ($('showDetails')) $('showDetails').checked = showDetails;
+document.body.classList.toggle('hide-details', !showDetails);
+if ($('todFormat')) $('todFormat').textContent = clock24 ? '12 hour' : '24 hour';
+if ($('todSeconds')) $('todSeconds').textContent = clockSeconds ? 'Hide seconds' : 'Show seconds';
+if ($('todMode')) $('todMode').textContent = clockAnalog ? 'Digital' : 'Analog';
+if ($('todFormat')) $('todFormat').style.display = clockAnalog ? 'none' : '';
+renderClock();
+paintArrows(arrowStyle);
+applyLayout(arrowStacked);
+render();
+if (!popoutPanel) { refreshPassPath().then(() => {}); }
+</script>
+</body>
+</html>

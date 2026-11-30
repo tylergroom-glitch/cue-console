@@ -1,0 +1,60 @@
+{
+  "name": "cue-console",
+  "productName": "Cue Console",
+  "version": "1.4.0",
+  "description": "Speaker timer and cue light console for DSAN Limitimer and PerfectCue",
+  "main": "main.js",
+  "author": "Touchstone Creative Group",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.touchstonecreativegroup.cueconsole",
+    "productName": "Cue Console",
+    "files": [
+      {
+        "filter": [
+          "main.js",
+          "preload.js",
+          "feed-server.js",
+          "web/**/*"
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tylergroom-glitch",
+        "repo": "cue-console"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "web/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Cue Console",
+      "differentialPackage": true
+    }
+  }
+}

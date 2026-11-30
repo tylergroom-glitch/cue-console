@@ -1,0 +1,48 @@
+# Builds the Windows installer and publishes it as a release.
+#
+# Push a tag like v1.4.1 and this runs on GitHub's own Windows machine, so no
+# Node, no build.bat and no local setup is needed. The installer, latest.yml
+# and blockmap are attached to the release, which is what every installed copy
+# of Cue Console checks for updates.
+
+name: Build Windows installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install build tools
+        run: npm install
+
+      - name: Build and publish
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep a copy on the run itself
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            app/dist/*.exe
+            app/dist/latest.yml
+            app/dist/*.blockmap
+          if-no-files-found: warn

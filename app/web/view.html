@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show view</title>
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#10151C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10151C;--text:#DCE2E8;--dim:#8C98A5;--green:#3FB950;--amber:#E3B341;--red:#F85149;--line:#2C3542}
+*{box-sizing:border-box}
+#gate{display:none;position:fixed;inset:0;background:#10151C;z-index:50;align-items:center;justify-content:center}
+#gate.on{display:flex}
+.gatebox{text-align:center;max-width:320px;width:86%}
+.gatebox input{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #2C3542;background:#131920;color:var(--text);margin-bottom:10px}
+.gatebox button{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:0;background:#1F4E8C;color:#fff;cursor:pointer}
+#gateMsg{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
+#bgLayer{position:fixed;inset:0;background-size:cover;background-position:center;z-index:-1}
+body.laid-out{display:block;padding:0}
+body.laid-out #tod,body.laid-out #time,body.laid-out .arrows,
+body.laid-out #msg,body.laid-out #ros{
+  position:absolute;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+body.laid-out #msg,body.laid-out #ros{white-space:normal}
+body.laid-out #sub{display:none}
+body.laid-out .arrows{gap:3%;width:auto}
+body.laid-out .arrows svg{width:auto;height:100%;max-width:48%;transform:none;margin:0}
+body.laid-out .arrows.stacked{flex-direction:column;gap:0}
+body.laid-out .arrows.stacked svg{height:50%;width:auto;max-width:100%}
+body.laid-out .arrows.stacked{justify-content:center;align-items:center}
+body.laid-out .arrows.stacked svg{height:48%}
+body.laid-out .arrows.stacked .cue-arrow.next{transform:translate(-3%,8%);margin:0}
+body.laid-out .arrows.stacked .cue-arrow.back{transform:translate(3%,-8%);margin:0}
+body.clear{background:transparent}
+body.clear #bgLayer{display:none}
+body.clear #time,body.clear .cue-arrow,body.clear #sub{filter:drop-shadow(0 2px 7px rgba(0,0,0,.6))}
+body.hide-arrows .arrows{display:none}
+body.hide-timer #time,body.hide-timer #sub{display:none}
+body.hide-state #state{display:none}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:4vmin;text-align:center}
+#time{font-weight:500;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em;font-size:min(30vh,22vw)}
+#time.green{color:var(--green)}
+#time.amber{color:var(--amber)}
+#time.red{color:var(--red)}
+#time.over{animation:blink 1s steps(2,end) infinite}
+body.flashing #time{animation:zeroFlash 1s steps(1,end) infinite}
+@keyframes zeroFlash{0%,49%{opacity:1}50%,100%{opacity:.12}}
+@keyframes blink{50%{opacity:.35}}
+#sub{color:var(--dim);font-size:clamp(13px,2.2vh,17px)}
+#tod{display:none;font-variant-numeric:tabular-nums;font-weight:500;color:var(--text);
+  font-size:clamp(18px,7vh,64px);line-height:1}
+body.show-tod #tod{display:block}
+body.hide-timer #time,body.hide-timer #sub{display:none}
+.arrows{display:flex;gap:6vw;align-items:center;justify-content:center;width:min(76vw,620px)}
+.arrows svg{width:44%}
+.arrows.stacked{flex-direction:column;gap:0;justify-content:center;align-items:center}
+.arrows.stacked svg{width:min(52vw,400px);height:auto}
+.arrows.stacked .style-bulbs{width:min(58vw,440px)}
+.arrows.stacked .style-bulbs.back{margin-top:-14%}
+.arrows.stacked .style-classic{width:min(58vw,440px)}
+.arrows.stacked .style-classic.back{margin-top:-28%}
+.arrows.stacked .style-chase.back{margin-top:-14%}
+.arrows.stacked .style-star.back,.arrows.stacked .style-pointer.back{margin-top:-4%}
+.arrows.stacked .cue-arrow.next{transform:translate(3%,-4%)}
+.arrows.stacked .cue-arrow.back{transform:translate(5%,0)}
+
+.cue-arrow polygon,.cue-arrow path,.cue-arrow circle{opacity:.4;transition:opacity .22s ease}
+.cue-arrow.lit polygon,.cue-arrow.lit path,.cue-arrow.lit circle{opacity:1;transition:none;animation:none !important}
+.cue-arrow.lit text{opacity:1}
+.cue-arrow.next polygon,.cue-arrow.next path,.cue-arrow.next circle{fill:var(--green)}
+.cue-arrow.back polygon,.cue-arrow.back path,.cue-arrow.back circle{fill:var(--red)}
+.cue-arrow text{opacity:.45;font-size:66px}
+
+/* classic: solid triangle, light sweeps left to right */
+.cue-arrow.style-classic.fire .shape{
+  -webkit-mask-image:linear-gradient(90deg,#000 0 48%,transparent 78%);
+  mask-image:linear-gradient(90deg,#000 0 48%,transparent 78%);
+  -webkit-mask-size:230% 100%;mask-size:230% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  animation:lightUp .45s ease-out}
+@keyframes lightUp{
+  0%{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0}
+  50%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
+  78%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
+  100%{opacity:.4;-webkit-mask-position:0% 0;mask-position:0% 0}}
+
+/* chase: three chevrons in sequence */
+.cue-arrow.style-chase path{opacity:.45}
+.cue-arrow.style-chase.fire .ch1{animation:flare .5s ease-out 0s}
+.cue-arrow.style-chase.fire .ch2{animation:flare .5s ease-out .07s}
+.cue-arrow.style-chase.fire .ch3{animation:flare .5s ease-out .14s}
+@keyframes flare{0%{opacity:.45}12%{opacity:1}65%{opacity:1}100%{opacity:.45}}
+
+/* bulbs: lamp array that lights column by column */
+.cue-arrow.style-bulbs circle{opacity:.3}
+.cue-arrow.style-bulbs .gloss{fill:#fff !important;opacity:.13}
+.cue-arrow.style-bulbs.fire .gloss{animation:gloss .85s ease-out}
+@keyframes gloss{0%{opacity:.13}10%{opacity:.5}65%{opacity:.45}100%{opacity:.13}}
+.cue-arrow.style-bulbs.fire .b1 circle{animation:lamp .5s ease-out 0.000s}
+.cue-arrow.style-bulbs.fire .b2 circle{animation:lamp .5s ease-out 0.030s}
+.cue-arrow.style-bulbs.fire .b3 circle{animation:lamp .5s ease-out 0.061s}
+.cue-arrow.style-bulbs.fire .b4 circle{animation:lamp .5s ease-out 0.091s}
+.cue-arrow.style-bulbs.fire .b5 circle{animation:lamp .5s ease-out 0.121s}
+.cue-arrow.style-bulbs.fire .b6 circle{animation:lamp .5s ease-out 0.151s}
+.cue-arrow.style-bulbs.fire .b7 circle{animation:lamp .5s ease-out 0.182s}
+@keyframes lamp{0%{opacity:.3}10%{opacity:1}65%{opacity:1}100%{opacity:.3}}
+
+/* star: pops and spins */
+.cue-arrow.style-star .shape{transform-box:fill-box;transform-origin:center}
+.cue-arrow.style-star.fire .shape{animation:starPop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes starPop{0%{opacity:.4;transform:scale(.55) rotate(-35deg)}
+  45%{opacity:1;transform:scale(1.12) rotate(8deg)}
+  70%{opacity:1;transform:scale(1) rotate(0)}
+  100%{opacity:.4;transform:scale(1) rotate(0)}}
+
+/* pointer: a finger that jabs */
+.cue-arrow.style-pointer .shape{transform-box:fill-box;transform-origin:center}
+.cue-arrow.style-pointer.fire .shape{animation:jab .5s ease-out}
+@keyframes jab{0%{opacity:.45;transform:translateX(-14px) scale(.9)}
+  35%{opacity:1;transform:translateX(10px) scale(1.12)}
+  65%{opacity:1;transform:translateX(0) scale(1)}
+  100%{opacity:.45;transform:translateX(0) scale(1)}}
+
+#msg{display:none;color:var(--amber);font-weight:500;text-align:center;line-height:1.15;word-break:break-word;
+  font-size:clamp(20px,5vh,54px);padding:0 4vw;margin-top:1vh}
+#msg.on{display:block}
+#ros{color:var(--dim);font-size:clamp(12px,2.2vh,18px);margin-top:.5vh}
+#ros b{color:var(--text);font-weight:500}
+body.hide-extras #msg,body.hide-extras #ros{display:none}
+#state{position:fixed;top:10px;right:14px;font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="bgLayer"></div>
+<div id="state">connecting…</div>
+<div id="gate"><div class="gatebox">
+  <div style="font-size:15px;margin-bottom:10px">Enter the passcode for this show</div>
+  <input id="gatePass" type="text" autocomplete="off" spellcheck="false" placeholder="Passcode">
+  <button id="gateGo">Watch</button>
+  <div id="gateMsg"></div>
+</div></div>
+<div id="tod"></div>
+<div id="time">--:--</div>
+<div id="sub"></div>
+<div class="arrows">
+  <svg viewBox="0 0 100 100" role="img" aria-label="Back cue" id="aBack" class="cue-arrow back style-classic"></svg>
+  <svg viewBox="0 0 100 100" role="img" aria-label="Next cue" id="aNext" class="cue-arrow next style-classic"></svg>
+</div>
+<div id="msg"></div>
+<div id="ros"></div>
+
+<script>
+window.addEventListener('error', e => {
+  const el = document.getElementById('state');
+  if (el) el.textContent = 'error: ' + (e.message || 'script');
+});
+const q = new URLSearchParams(location.search);
+const db = (q.get('db') || 'https://dsan-f12e2-default-rtdb.firebaseio.com').replace(/\/+$/, '');
+const key = q.get('k');
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const fmt = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(Math.round(s))/60)}:${pad(Math.abs(Math.round(s))%60)}`;
+const flag = (name, def) => { const v = q.get(name); return v === null ? def : !(v === '0' || v === 'false' || v === 'no'); };
+if (flag('clear', false)) document.body.classList.add('clear');
+if (!flag('arrows', true)) document.body.classList.add('hide-arrows');
+if (!flag('timer', true)) document.body.classList.add('hide-timer');
+if (!flag('status', true)) document.body.classList.add('hide-state');
+if (!flag('extras', true)) document.body.classList.add('hide-extras');
+const showDetail = flag('detail', false);
+// The clock always runs; whether it shows is decided by the link's flags or,
+// for a laid-out screen, by the layout itself.
+if (flag('tod', false)) document.body.classList.add('show-tod');
+const todFmt = { h24: false, secs: false };
+const todEl = document.getElementById('tod');
+function todTick() {
+  if (!todEl) return;
+  const d = new Date();
+  let h = d.getHours();
+  let suffix = '';
+  if (!todFmt.h24) { suffix = h < 12 ? ' AM' : ' PM'; h = h % 12 || 12; }
+  const text = `${todFmt.h24 ? pad(h) : h}:${pad(d.getMinutes())}` +
+    (todFmt.secs ? ':' + pad(d.getSeconds()) : '') + suffix;
+  if (text === todEl.textContent) return;
+  todEl.textContent = text;
+  try { if (appliedLayout) fitText('#tod', 'tod', 0.7); } catch {}
+}
+setTimeout(todTick, 0);
+setInterval(todTick, 500);
+let path = key;
+
+async function hashPass(text) {
+  const data = new TextEncoder().encode('tcg-cue:' + text);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20);
+}
+
+async function unlock(pass, remember) {
+  const h = await hashPass(pass);
+  const candidate = `${key}-${h}`;
+  try {
+    const r = await fetch(`${db}/shows/${candidate}/state.json`, { cache: 'no-store' });
+    const d = await r.json();
+    if (d === null) return false;
+    path = candidate;
+    if (remember) { try { localStorage.setItem('cue-view-pass-' + key, pass); } catch {} }
+    return true;
+  } catch { return false; }
+}
+
+// Local mode: this page is the console's own Show view, fed over a channel
+// inside the browser instead of over the network.
+function startLocal() {
+  const el = $('state');
+  if (el) el.textContent = '';
+  let channel = null;
+  try { channel = new BroadcastChannel('tcg-cue-console'); } catch {}
+  if (!channel) { if (el) el.textContent = 'cannot reach the console'; return; }
+  channel.addEventListener('message', e => {
+    const d = e.data;
+    if (!d) return;
+    if (d.type === 'view' && d.doc) { try { paint(d.doc); } catch {} }
+    else if (d.type === 'viewbg') { try { applyBackground(d.bg); } catch {} }
+    else if (d.type === 'cue' && d.cue) { try { flash(d.cue); } catch {} }
+  });
+  channel.postMessage({ type: 'hello-view', want: 'all' });
+  setInterval(() => channel.postMessage({ type: 'hello-view' }), 5000);
+  document.addEventListener('keydown', ev => {
+    const k = (ev.key || '').toLowerCase();
+    if (k === 'escape' && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (k === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+}
+
+async function begin() {
+  if (q.get('local') === '1') { startLocal(); return; }
+  if (!db || !key) {
+    $('state').textContent = 'bad link';
+    return;
+  }
+  if (q.get('lock') !== '1') { start(); return; }
+
+  let saved = '';
+  try { saved = localStorage.getItem('cue-view-pass-' + key) || ''; } catch {}
+  if (saved && await unlock(saved, false)) { start(); return; }
+
+  $('gate').classList.add('on');
+  const tryIt = async () => {
+    const value = $('gatePass').value.trim();
+    if (!value) return;
+    $('gateMsg').textContent = 'Checking…';
+    if (await unlock(value, true)) {
+      $('gate').classList.remove('on');
+      start();
+    } else {
+      $('gateMsg').textContent = 'That passcode did not work.';
+    }
+  };
+  $('gateGo').addEventListener('click', tryIt);
+  $('gatePass').addEventListener('keydown', e => { if (e.key === 'Enter') tryIt(); });
+  $('gatePass').focus();
+}
+begin();
+
+let lastCueAt = 0;
+let lastSeq = null;
+let appliedLayout = null;
+
+function applyRemoteLayout(layout) {
+  if (!layout) return;
+  appliedLayout = layout;
+  document.body.classList.add('laid-out');
+  const map = { tod: '#tod', timer: '#time', arrows: '.arrows', nownext: '#ros', message: '#msg' };
+  for (const [k, sel] of Object.entries(map)) {
+    const el = document.querySelector(sel);
+    const b = layout[k];
+    if (!el) continue;
+    if (!b || !b.on) { el.style.display = 'none'; continue; }
+    el.style.display = 'flex';
+    el.style.left = b.x + '%';
+    el.style.top = b.y + '%';
+    el.style.width = b.w + '%';
+    el.style.height = b.h + '%';
+    el.style.justifyContent = b.align === 'left' ? 'flex-start' : b.align === 'right' ? 'flex-end' : 'center';
+    // Always write the colour, so going back to Auto clears the inline one and
+    // lets the green / amber / red rules take over again.
+    if (k !== 'arrows') el.style.color = (b.color && b.color !== 'auto') ? b.color : '';
+  }
+  sizeText();
+}
+
+// scale type to the box it sits in, then shrink it until it also fits the width
+function fitText(sel, k, fallback) {
+  const el = document.querySelector(sel);
+  const b = appliedLayout[k];
+  if (!el || !b || !b.on) return;
+  const h = window.innerHeight;
+  let size = Math.max(10, (b.h / 100) * h * (b.size || fallback));
+  el.style.fontSize = size + 'px';
+  el.style.whiteSpace = 'nowrap';
+  for (let i = 0; i < 24 && size > 9; i++) {
+    if (el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) break;
+    size *= 0.92;
+    el.style.fontSize = size + 'px';
+  }
+}
+
+function sizeText() {
+  if (!appliedLayout) return;
+  fitText('#time', 'timer', 0.82);
+  fitText('#tod', 'tod', 0.7);
+  fitText('#msg', 'message', 0.5);
+  fitText('#ros', 'nownext', 0.55);
+}
+window.addEventListener('resize', sizeText);
+let shownStyle = null;
+let shownStacked = false;
+const arrowIdPrefix = 'a';
+const ARROW_STYLES = {
+  classic: '<polygon class="shape" points="8,10 8,90 94,50"/>',
+  chase: ['<g class="ch1" transform="translate(0,0)"><path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/></g>',
+          '<g class="ch2" transform="translate(25,0)"><path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/></g>',
+          '<g class="ch3" transform="translate(50,0)"><path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/></g>'].join(''),
+  star: '<polygon class="shape" points="50,5 61,37 95,37 67,57 78,92 50,71 22,92 33,57 5,37 39,37"/>',
+  pointer: '<text class="shape" x="50" y="52" text-anchor="middle" dominant-baseline="central">\u{1F449}</text>',
+  bulbs: '<g class="b1"><circle cx="8" cy="9.2" r="6.4"/><circle class="gloss" cx="6.2" cy="7.2" r="2.1"/><circle cx="8" cy="22.8" r="6.4"/><circle class="gloss" cx="6.2" cy="20.8" r="2.1"/><circle cx="8" cy="36.4" r="6.4"/><circle class="gloss" cx="6.2" cy="34.4" r="2.1"/><circle cx="8" cy="50.0" r="6.4"/><circle class="gloss" cx="6.2" cy="48.0" r="2.1"/><circle cx="8" cy="63.6" r="6.4"/><circle class="gloss" cx="6.2" cy="61.6" r="2.1"/><circle cx="8" cy="77.2" r="6.4"/><circle class="gloss" cx="6.2" cy="75.2" r="2.1"/><circle cx="8" cy="90.8" r="6.4"/><circle class="gloss" cx="6.2" cy="88.8" r="2.1"/></g><g class="b2"><circle cx="22" cy="16.0" r="6.4"/><circle class="gloss" cx="20.2" cy="14.0" r="2.1"/><circle cx="22" cy="29.6" r="6.4"/><circle class="gloss" cx="20.2" cy="27.6" r="2.1"/><circle cx="22" cy="43.2" r="6.4"/><circle class="gloss" cx="20.2" cy="41.2" r="2.1"/><circle cx="22" cy="56.8" r="6.4"/><circle class="gloss" cx="20.2" cy="54.8" r="2.1"/><circle cx="22" cy="70.4" r="6.4"/><circle class="gloss" cx="20.2" cy="68.4" r="2.1"/><circle cx="22" cy="84.0" r="6.4"/><circle class="gloss" cx="20.2" cy="82.0" r="2.1"/></g><g class="b3"><circle cx="36" cy="22.8" r="6.4"/><circle class="gloss" cx="34.2" cy="20.8" r="2.1"/><circle cx="36" cy="36.4" r="6.4"/><circle class="gloss" cx="34.2" cy="34.4" r="2.1"/><circle cx="36" cy="50.0" r="6.4"/><circle class="gloss" cx="34.2" cy="48.0" r="2.1"/><circle cx="36" cy="63.6" r="6.4"/><circle class="gloss" cx="34.2" cy="61.6" r="2.1"/><circle cx="36" cy="77.2" r="6.4"/><circle class="gloss" cx="34.2" cy="75.2" r="2.1"/></g><g class="b4"><circle cx="50" cy="29.6" r="6.4"/><circle class="gloss" cx="48.2" cy="27.6" r="2.1"/><circle cx="50" cy="43.2" r="6.4"/><circle class="gloss" cx="48.2" cy="41.2" r="2.1"/><circle cx="50" cy="56.8" r="6.4"/><circle class="gloss" cx="48.2" cy="54.8" r="2.1"/><circle cx="50" cy="70.4" r="6.4"/><circle class="gloss" cx="48.2" cy="68.4" r="2.1"/></g><g class="b5"><circle cx="64" cy="36.4" r="6.4"/><circle class="gloss" cx="62.2" cy="34.4" r="2.1"/><circle cx="64" cy="50.0" r="6.4"/><circle class="gloss" cx="62.2" cy="48.0" r="2.1"/><circle cx="64" cy="63.6" r="6.4"/><circle class="gloss" cx="62.2" cy="61.6" r="2.1"/></g><g class="b6"><circle cx="78" cy="43.2" r="6.4"/><circle class="gloss" cx="76.2" cy="41.2" r="2.1"/><circle cx="78" cy="56.8" r="6.4"/><circle class="gloss" cx="76.2" cy="54.8" r="2.1"/></g><g class="b7"><circle cx="92" cy="50.0" r="6.4"/><circle class="gloss" cx="90.2" cy="48.0" r="2.1"/></g>'
+};
+const ARROW_BOXES = { classic: '8 10 86 80', chase: '0 12 98 76', bulbs: '1 2 98 96', star: '4 4 92 90', pointer: '0 0 100 100' };
+const ARROW_NAMES = { classic: 'Classic', chase: 'Chase', star: 'Stars', pointer: 'Finger', bulbs: 'Bulbs' };
+function applyLayout(on) {
+  document.querySelectorAll('.arrows').forEach(row => {
+    row.classList.toggle('stacked', !!on);
+    const next = row.querySelector('.cue-arrow.next');
+    const back = row.querySelector('.cue-arrow.back');
+    if (!next || !back) return;
+    if (on) row.prepend(next); else row.prepend(back);
+  });
+}
+
+function paintArrows(style) {
+  const s = ARROW_STYLES[style] ? style : 'classic';
+  document.querySelectorAll('.cue-arrow').forEach(svg => {
+    const dir = svg.classList.contains('back') ? 'back' : 'next';
+    const inner = ARROW_STYLES[s];
+    svg.innerHTML = dir === 'back'
+      ? `<g transform="scale(-1,1) translate(-100,0)">${inner}</g>`
+      : inner;
+    svg.setAttribute('class', `cue-arrow ${dir} style-${s}`);
+    svg.setAttribute('viewBox', ARROW_BOXES[s] || '0 0 100 100');
+  });
+}
+paintArrows('classic');
+
+function paint(d) {
+  if (!d) return;
+  const live = d.live;
+  if (live) {
+    let left = live.total - live.elapsed;
+    const over = left < 0;
+    if (d.stopAtZero && over) left = 0;
+    $('time').textContent = fmt(left);
+    const blinkNow = !!d.flashAtZero && left <= 0;
+    $('time').className = left <= 0 ? (blinkNow ? 'red over' : 'red') : left <= live.yellow ? 'amber' : 'green';
+    document.body.classList.toggle('flashing', left <= 0 && !!d.flashAtZero);
+    $('sub').textContent = showDetail
+      ? `${live.program ? 'Program ' + live.program + ' · ' : ''}Set ${fmt(live.total)} · ${live.running ? 'running' : 'stopped'}${live.blink ? ' · BLINK' : ''}${live.beep ? ' · BEEP' : ''}`
+      : '';
+  } else {
+    $('time').textContent = '--:--';
+    $('time').className = '';
+    document.body.classList.remove('flashing');
+    $('sub').textContent = showDetail ? 'Timer not running' : '';
+  }
+  if (flag('debug', false)) {
+    $('state').textContent = `style ${d.remoteArrow || d.arrowStyle || '—'} · stacked ${d.remoteStacked} · shown ${shownStyle}/${shownStacked}`;
+  }
+  const wantStyle = d.remoteArrow || d.arrowStyle;
+  if (wantStyle && wantStyle !== shownStyle) { shownStyle = wantStyle; paintArrows(wantStyle); }
+  const wantStacked = typeof d.remoteStacked === 'boolean' ? d.remoteStacked : d.arrowStacked;
+  if (typeof wantStacked === 'boolean' && wantStacked !== shownStacked) { shownStacked = wantStacked; applyLayout(wantStacked); }
+  if (d.clock24 != null) todFmt.h24 = !!d.clock24;
+  if (d.clockSeconds != null) todFmt.secs = !!d.clockSeconds;
+  if (d.layout) applyRemoteLayout(d.layout);
+  requestAnimationFrame(sizeText);
+
+  const msg = $('msg');
+  if (msg) {
+    msg.textContent = d.message || '';
+    msg.classList.toggle('on', !!d.message);
+  }
+  const ros = $('ros');
+  if (ros) {
+    if (d.ros && d.ros.now) {
+      const diff = d.ros.diff || 0;
+      const label = Math.abs(diff) < 30 ? 'on time' : (diff > 0 ? 'behind' : 'ahead');
+      const mins = Math.floor(Math.abs(diff) / 60) + ':' + pad(Math.abs(diff) % 60);
+      ros.innerHTML = `Now: <b>${d.ros.now}</b>` + (d.ros.next ? ` · next: ${d.ros.next}` : '') +
+        ` · ${label === 'on time' ? 'on time' : mins + ' ' + label}`;
+    } else ros.innerHTML = '';
+  }
+  // replay every press, not just the newest one
+  if (typeof d.cueSeq === 'number') {
+    if (lastSeq === null) lastSeq = d.cueSeq;
+    else if (d.cueSeq > lastSeq) {
+      const missed = Math.min(d.cueSeq - lastSeq, 6);
+      lastSeq = d.cueSeq;
+      const type = d.lastCue ? d.lastCue.type : 'next';
+      for (let i = 0; i < missed; i++) setTimeout(() => flash(type), i * 150);
+    } else if (d.cueSeq < lastSeq) {
+      lastSeq = d.cueSeq;   // the console was reset
+    }
+  } else if (d.lastCue && d.lastCue.at && d.lastCue.at !== lastCueAt) {
+    lastCueAt = d.lastCue.at;
+    if (Date.now() - d.lastCue.at < 8000) flash(d.lastCue.type);
+  }
+}
+
+function flash(type) {
+  const now = Date.now();
+  const staged = shownStyle === 'chase' || shownStyle === 'bulbs';
+  document.querySelectorAll('.cue-arrow.' + type).forEach(el => {
+    const rapid = now - (el._last || 0) < 600;
+    el._last = now;
+    clearTimeout(el._t);
+    if (staged && !rapid) {
+      el.classList.remove('lit');
+      el.classList.remove('fire');
+      void el.offsetWidth;
+      el.classList.add('fire');
+      el._t = setTimeout(() => el.classList.remove('fire'), 600);
+    } else {
+      el.classList.remove('fire');
+      el.classList.add('lit');
+      el._t = setTimeout(() => el.classList.remove('lit'), 160);
+    }
+  });
+}
+
+function applyBackground(d) {
+  const layer = document.getElementById('bgLayer');
+  if (!layer) return;
+  if (!d) { layer.style.backgroundImage = ''; layer.style.backgroundColor = ''; return; }
+  if (typeof d === 'string') d = { type: 'image', value: d };
+  if (d.type === 'color') {
+    layer.style.backgroundImage = '';
+    layer.style.backgroundColor = d.value;
+    return;
+  }
+  const fit = d.fit || 'cover';
+  const zoom = d.zoom || 100;
+  layer.style.backgroundColor = '#000';
+  layer.style.backgroundImage = `url(${d.value})`;
+  layer.style.backgroundRepeat = 'no-repeat';
+  layer.style.backgroundSize = fit === 'stretch' ? '100% 100%' : fit === 'contain' ? 'contain' : (zoom === 100 ? 'cover' : zoom + '%');
+  layer.style.backgroundPosition = `${d.x == null ? 50 : d.x}% ${d.y == null ? 50 : d.y}%`;
+}
+
+function loadBackground() {
+  fetch(`${db}/shows/${path}/bg.json`, { cache: 'no-store' })
+    .then(r => r.json())
+    .then(applyBackground)
+    .catch(err => {
+      const el = document.getElementById('state');
+      if (el && flag('debug', false)) el.textContent = 'bg: ' + (err && err.message);
+    });
+}
+
+function start() {
+  loadBackground();
+  setInterval(loadBackground, 8000);
+  const url = `${db}/shows/${path}/state.json`;
+  let es;
+  try {
+    es = new EventSource(url);
+    es.addEventListener('put', e => {
+      $('state').textContent = 'live';
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.path === '/') paint(msg.data);
+        else poll();
+      } catch {}
+    });
+    es.addEventListener('patch', () => poll());
+    es.onerror = () => { $('state').textContent = 'reconnecting…'; };
+  } catch {
+    setInterval(poll, 1000);
+  }
+  poll();
+  setInterval(() => { if ($('state').textContent !== 'live') poll(); }, 3000);
+}
+
+function poll() {
+  const url = `${db}/shows/${path}/state.json`;
+  fetch(url, { cache: 'no-store' })
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(d => {
+      if (d === null) { $('state').textContent = 'no data for this show key'; return; }
+      $('state').textContent = 'live';
+      try { paint(d); } catch (err) { $('state').textContent = 'paint: ' + (err && err.message); }
+    })
+    .catch(err => { $('state').textContent = 'offline: ' + (err && err.message); });
+}
+</script>
+</body>
+</html>
