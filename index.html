@@ -293,7 +293,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b107</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b108</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -747,7 +747,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 107;
+const BUILD = 108;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -2386,9 +2386,19 @@ function renderRlStage() {
     el.style.justifyContent = b.align === 'left' ? 'flex-start' : b.align === 'right' ? 'flex-end' : 'center';
     const txt = el.querySelector('.txt');
     if (k === 'arrows') {
-      txt.innerHTML = '<svg viewBox="0 0 100 44" style="width:100%;height:100%">' +
-        '<polygon points="4,4 4,40 44,22" fill="#F85149" transform="scale(-1,1) translate(-48,0)"/>' +
-        '<polygon points="54,4 54,40 94,22" fill="#3FB950"/></svg>';
+      // draw the style that is actually selected, not a stand-in
+      const pick = $('rlArrowStyle') ? $('rlArrowStyle').value : 'same';
+      const style = (pick && pick !== 'same') ? pick : arrowStyle;
+      const sName = ARROW_STYLES[style] ? style : 'classic';
+      const inner = ARROW_STYLES[sName];
+      const viewBox = ARROW_BOXES[sName] || '0 0 100 100';
+      const stacked = $('rlStacked') ? $('rlStacked').checked : false;
+      txt.innerHTML =
+        `<div class="arrows${stacked ? ' stacked' : ''}" style="width:100%;height:100%">` +
+        `<svg class="cue-arrow back style-${sName}" viewBox="${viewBox}">` +
+        `<g transform="scale(-1,1) translate(-100,0)">${inner}</g></svg>` +
+        `<svg class="cue-arrow next style-${sName}" viewBox="${viewBox}">${inner}</svg>` +
+        '</div>';
       txt.style.width = '100%';
       txt.style.height = '100%';
     } else {
@@ -2630,8 +2640,8 @@ function initRlayout() {
   document.querySelectorAll('.ral').forEach(btn =>
     btn.addEventListener('click', () => rlAlign(btn.dataset.a)));
   on('rlTarget', 'change', e => switchTarget(e.target.value));
-  on('rlArrowStyle', 'change', () => { readArrowOpts(); save(); pushView(); publish(true); });
-  on('rlStacked', 'change', () => { readArrowOpts(); save(); pushView(); publish(true); });
+  on('rlArrowStyle', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
+  on('rlStacked', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
   on('rlPreset', 'change', e => {
     const preset = RL_PRESETS[e.target.value];
     if (!preset) return;
