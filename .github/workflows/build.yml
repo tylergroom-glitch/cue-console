@@ -31,6 +31,24 @@ jobs:
         with:
           node-version: '20'
 
+      # A published release needs its tag to exist first. Taking the version
+      # from package.json means shipping is just a version bump and a commit —
+      # no tag to remember to push.
+      - name: Tag this version
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Write-Host "version $v"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if (git ls-remote --tags origin "refs/tags/v$v") {
+            Write-Host "tag v$v already exists"
+          } else {
+            git tag "v$v"
+            git push origin "v$v"
+            Write-Host "tagged v$v"
+          }
+
       - name: Install build tools
         run: npm install
 
