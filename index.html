@@ -47,14 +47,14 @@ button.ghost.on{background:#1F4E8C;border-color:#2B63AD}
 button.ghost.tiny{padding:4px 9px;font-size:12px}
 .menuwrap{position:relative;display:inline-flex}
 
-#scrim{position:fixed;inset:0;background:#0008;z-index:9000;opacity:0;pointer-events:none;transition:opacity .15s}
+#scrim{position:fixed;inset:0;background:#0008;z-index:10000;opacity:0;pointer-events:none;transition:opacity .15s}
 #scrim.on{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;right:0;height:100%;width:330px;max-width:88vw;z-index:9001;
+#drawer{position:fixed;top:0;right:0;height:100%;width:330px;max-width:88vw;z-index:10001;
   background:#141A23;border-left:1px solid var(--line);transform:translateX(104%);
   transition:transform .18s ease;display:flex;flex-direction:column;box-shadow:-20px 0 50px #0007}
 #drawer.on{transform:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
-.drawer-body{flex:1;overflow:auto;padding:6px 16px 20px}
+.drawer-body{flex:1;overflow:auto;padding:6px 16px 40px;overscroll-behavior:contain}
 .grp{padding:14px 0;border-bottom:1px solid #202833}
 .grp:last-child{border-bottom:0}
 .grp h4{margin:0 0 10px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:600}
@@ -68,6 +68,10 @@ button.ghost.tiny{padding:4px 9px;font-size:12px}
 .swatch{width:22px;height:22px;padding:0;border-radius:6px;border:1px solid #0006;cursor:pointer}
 .swatch:hover{outline:2px solid var(--blue);outline-offset:1px}
 .swatch.on{outline:2px solid var(--text);outline-offset:1px}
+input.swatch{background:none;-webkit-appearance:none;appearance:none}
+input.swatch::-webkit-color-swatch-wrapper{padding:0}
+input.swatch::-webkit-color-swatch{border:0;border-radius:5px}
+input.swatch::-moz-color-swatch{border:0;border-radius:5px}
 .al{padding:5px 9px;font-size:14px;background:#19202B;border:1px solid var(--line);color:var(--text);border-radius:7px;cursor:pointer}
 .al:hover{background:#222C3A}
 .dot{width:8px;height:8px;border-radius:50%;background:#46505C}
@@ -289,7 +293,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b105</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b107</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -345,6 +349,7 @@ body.popout .win header{display:none}
         <button class="swatch" data-color="#0047BB" title="Chroma blue" style="background:#0047BB"></button>
         <button class="swatch" data-color="#B4232A" title="Red" style="background:#B4232A"></button>
         <button class="swatch" data-color="#000000" title="Black" style="background:#000"></button>
+        <input class="swatch" type="color" id="bgCustom" value="#000000" title="Pick any colour">
         <label class="ghost tiny" for="bgFile">Photo<input id="bgFile" type="file" accept="image/*" hidden></label>
         <button class="ghost tiny" id="bgClear">None</button>
       </div>
@@ -631,6 +636,7 @@ body.popout .win header{display:none}
           <button class="swatch rlsw" data-color="#101520" title="Dark" style="background:#101520"></button>
           <button class="swatch rlsw" data-color="#00B140" title="Chroma green" style="background:#00B140"></button>
           <button class="swatch rlsw" data-color="#0047BB" title="Chroma blue" style="background:#0047BB"></button>
+          <input class="swatch" type="color" id="rlBgCustom" value="#000000" title="Pick any colour">
           <label for="rlBgFile" class="pill" style="padding:2px 8px;cursor:pointer">Photo<input id="rlBgFile" type="file" accept="image/*" hidden></label>
         </span>
         <span id="rlBgAdjust" style="display:none;align-items:center;gap:6px">
@@ -741,7 +747,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 105;
+const BUILD = 107;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -2302,6 +2308,8 @@ function applyRemoteBg(bg, publishIt) {
   }
   const adjust = $('rlBgAdjust');
   if (adjust) adjust.style.display = rlBg.type === 'image' ? 'flex' : 'none';
+  if (rlBg.type === 'color' && $('rlBgCustom') && document.activeElement !== $('rlBgCustom')
+      && /^#[0-9a-f]{6}$/i.test(rlBg.value || '')) $('rlBgCustom').value = rlBg.value;
   if ($('rlBgFit')) $('rlBgFit').value = rlBg.fit || 'cover';
   if ($('rlBgZoom')) $('rlBgZoom').value = rlBg.zoom || 100;
   if ($('rlBgX')) $('rlBgX').value = rlBg.x == null ? 50 : rlBg.x;
@@ -3105,6 +3113,12 @@ on('copyLink', 'click', () => {
     const bg = { type: 'color', value: btn.dataset.color };
     applyBackground(bg, true);
   }));
+
+  // Any colour, not just the four presets. The console's own background goes
+  // to viewers over the network, so that one waits until the picker closes;
+  // the builder's is local, so it follows the cursor.
+  on('bgCustom', 'change', e => applyBackground({ type: 'color', value: e.target.value }, true));
+  on('rlBgCustom', 'input', e => applyRemoteBg({ type: 'color', value: e.target.value }, true));
 
   // Screen builder background: colour swatches, a photo, and how it sits.
   document.querySelectorAll('.swatch.rlsw').forEach(btn => btn.addEventListener('click', () => {
