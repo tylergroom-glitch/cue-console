@@ -49,6 +49,26 @@ jobs:
             Write-Host "tagged v$v"
           }
 
+      # electron-builder creates the release itself if one is missing, and when
+      # it uploads in parallel it can create two for the same tag and split the
+      # files between them. Making the release up front leaves it nothing to
+      # race over. Any half-made releases for this tag are cleared first.
+      - name: Prepare the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $existing = gh api "repos/$env:GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name==`"v$v`") | .id"
+          foreach ($id in $existing) {
+            if ($id) {
+              Write-Host "removing earlier release $id for v$v"
+              gh api -X DELETE "repos/$env:GITHUB_REPOSITORY/releases/$id"
+            }
+          }
+          gh release create "v$v" --title "v$v" --notes "Automated build of v$v" --target $env:GITHUB_SHA
+          Write-Host "release v$v ready"
+
       - name: Install build tools
         run: npm install
 
