@@ -104,8 +104,8 @@ input.swatch::-moz-color-swatch{border:0;border-radius:5px}
 .body{flex:1;overflow:auto;padding:4px;container-type:size;cursor:grab}
 .win:has(.arrows),.win:has(.solo){overflow:visible}
 .body:has(.arrows),.body:has(.solo){overflow:visible}
-#remote,#camBody{cursor:default}
-#remote,#camBody,.body:has(.stat),.body:has(#log){padding:10px 12px}
+#remote{cursor:default}
+#remote,.body:has(.stat),.body:has(#log){padding:10px 12px}
 .rsz{position:absolute;width:16px;height:16px;z-index:6}
 .rsz.nw{left:0;top:0;cursor:nwse-resize}
 .rsz.ne{right:0;top:0;cursor:nesw-resize}
@@ -276,12 +276,6 @@ body.locked .win header button.mini,body.locked .win header button.clearbg{displ
 .rlel.sel .hand.nw,.rlel.sel .hand.ne,.rlel.sel .hand.sw{
   background:linear-gradient(135deg,transparent 60%,var(--blue) 60%);opacity:.6}
 .rlguide{position:absolute;background:var(--blue);opacity:.8;pointer-events:none}
-#camBody{display:flex;flex-direction:column;gap:8px;padding:10px}
-#camView{flex:1;min-height:0;display:none;background:#000;border-radius:6px;overflow:hidden}
-#camView.on{display:block}
-#camView img,#camView video,#camView iframe{width:100%;height:100%;object-fit:contain;border:0;display:block}
-.win.showing-cam #camSetup{display:none}
-.win.showing-cam:hover #camSetup{display:block}
 
 body.popout #bar,body.popout .grip,body.popout .rsz,body.popout #dock{display:none}
 body.popout.combo #workspace{display:flex;flex-direction:row;gap:0}
@@ -296,7 +290,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b111</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b112</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -322,6 +316,11 @@ body.popout .win header{display:none}
   </div>
 
   <div class="drawer-body">
+    <p id="saveWarn" style="display:none;background:#3A1D1D;border:1px solid var(--red);border-radius:6px;
+      padding:8px 10px;margin:4px 0 2px;font-size:12px;color:#FFB4B4">
+      Settings could not be saved — this browser's storage is full. Changes will work now but
+      will be lost when the app restarts. Setting a background photo back to a colour usually frees it.
+    </p>
     <div class="cat">What goes on screen</div>
     <section class="grp">
       <h4>Show view</h4>
@@ -751,7 +750,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 111;
+const BUILD = 112;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -908,7 +907,8 @@ function loadSaved() {
         if (layouts[t][k]) layouts[t][k] = Object.assign(layouts[t][k], saved.layouts[t][k]);
       });
     });
-    if (saved.bgs) ['remote', 'show'].forEach(t => { if (saved.bgs[t]) bgs[t] = saved.bgs[t]; });
+    const storedBgs = saved.bgsLite ? joinPhotos(saved.bgsLite) : saved.bgs;
+    if (storedBgs) ['remote', 'show'].forEach(t => { if (storedBgs[t]) bgs[t] = storedBgs[t]; });
     else if (saved.rlBg) bgs.remote = saved.rlBg;
     if (saved.arrowOpts) ['remote', 'show'].forEach(t => { if (saved.arrowOpts[t]) arrowOpts[t] = saved.arrowOpts[t]; });
     else if (saved.rlArrow) arrowOpts.remote = { style: saved.rlArrow, stacked: !!saved.rlStacked };
@@ -924,8 +924,6 @@ function loadSaved() {
     if (typeof saved.clockSeconds === 'boolean') clockSeconds = saved.clockSeconds;
     if (typeof saved.clockAnalog === 'boolean') clockAnalog = saved.clockAnalog;
     if (saved.showPanel && $('showPanel')) $('showPanel').value = saved.showPanel;
-    if (saved.camUrl && $('camUrl')) $('camUrl').value = saved.camUrl;
-    if (saved.camMode && $('camMode')) $('camMode').value = saved.camMode;
     if (saved.showKey) showKey = saved.showKey;
     const bg = readBg();
     applyBackground(bg, false);
@@ -949,6 +947,43 @@ function clampWindows() {
 }
 window.addEventListener('resize', () => { clampWindows(); });
 
+// A background photo is hundreds of kilobytes. Kept inside the settings blob
+// it pushes the whole thing past what a browser will store, and then every
+// later save fails — silently, because the write is wrapped in a try. So
+// photos live in keys of their own and the settings stay small.
+let saveFailed = false;
+function splitPhotos(all) {
+  const lite = {};
+  for (const [name, bg] of Object.entries(all || {})) {
+    if (bg && bg.type === 'image' && bg.value) {
+      lite[name] = { type: 'image', fit: bg.fit, zoom: bg.zoom, x: bg.x, y: bg.y, stored: true };
+      try { localStorage.setItem('cue-console-photo-' + name, bg.value); }
+      catch { lite[name].stored = false; }
+    } else {
+      lite[name] = bg;
+    }
+  }
+  return lite;
+}
+function joinPhotos(lite) {
+  const all = {};
+  for (const [name, bg] of Object.entries(lite || {})) {
+    if (bg && bg.type === 'image' && bg.stored) {
+      let value = '';
+      try { value = localStorage.getItem('cue-console-photo-' + name) || ''; } catch {}
+      all[name] = value ? Object.assign({}, bg, { value }) : freshBg();
+    } else {
+      all[name] = bg;
+    }
+  }
+  return all;
+}
+function showSaveTrouble(failed) {
+  saveFailed = failed;
+  const el = $('saveWarn');
+  if (el) el.style.display = failed ? '' : 'none';
+}
+
 function save() {
   if (popoutPanel) return;
   try {
@@ -959,16 +994,19 @@ function save() {
     });
     localStorage.setItem('cue-console', JSON.stringify({ layout, slide: state.slide, arrowStyle, arrowStacked, arrowIdle, soundOn, stopAtZero, flashAtZero, showDetails, clock24, clockSeconds, clockAnalog,
       layoutStamp: LAYOUT_STAMP,
-      showPanel: $('showPanel') ? $('showPanel').value : 'timer', selectedProgram, message, ros, locked, rlayout, rlBg,
-      layouts, bgs, rlTarget,
+      bgsLite: splitPhotos(bgs),
+      showPanel: $('showPanel') ? $('showPanel').value : 'timer', selectedProgram, message, ros, locked, rlayout, rlBg: null,
+      layouts, rlTarget,
       arrowOpts: (function () { readArrowOpts(); return arrowOpts; })(),
       rlArrow: $('rlArrowStyle') ? $('rlArrowStyle').value : 'same',
       rlStacked: $('rlStacked') ? $('rlStacked').checked : false,
-      camUrl: $('camUrl') ? $('camUrl').value.trim() : '', camMode: $('camMode') ? $('camMode').value : 'snapshot',
       dbUrl: $('dbUrl') ? $('dbUrl').value.trim() : '', showKey,
       showName: $('showName') ? $('showName').value.trim() : '',
       showPass: $('showPass') ? $('showPass').value.trim() : '', viewerOpts: viewerOptions() }));
-  } catch {}
+  showSaveTrouble(false);
+  } catch (e) {
+    showSaveTrouble(true);
+  }
 }
 
 /* ---------- Arrow styles ---------- */
@@ -1212,7 +1250,7 @@ if (!popoutPanel) {
       if (locked) return;
       if (e.target.closest('button, select, input, label, a, textarea')) return;
       // the remote screen builder and the camera view handle their own dragging
-      if (e.target.closest('#rlStage, #rlSide, #rlTop, #camView')) return;
+      if (e.target.closest('#rlStage, #rlSide, #rlTop')) return;
       if (e.button !== 0) return;
       const ws = $('workspace').getBoundingClientRect();
       const r = win.getBoundingClientRect();
@@ -1683,10 +1721,15 @@ function serFeedTimer(r, bytes) {
 }
 
 function serFeedCue(r, bytes) {
+  // The dongle sends exactly one byte per press, and a serial read can hand us
+  // two presses in the same chunk. Debouncing on the clock would throw the
+  // second away, so the guard only applies between reads, never within one.
+  let firstInChunk = true;
   for (const b of bytes) {
     if (b !== SER_NEXT && b !== SER_BACK) continue;
     const now = Date.now();
-    if (now - (r.lastCueAt || 0) < DEBOUNCE_MS) continue;
+    if (firstInChunk && now - (r.lastCueAt || 0) < DEBOUNCE_MS) continue;
+    firstInChunk = false;
     r.lastCueAt = now;
     r.sawCue = true;
     r.presses = (r.presses || 0) + 1;
@@ -2049,6 +2092,9 @@ function feedPayload() {
     remaining = live.total - live.elapsed;
     running = !!live.running;
   }
+  // the console freezes at zero when Stop at 0:00 is on, so the feed must too,
+  // or other show software disagrees with what the operator is looking at
+  if (stopAtZero && remaining != null && remaining < 0) remaining = 0;
   let st = 'idle';
   if (live) {
     if (remaining <= 0) st = 'expired';
@@ -2060,6 +2106,7 @@ function feedPayload() {
     total, warning,
     elapsed: live ? Math.round(live.elapsed) : null,
     overtime: remaining != null && remaining < 0,
+    stoppedAtZero: !!stopAtZero,
     program: typeof selectedProgram === 'number' ? selectedProgram : null,
     message: message || '',
     cue: state.lastCue ? { direction: state.lastCue.type, at: state.lastCue.at } : null,
@@ -3058,58 +3105,6 @@ function playClick() {
   } catch {}
 }
 
-/* ---------- Camera ---------- */
-let camTimer = null;
-function stopCamera() {
-  clearInterval(camTimer);
-  camTimer = null;
-  $('camView').innerHTML = '';
-  $('camView').classList.remove('on');
-  $('win-camera').classList.remove('showing-cam');
-  $('camState').textContent = '';
-}
-function startCamera(url, mode) {
-  stopCamera();
-  if (!url) { $('camState').textContent = 'Enter a camera URL first.'; return; }
-  const view = $('camView');
-  view.classList.add('on');
-  $('win-camera').classList.add('showing-cam');
-  if (mode === 'snapshot') {
-    const img = document.createElement('img');
-    img.alt = 'Camera';
-    img.onerror = () => { $('camState').textContent = 'Could not load the image — check the URL and the certificate warning.'; };
-    view.append(img);
-    const tick = () => { img.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(); };
-    tick();
-    camTimer = setInterval(tick, 1000);
-    $('camState').textContent = 'Refreshing once a second.';
-  } else if (mode === 'hls') {
-    const video = document.createElement('video');
-    video.autoplay = true; video.muted = true; video.playsInline = true; video.controls = false;
-    view.append(video);
-    if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = url;
-    } else if (window.Hls) {
-      const hls = new window.Hls({ lowLatencyMode: true });
-      hls.loadSource(url); hls.attachMedia(video);
-    } else {
-      const tag = document.createElement('script');
-      tag.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';
-      tag.onload = () => { const hls = new window.Hls({ lowLatencyMode: true }); hls.loadSource(url); hls.attachMedia(video); };
-      tag.onerror = () => { $('camState').textContent = 'Could not load the stream player.'; };
-      document.head.append(tag);
-    }
-    $('camState').textContent = 'Streaming.';
-  } else {
-    const frame = document.createElement('iframe');
-    frame.src = url;
-    frame.allow = 'autoplay; fullscreen';
-    view.append(frame);
-    $('camState').textContent = 'If this stays blank, the camera page blocks embedding.';
-  }
-  save();
-}
-
 /* ---------- Wiring ---------- */
 if (!popoutPanel) {
   on('dbUrl', 'change', () => {
@@ -3183,12 +3178,12 @@ on('copyLink', 'click', () => {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, 2200 / img.width);
+        const scale = Math.min(1, 1920 / img.width);
         const c = document.createElement('canvas');
         c.width = Math.round(img.width * scale);
         c.height = Math.round(img.height * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        applyRemoteBg({ type: 'image', value: c.toDataURL('image/jpeg', 0.82),
+        applyRemoteBg({ type: 'image', value: c.toDataURL('image/jpeg', 0.78),
                         fit: 'cover', zoom: 100, x: 50, y: 50 }, true);
       };
       img.src = reader.result;
@@ -3221,7 +3216,7 @@ on('copyLink', 'click', () => {
         c.width = Math.round(img.width * scale);
         c.height = Math.round(img.height * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        applyBackground({ type: 'image', value: c.toDataURL('image/jpeg', 0.82) }, true);
+        applyBackground({ type: 'image', value: c.toDataURL('image/jpeg', 0.78) }, true);
         const small = document.createElement('canvas');
         const s2 = Math.min(1, 1400 / c.width);
         small.width = Math.round(c.width * s2);
@@ -3274,27 +3269,6 @@ setNet('off');
   on('reset', 'click', () => {
     state.slide = 0; state.total = 0; state.lastCue = null; state.lastCueAt = null;
     render(); save(); broadcast(); publish(true);
-  });
-  on('plus', 'click', () => applyCue('next'));
-  on('minus', 'click', () => applyCue('back'));
-  document.querySelectorAll('.prog').forEach(btn => btn.addEventListener('click', () => {
-    selectedProgram = btn.dataset.prog === 'auto' ? 'auto' : Number(btn.dataset.prog);
-    if (state.programs) {
-      const pick = selectedProgram === 'auto' ? autoProgram : selectedProgram;
-      const p = state.programs[pick];
-      if (p) state.live = { total: p.total, yellow: p.yellow, elapsed: p.elapsed, running: state.live ? state.live.running : false, program: pick + 1 };
-    }
-    renderTimer();
-    save();
-    publish(true);
-  }));
-  on('todMode', 'click', e => {
-    clockAnalog = !clockAnalog;
-    e.target.textContent = clockAnalog ? 'Digital' : 'Analog';
-    const fmt = $('todFormat');
-    if (fmt) fmt.style.display = clockAnalog ? 'none' : '';
-    renderClock();
-    save();
   });
   on('todFormat', 'click', e => {
     clock24 = !clock24;
@@ -3375,13 +3349,6 @@ setNet('off');
     applyLayout(arrowStacked);
     save();
     publish(true);
-  });
-  on('camApply', 'click', () => startCamera($('camUrl').value.trim(), $('camMode').value));
-  on('camStop', 'click', stopCamera);
-  on('arrowIdle', 'input', e => {
-    arrowIdle = Number(e.target.value);
-    applyArrowIdle();
-    save();
   });
   on('arrowStyle', 'change', e => {
     arrowStyle = e.target.value;
