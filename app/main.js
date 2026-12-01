@@ -162,6 +162,23 @@ async function refreshPage() {
   return 'updated';
 }
 
+// Load the newest console page into the window that is already open. A full
+// restart is not needed to pick up a page update — a reload is a second,
+// where a relaunch is several and closes every pop-out.
+function applyPageNow() {
+  if (!mainWindow) return false;
+  try {
+    const page = pageToLoad();
+    const search = (haveCachedPage() ? 'src=web' : 'src=app') + '&v=' + app.getVersion();
+    mainWindow.loadFile(page, { search });
+    logLine('reloaded into ' + page);
+    return true;
+  } catch (e) {
+    logLine('could not reload: ' + ((e && e.message) || e));
+    return false;
+  }
+}
+
 let askedToRestart = false;
 function startPageRefresh() {
   const run = () => {
@@ -172,14 +189,15 @@ function startPageRefresh() {
       askedToRestart = true;
       dialog.showMessageBox(mainWindow, {
         type: 'info',
-        buttons: ['Restart now', 'Next time I open it'],
+        buttons: ['Reload now', 'Next time I open it'],
         defaultId: 1,
         cancelId: 1,
         title: 'Console updated',
         message: 'A newer version of the console was downloaded.',
-        detail: 'It will be used next time the app starts. If a show is running, choose the second option.'
+        detail: 'Reloading takes about a second and reconnects the dongles by itself, ' +
+                'but the display will blink. Mid-show, choose the second option.'
       }).then(r => {
-        if (r.response === 0) { app.relaunch(); app.exit(0); }
+        if (r.response === 0) applyPageNow();
       }).catch(() => {});
     }).catch(e => logLine('page refresh skipped: ' + (e && e.message)));
   };
@@ -415,15 +433,31 @@ ipcMain.handle('update-prefs-set', (e, next) => {
 });
 ipcMain.handle('update-check-now', async () => {
   if (readPrefs().paused) return { checked: false, reason: 'paused' };
+
+  // the console page first — that is what changes most often
+  let page = 'unchanged', pageError = null;
+  try { page = await refreshPage(); }
+  catch (e) { pageError = (e && e.message) || 'could not reach the site'; }
+
+  // then the app itself
+  let appVersion = null, appError = null;
   try {
     const r = await autoUpdater.checkForUpdates();
-    const v = r && r.updateInfo ? r.updateInfo.version : null;
-    try { await refreshPage(); } catch {}
-    return { checked: true, version: v };
-  } catch (err) {
-    return { checked: false, reason: (err && err.message) || 'could not reach the update server' };
-  }
+    appVersion = r && r.updateInfo ? r.updateInfo.version : null;
+  } catch (e) { appError = (e && e.message) || 'could not reach the update server'; }
+
+  return {
+    checked: true,
+    page,                                   // 'updated' | 'same' | 'unchanged'
+    pageError,
+    appVersion,
+    appError,
+    current: app.getVersion(),
+    appIsNewer: !!(appVersion && appVersion !== app.getVersion())
+  };
 });
+
+ipcMain.handle('apply-page-now', () => applyPageNow());
 
 app.whenReady().then(() => {
   wireDevicePermissions();

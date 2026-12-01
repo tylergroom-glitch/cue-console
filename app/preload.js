@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('cueApp', {
   getUpdatePrefs: () => ipcRenderer.invoke('update-prefs-get'),
   setUpdatePrefs: prefs => ipcRenderer.invoke('update-prefs-set', prefs),
   checkNow: () => ipcRenderer.invoke('update-check-now'),
+  applyPageNow: () => ipcRenderer.invoke('apply-page-now'),
   listDisplays: () => ipcRenderer.invoke('list-displays'),
 
   // timer feed for other software on the network

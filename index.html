@@ -296,7 +296,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b110</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b111</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -433,7 +433,8 @@ body.popout .win header{display:none}
       <label class="chk"><input type="checkbox" id="updPause"> Pause updates</label>
       <p class="hint" id="updNote" style="margin:4px 0 6px"></p>
       <div class="btnrow">
-        <button class="ghost" id="updCheck">Check now</button>
+        <button class="ghost" id="updCheck">Check for updates</button>
+        <button class="ghost" id="updApply" style="display:none">Reload to use it</button>
         <button class="ghost" id="updUnskip" style="display:none">Un-skip version</button>
         <button class="ghost" id="updUnpin" style="display:none">Use the website page again</button>
       </div>
@@ -750,7 +751,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 110;
+const BUILD = 111;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -2153,17 +2154,39 @@ if (appBridge && !popoutPanel) {
     paused: $('updPause').checked
   }));
   on('updCheck', 'click', () => {
-    const btn = $('updCheck');
+    const btn = $('updCheck'), note = $('updNote'), apply = $('updApply');
     if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
     appBridge.checkNow().then(r => {
-      const note = $('updNote');
-      if (note) {
-        note.textContent = !r.checked
-          ? (r.reason === 'paused' ? 'Updates are paused.' : 'Could not check: ' + r.reason)
-          : (r.version ? `Newest available is ${r.version}.` : 'Checked — nothing new.');
+      if (!note) return;
+      if (!r.checked) {
+        note.textContent = r.reason === 'paused'
+          ? 'Updates are paused. Untick Pause updates first.'
+          : 'Could not check: ' + r.reason;
+        return;
       }
+      const lines = [];
+      if (r.page === 'updated') {
+        lines.push('A newer console was downloaded — reload to use it.');
+        if (apply) apply.style.display = '';
+      } else if (r.pageError) {
+        lines.push('Console: could not reach the site.');
+      } else {
+        lines.push('Console is up to date.');
+      }
+      if (r.appIsNewer) lines.push(`App ${r.appVersion} is downloading; you will be asked to install it.`);
+      else if (r.appError) lines.push('App: could not reach GitHub.');
+      else lines.push(`App ${r.current} is the newest.`);
+      note.textContent = lines.join(' ');
     }).catch(() => {}).then(() => {
-      if (btn) { btn.disabled = false; btn.textContent = 'Check now'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Check for updates'; }
+    });
+  });
+
+  on('updApply', 'click', () => {
+    const note = $('updNote');
+    if (note) note.textContent = 'Reloading…';
+    appBridge.applyPageNow().catch(() => {
+      if (note) note.textContent = 'Could not reload — close and reopen the app.';
     });
   });
 }
