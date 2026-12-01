@@ -55,6 +55,9 @@ button.ghost.tiny{padding:4px 9px;font-size:12px}
 #drawer.on{transform:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .drawer-body{flex:1;overflow:auto;padding:6px 16px 40px;overscroll-behavior:contain}
+.cat{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);
+  font-weight:600;margin:18px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.cat:first-child{margin-top:4px;padding-top:0;border-top:0}
 .grp{padding:14px 0;border-bottom:1px solid #202833}
 .grp:last-child{border-bottom:0}
 .grp h4{margin:0 0 10px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:600}
@@ -157,12 +160,12 @@ body.hide-details #tSource,body.hide-details #progRow{display:none}
 .arrows.stacked .cue-arrow.next{transform:translate(3%,-4%)}
 .arrows.stacked .cue-arrow.back{transform:translate(5%,0)}
 
-.cue-arrow polygon,.cue-arrow path,.cue-arrow circle{opacity:.4;transition:opacity .22s ease}
+.cue-arrow polygon,.cue-arrow path,.cue-arrow circle{opacity:var(--idle,.4);transition:opacity .22s ease}
 .cue-arrow.lit polygon,.cue-arrow.lit path,.cue-arrow.lit circle{opacity:1;transition:none;animation:none !important}
 .cue-arrow.lit text{opacity:1}
 .cue-arrow.next polygon,.cue-arrow.next path,.cue-arrow.next circle{fill:var(--green)}
 .cue-arrow.back polygon,.cue-arrow.back path,.cue-arrow.back circle{fill:var(--red)}
-.cue-arrow text{opacity:.45;font-size:66px}
+.cue-arrow text{opacity:var(--idle,.45);font-size:66px}
 
 /* classic: solid triangle, light sweeps left to right */
 .cue-arrow.style-classic.fire .shape{
@@ -175,17 +178,17 @@ body.hide-details #tSource,body.hide-details #progRow{display:none}
   0%{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0}
   50%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
   78%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
-  100%{opacity:.4;-webkit-mask-position:0% 0;mask-position:0% 0}}
+  100%{opacity:var(--idle,.4);-webkit-mask-position:0% 0;mask-position:0% 0}}
 
 /* chase: three chevrons in sequence */
-.cue-arrow.style-chase path{opacity:.45}
+.cue-arrow.style-chase path{opacity:var(--idle,.45)}
 .cue-arrow.style-chase.fire .ch1{animation:flare .5s ease-out 0s}
 .cue-arrow.style-chase.fire .ch2{animation:flare .5s ease-out .07s}
 .cue-arrow.style-chase.fire .ch3{animation:flare .5s ease-out .14s}
-@keyframes flare{0%{opacity:.45}12%{opacity:1}65%{opacity:1}100%{opacity:.45}}
+@keyframes flare{0%{opacity:var(--idle,.45)}12%{opacity:1}65%{opacity:1}100%{opacity:var(--idle,.45)}}
 
 /* bulbs: lamp array that lights column by column */
-.cue-arrow.style-bulbs circle{opacity:.3}
+.cue-arrow.style-bulbs circle{opacity:var(--idle,.3)}
 .cue-arrow.style-bulbs .gloss{fill:#fff !important;opacity:.13}
 .cue-arrow.style-bulbs.fire .gloss{animation:gloss .85s ease-out}
 @keyframes gloss{0%{opacity:.13}10%{opacity:.5}65%{opacity:.45}100%{opacity:.13}}
@@ -196,23 +199,23 @@ body.hide-details #tSource,body.hide-details #progRow{display:none}
 .cue-arrow.style-bulbs.fire .b5 circle{animation:lamp .5s ease-out 0.121s}
 .cue-arrow.style-bulbs.fire .b6 circle{animation:lamp .5s ease-out 0.151s}
 .cue-arrow.style-bulbs.fire .b7 circle{animation:lamp .5s ease-out 0.182s}
-@keyframes lamp{0%{opacity:.3}10%{opacity:1}65%{opacity:1}100%{opacity:.3}}
+@keyframes lamp{0%{opacity:var(--idle,.3)}10%{opacity:1}65%{opacity:1}100%{opacity:var(--idle,.3)}}
 
 /* star: pops and spins */
 .cue-arrow.style-star .shape{transform-box:fill-box;transform-origin:center}
 .cue-arrow.style-star.fire .shape{animation:starPop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes starPop{0%{opacity:.4;transform:scale(.55) rotate(-35deg)}
+@keyframes starPop{0%{opacity:var(--idle,.4);transform:scale(.55) rotate(-35deg)}
   45%{opacity:1;transform:scale(1.12) rotate(8deg)}
   70%{opacity:1;transform:scale(1) rotate(0)}
-  100%{opacity:.4;transform:scale(1) rotate(0)}}
+  100%{opacity:var(--idle,.4);transform:scale(1) rotate(0)}}
 
 /* pointer: a finger that jabs */
 .cue-arrow.style-pointer .shape{transform-box:fill-box;transform-origin:center}
 .cue-arrow.style-pointer.fire .shape{animation:jab .5s ease-out}
-@keyframes jab{0%{opacity:.45;transform:translateX(-14px) scale(.9)}
+@keyframes jab{0%{opacity:var(--idle,.45);transform:translateX(-14px) scale(.9)}
   35%{opacity:1;transform:translateX(10px) scale(1.12)}
   65%{opacity:1;transform:translateX(0) scale(1)}
-  100%{opacity:.45;transform:translateX(0) scale(1)}}
+  100%{opacity:var(--idle,.45);transform:translateX(0) scale(1)}}
 
 .count{font-weight:500;font-variant-numeric:tabular-nums;line-height:.95;text-align:center;font-size:min(52cqh,42cqw)}
 .row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
@@ -293,7 +296,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b108</span></div>
+  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b110</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -319,42 +322,7 @@ body.popout .win header{display:none}
   </div>
 
   <div class="drawer-body">
-    <section class="grp">
-      <h4>Cue arrows</h4>
-      <label class="row2">Style
-        <select id="arrowStyle">
-          <option value="classic">Classic</option>
-          <option value="chase">Chase</option>
-          <option value="star">Stars</option>
-          <option value="pointer">Finger</option>
-          <option value="bulbs">Bulbs</option>
-        </select>
-      </label>
-      <label class="sw"><input type="checkbox" id="stacked"><span>Stacked layout</span></label>
-      <label class="sw"><input type="checkbox" id="sound"><span>Click sound</span></label>
-      <button class="ghost" id="reset">Reset cue count</button>
-    </section>
-
-    <section class="grp">
-      <h4>Timer</h4>
-      <label class="sw"><input type="checkbox" id="stopZero"><span>Stop at 0:00</span></label>
-      <label class="sw"><input type="checkbox" id="flashZero"><span>Flash at 0:00</span></label>
-      <label class="sw"><input type="checkbox" id="showDetails"><span>Show clock details</span></label>
-    </section>
-
-    <section class="grp">
-      <h4>Console background</h4>
-      <div class="swatches">
-        <button class="swatch" data-color="#00B140" title="Chroma green" style="background:#00B140"></button>
-        <button class="swatch" data-color="#0047BB" title="Chroma blue" style="background:#0047BB"></button>
-        <button class="swatch" data-color="#B4232A" title="Red" style="background:#B4232A"></button>
-        <button class="swatch" data-color="#000000" title="Black" style="background:#000"></button>
-        <input class="swatch" type="color" id="bgCustom" value="#000000" title="Pick any colour">
-        <label class="ghost tiny" for="bgFile">Photo<input id="bgFile" type="file" accept="image/*" hidden></label>
-        <button class="ghost tiny" id="bgClear">None</button>
-      </div>
-    </section>
-
+    <div class="cat">What goes on screen</div>
     <section class="grp">
       <h4>Show view</h4>
       <label class="row2">Panel
@@ -378,7 +346,43 @@ body.popout .win header{display:none}
       </div>
       <p class="hint">Chrome asks once for permission to place windows across displays.</p>
     </section>
-
+    <section class="grp">
+      <h4>Cue arrows</h4>
+      <label class="row2">Style
+        <select id="arrowStyle">
+          <option value="classic">Classic</option>
+          <option value="chase">Chase</option>
+          <option value="star">Stars</option>
+          <option value="pointer">Finger</option>
+          <option value="bulbs">Bulbs</option>
+        </select>
+      </label>
+      <label class="sw"><input type="checkbox" id="stacked"><span>Stacked layout</span></label>
+      <label class="row2">Idle brightness
+        <input type="range" id="arrowIdle" min="15" max="100" step="5" value="40">
+      </label>
+      <label class="sw"><input type="checkbox" id="sound"><span>Click sound</span></label>
+      <button class="ghost" id="reset">Reset cue count</button>
+    </section>
+    <section class="grp">
+      <h4>Timer</h4>
+      <label class="sw"><input type="checkbox" id="stopZero"><span>Stop at 0:00</span></label>
+      <label class="sw"><input type="checkbox" id="flashZero"><span>Flash at 0:00</span></label>
+      <label class="sw"><input type="checkbox" id="showDetails"><span>Show clock details</span></label>
+    </section>
+    <section class="grp">
+      <h4>This console’s background</h4>
+      <div class="swatches">
+        <button class="swatch" data-color="#00B140" title="Chroma green" style="background:#00B140"></button>
+        <button class="swatch" data-color="#0047BB" title="Chroma blue" style="background:#0047BB"></button>
+        <button class="swatch" data-color="#B4232A" title="Red" style="background:#B4232A"></button>
+        <button class="swatch" data-color="#000000" title="Black" style="background:#000"></button>
+        <input class="swatch" type="color" id="bgCustom" value="#000000" title="Pick any colour">
+        <label class="ghost tiny" for="bgFile">Photo<input id="bgFile" type="file" accept="image/*" hidden></label>
+        <button class="ghost tiny" id="bgClear">None</button>
+      </div>
+    </section>
+    <div class="cat">This workspace</div>
     <section class="grp">
       <h4>Layouts</h4>
       <label class="row2">Saved
@@ -391,34 +395,8 @@ body.popout .win header{display:none}
         <button class="ghost" id="layoutCopy" title="Copy this arrangement so it can be shipped as the default">Copy this layout</button>
       </div>
     </section>
-
-    <section class="grp" id="grpFeed" style="display:none">
-      <h4>Timer feed for other apps</h4>
-      <label class="chk"><input type="checkbox" id="feedOn" checked> Share the timer on this network</label>
-      <label>Port <input id="feedPort" type="number" min="1" max="65535" value="8787" style="width:84px"></label>
-      <p class="hint" id="feedNote" style="margin:4px 0 6px"></p>
-      <div id="feedUrls" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
-        background:#0B1016;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;
-        word-break:break-all"></div>
-      <div class="btnrow">
-        <button class="ghost" id="feedCopy">Copy address</button>
-        <button class="ghost" id="feedRefresh">Refresh</button>
-      </div>
-    </section>
-
-    <section class="grp" id="grpUpdates" style="display:none">
-      <h4>Updates</h4>
-      <label class="chk"><input type="checkbox" id="updPause"> Pause updates</label>
-      <p class="hint" id="updNote" style="margin:4px 0 6px"></p>
-      <div class="btnrow">
-        <button class="ghost" id="updCheck">Check now</button>
-        <button class="ghost" id="updUnskip" style="display:none">Un-skip version</button>
-        <button class="ghost" id="updUnpin" style="display:none">Use the website page again</button>
-      </div>
-    </section>
-
     <section class="grp">
-      <h4>Arrange selected windows</h4>
+      <h4>Arrange windows</h4>
       <div class="btnrow" id="alignBar">
         <button class="al" data-a="left" title="Align left">&#8676;</button>
         <button class="al" data-a="hcenter" title="Centre across">&#8703;</button>
@@ -432,10 +410,33 @@ body.popout .win header{display:none}
       <label class="sw"><input type="checkbox" id="alignPage"><span>Align to the screen</span></label>
       <p class="hint">Shift-click windows to select more than one. Arrow keys nudge, Alt plus arrows resizes.</p>
     </section>
-
     <section class="grp">
       <h4>Lock</h4>
       <label class="sw"><input type="checkbox" id="lockUi"><span>Lock layout and settings</span></label>
+    </section>
+    <div class="cat">Connections</div>
+    <section class="grp" id="grpFeed" style="display:none">
+      <h4>Timer feed</h4>
+      <label class="chk"><input type="checkbox" id="feedOn" checked> Share the timer on this network</label>
+      <label>Port <input id="feedPort" type="number" min="1" max="65535" value="8787" style="width:84px"></label>
+      <p class="hint" id="feedNote" style="margin:4px 0 6px"></p>
+      <div id="feedUrls" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
+        background:#0B1016;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;
+        word-break:break-all"></div>
+      <div class="btnrow">
+        <button class="ghost" id="feedCopy">Copy address</button>
+        <button class="ghost" id="feedRefresh">Refresh</button>
+      </div>
+    </section>
+    <section class="grp" id="grpUpdates" style="display:none">
+      <h4>Updates</h4>
+      <label class="chk"><input type="checkbox" id="updPause"> Pause updates</label>
+      <p class="hint" id="updNote" style="margin:4px 0 6px"></p>
+      <div class="btnrow">
+        <button class="ghost" id="updCheck">Check now</button>
+        <button class="ghost" id="updUnskip" style="display:none">Un-skip version</button>
+        <button class="ghost" id="updUnpin" style="display:none">Use the website page again</button>
+      </div>
     </section>
   </div>
 </aside>
@@ -631,6 +632,8 @@ body.popout .win header{display:none}
           </select>
         </label>
         <label><input type="checkbox" id="rlStacked"> Stacked</label>
+        <label title="How bright the arrows sit between cues">Idle
+          <input type="range" id="rlIdle" min="15" max="100" step="5" value="40" style="width:80px"></label>
         <span style="display:flex;align-items:center;gap:4px">Background
           <button class="swatch rlsw" data-color="#000000" title="Black" style="background:#000"></button>
           <button class="swatch rlsw" data-color="#101520" title="Dark" style="background:#101520"></button>
@@ -747,7 +750,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 108;
+const BUILD = 110;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -887,6 +890,7 @@ function loadSaved() {
       if (saved.viewerOpts[c.dataset.k] !== undefined) c.checked = !!saved.viewerOpts[c.dataset.k];
     });
     if (saved.arrowStyle) arrowStyle = saved.arrowStyle;
+    if (typeof saved.arrowIdle === 'number') arrowIdle = saved.arrowIdle;
     if (typeof saved.arrowStacked === 'boolean') arrowStacked = saved.arrowStacked;
     if (typeof saved.soundOn === 'boolean') soundOn = saved.soundOn;
     if (typeof saved.stopAtZero === 'boolean') stopAtZero = saved.stopAtZero;
@@ -911,9 +915,10 @@ function loadSaved() {
     rlayout = layouts[rlTarget];
     rlBg = bgs[rlTarget];
     if ($('rlTarget')) $('rlTarget').value = rlTarget;
-    const aNow = arrowOpts[rlTarget] || { style: 'same', stacked: false };
+    const aNow = arrowOpts[rlTarget] || { style: 'same', stacked: false, idle: 40 };
     if ($('rlArrowStyle')) $('rlArrowStyle').value = aNow.style;
     if ($('rlStacked')) $('rlStacked').checked = !!aNow.stacked;
+    if ($('rlIdle')) $('rlIdle').value = aNow.idle == null ? 40 : aNow.idle;
     if (typeof saved.clock24 === 'boolean') clock24 = saved.clock24;
     if (typeof saved.clockSeconds === 'boolean') clockSeconds = saved.clockSeconds;
     if (typeof saved.clockAnalog === 'boolean') clockAnalog = saved.clockAnalog;
@@ -951,7 +956,7 @@ function save() {
       layout[w.id] = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height,
                        min: w.dataset.min === '1', clear: w.classList.contains('clear') };
     });
-    localStorage.setItem('cue-console', JSON.stringify({ layout, slide: state.slide, arrowStyle, arrowStacked, soundOn, stopAtZero, flashAtZero, showDetails, clock24, clockSeconds, clockAnalog,
+    localStorage.setItem('cue-console', JSON.stringify({ layout, slide: state.slide, arrowStyle, arrowStacked, arrowIdle, soundOn, stopAtZero, flashAtZero, showDetails, clock24, clockSeconds, clockAnalog,
       layoutStamp: LAYOUT_STAMP,
       showPanel: $('showPanel') ? $('showPanel').value : 'timer', selectedProgram, message, ros, locked, rlayout, rlBg,
       layouts, bgs, rlTarget,
@@ -1002,6 +1007,10 @@ function paintArrows(style) {
 }
 let arrowStyle = 'classic';
 let arrowStacked = false;
+let arrowIdle = 40;          // how bright the arrows sit between cues
+function applyArrowIdle() {
+  document.documentElement.style.setProperty('--idle', (arrowIdle || 40) / 100);
+}
 let stopAtZero = false;
 let flashAtZero = false;
 let showDetails = false;
@@ -2252,7 +2261,10 @@ const layouts = {
   show: JSON.parse(JSON.stringify(RL_PRESETS.confidence))
 };
 const bgs = { remote: freshBg(), show: freshBg() };
-const arrowOpts = { remote: { style: 'same', stacked: false }, show: { style: 'same', stacked: false } };
+const arrowOpts = {
+  remote: { style: 'same', stacked: false, idle: 40 },
+  show:   { style: 'same', stacked: false, idle: 40 }
+};
 let rlTarget = 'show';
 let rlayout = layouts.show;
 let rlBg = bgs.show;
@@ -2260,7 +2272,8 @@ let rlBg = bgs.show;
 function readArrowOpts() {
   arrowOpts[rlTarget] = {
     style: $('rlArrowStyle') ? $('rlArrowStyle').value : 'same',
-    stacked: $('rlStacked') ? $('rlStacked').checked : false
+    stacked: $('rlStacked') ? $('rlStacked').checked : false,
+    idle: $('rlIdle') ? Number($('rlIdle').value) : 40
   };
 }
 function switchTarget(next) {
@@ -2272,9 +2285,10 @@ function switchTarget(next) {
   rlayout = layouts[next];
   rlSelected = null;
   rlSel = new Set();
-  const a = arrowOpts[next] || { style: 'same', stacked: false };
+  const a = arrowOpts[next] || { style: 'same', stacked: false, idle: 40 };
   if ($('rlArrowStyle')) $('rlArrowStyle').value = a.style;
   if ($('rlStacked')) $('rlStacked').checked = !!a.stacked;
+  if ($('rlIdle')) $('rlIdle').value = a.idle == null ? 40 : a.idle;
   applyRemoteBg(bgs[next], false);
   renderRlList(); renderRlStage(); renderRlInspector();
   save(); publish(true);
@@ -2393,8 +2407,9 @@ function renderRlStage() {
       const inner = ARROW_STYLES[sName];
       const viewBox = ARROW_BOXES[sName] || '0 0 100 100';
       const stacked = $('rlStacked') ? $('rlStacked').checked : false;
+      const idle = $('rlIdle') ? Number($('rlIdle').value) : 40;
       txt.innerHTML =
-        `<div class="arrows${stacked ? ' stacked' : ''}" style="width:100%;height:100%">` +
+        `<div class="arrows${stacked ? ' stacked' : ''}" style="width:100%;height:100%;--idle:${idle / 100}">` +
         `<svg class="cue-arrow back style-${sName}" viewBox="${viewBox}">` +
         `<g transform="scale(-1,1) translate(-100,0)">${inner}</g></svg>` +
         `<svg class="cue-arrow next style-${sName}" viewBox="${viewBox}">${inner}</svg>` +
@@ -2642,6 +2657,7 @@ function initRlayout() {
   on('rlTarget', 'change', e => switchTarget(e.target.value));
   on('rlArrowStyle', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
   on('rlStacked', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
+  on('rlIdle', 'input', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
   on('rlPreset', 'change', e => {
     const preset = RL_PRESETS[e.target.value];
     if (!preset) return;
@@ -2820,12 +2836,14 @@ function refreshLink() {
 function screenDoc(which) {
   const a = which === rlTarget ? {
     style: $('rlArrowStyle') ? $('rlArrowStyle').value : 'same',
-    stacked: $('rlStacked') ? $('rlStacked').checked : false
-  } : (arrowOpts[which] || { style: 'same', stacked: false });
+    stacked: $('rlStacked') ? $('rlStacked').checked : false,
+    idle: $('rlIdle') ? Number($('rlIdle').value) : 40
+  } : (arrowOpts[which] || { style: 'same', stacked: false, idle: 40 });
   return {
     layout: which === rlTarget ? rlayout : layouts[which],
     remoteArrow: a.style !== 'same' ? a.style : arrowStyle,
     remoteStacked: a.stacked,
+    remoteIdle: a.idle == null ? 40 : a.idle,
     message,
     ros: ros.current >= 0 && ros.items[ros.current] ? {
       now: ros.items[ros.current].name,
@@ -3337,6 +3355,11 @@ setNet('off');
   });
   on('camApply', 'click', () => startCamera($('camUrl').value.trim(), $('camMode').value));
   on('camStop', 'click', stopCamera);
+  on('arrowIdle', 'input', e => {
+    arrowIdle = Number(e.target.value);
+    applyArrowIdle();
+    save();
+  });
   on('arrowStyle', 'change', e => {
     arrowStyle = e.target.value;
     paintArrows(arrowStyle);
@@ -3454,6 +3477,8 @@ initRlayout();
 applyLock();
 setNet('off');
 if ($('arrowStyle')) $('arrowStyle').value = arrowStyle;
+if ($('arrowIdle')) $('arrowIdle').value = arrowIdle;
+applyArrowIdle();
 if ($('stacked')) $('stacked').checked = arrowStacked;
 try {
   const savedLayout = JSON.parse(localStorage.getItem('cue-console') || '{}').layout || {};

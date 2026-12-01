@@ -14,7 +14,7 @@ This repo is two things at once:
 
 ## Two numbers
 
-The **console build** (shown top left as `b108`) changes whenever the pages
+The **console build** (shown top left as `b110`) changes whenever the pages
 change, which is most of the time, and reaches everyone over the web by itself.
 The **app version** (`1.4.0`) only changes when something in `app/` outside
 `web/` changes, and that needs a release.

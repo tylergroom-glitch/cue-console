@@ -68,12 +68,12 @@ body.hide-timer #time,body.hide-timer #sub{display:none}
 .arrows.stacked .cue-arrow.next{transform:translate(3%,-4%)}
 .arrows.stacked .cue-arrow.back{transform:translate(5%,0)}
 
-.cue-arrow polygon,.cue-arrow path,.cue-arrow circle{opacity:.4;transition:opacity .22s ease}
+.cue-arrow polygon,.cue-arrow path,.cue-arrow circle{opacity:var(--idle,.4);transition:opacity .22s ease}
 .cue-arrow.lit polygon,.cue-arrow.lit path,.cue-arrow.lit circle{opacity:1;transition:none;animation:none !important}
 .cue-arrow.lit text{opacity:1}
 .cue-arrow.next polygon,.cue-arrow.next path,.cue-arrow.next circle{fill:var(--green)}
 .cue-arrow.back polygon,.cue-arrow.back path,.cue-arrow.back circle{fill:var(--red)}
-.cue-arrow text{opacity:.45;font-size:66px}
+.cue-arrow text{opacity:var(--idle,.45);font-size:66px}
 
 /* classic: solid triangle, light sweeps left to right */
 .cue-arrow.style-classic.fire .shape{
@@ -86,17 +86,17 @@ body.hide-timer #time,body.hide-timer #sub{display:none}
   0%{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0}
   50%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
   78%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}
-  100%{opacity:.4;-webkit-mask-position:0% 0;mask-position:0% 0}}
+  100%{opacity:var(--idle,.4);-webkit-mask-position:0% 0;mask-position:0% 0}}
 
 /* chase: three chevrons in sequence */
-.cue-arrow.style-chase path{opacity:.45}
+.cue-arrow.style-chase path{opacity:var(--idle,.45)}
 .cue-arrow.style-chase.fire .ch1{animation:flare .5s ease-out 0s}
 .cue-arrow.style-chase.fire .ch2{animation:flare .5s ease-out .07s}
 .cue-arrow.style-chase.fire .ch3{animation:flare .5s ease-out .14s}
-@keyframes flare{0%{opacity:.45}12%{opacity:1}65%{opacity:1}100%{opacity:.45}}
+@keyframes flare{0%{opacity:var(--idle,.45)}12%{opacity:1}65%{opacity:1}100%{opacity:var(--idle,.45)}}
 
 /* bulbs: lamp array that lights column by column */
-.cue-arrow.style-bulbs circle{opacity:.3}
+.cue-arrow.style-bulbs circle{opacity:var(--idle,.3)}
 .cue-arrow.style-bulbs .gloss{fill:#fff !important;opacity:.13}
 .cue-arrow.style-bulbs.fire .gloss{animation:gloss .85s ease-out}
 @keyframes gloss{0%{opacity:.13}10%{opacity:.5}65%{opacity:.45}100%{opacity:.13}}
@@ -107,23 +107,23 @@ body.hide-timer #time,body.hide-timer #sub{display:none}
 .cue-arrow.style-bulbs.fire .b5 circle{animation:lamp .5s ease-out 0.121s}
 .cue-arrow.style-bulbs.fire .b6 circle{animation:lamp .5s ease-out 0.151s}
 .cue-arrow.style-bulbs.fire .b7 circle{animation:lamp .5s ease-out 0.182s}
-@keyframes lamp{0%{opacity:.3}10%{opacity:1}65%{opacity:1}100%{opacity:.3}}
+@keyframes lamp{0%{opacity:var(--idle,.3)}10%{opacity:1}65%{opacity:1}100%{opacity:var(--idle,.3)}}
 
 /* star: pops and spins */
 .cue-arrow.style-star .shape{transform-box:fill-box;transform-origin:center}
 .cue-arrow.style-star.fire .shape{animation:starPop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes starPop{0%{opacity:.4;transform:scale(.55) rotate(-35deg)}
+@keyframes starPop{0%{opacity:var(--idle,.4);transform:scale(.55) rotate(-35deg)}
   45%{opacity:1;transform:scale(1.12) rotate(8deg)}
   70%{opacity:1;transform:scale(1) rotate(0)}
-  100%{opacity:.4;transform:scale(1) rotate(0)}}
+  100%{opacity:var(--idle,.4);transform:scale(1) rotate(0)}}
 
 /* pointer: a finger that jabs */
 .cue-arrow.style-pointer .shape{transform-box:fill-box;transform-origin:center}
 .cue-arrow.style-pointer.fire .shape{animation:jab .5s ease-out}
-@keyframes jab{0%{opacity:.45;transform:translateX(-14px) scale(.9)}
+@keyframes jab{0%{opacity:var(--idle,.45);transform:translateX(-14px) scale(.9)}
   35%{opacity:1;transform:translateX(10px) scale(1.12)}
   65%{opacity:1;transform:translateX(0) scale(1)}
-  100%{opacity:.45;transform:translateX(0) scale(1)}}
+  100%{opacity:var(--idle,.45);transform:translateX(0) scale(1)}}
 
 #msg{display:none;color:var(--amber);font-weight:500;text-align:center;line-height:1.15;word-break:break-word;
   font-size:clamp(20px,5vh,54px);padding:0 4vw;margin-top:1vh}
@@ -379,6 +379,10 @@ function paint(d) {
   }
   if (flag('debug', false)) {
     $('state').textContent = `style ${d.remoteArrow || d.arrowStyle || '—'} · stacked ${d.remoteStacked} · shown ${shownStyle}/${shownStacked}`;
+  }
+  // how bright the arrows sit between cues
+  if (d.remoteIdle != null) {
+    document.documentElement.style.setProperty('--idle', Math.max(5, Math.min(100, d.remoteIdle)) / 100);
   }
   const wantStyle = d.remoteArrow || d.arrowStyle;
   if (wantStyle && wantStyle !== shownStyle) { shownStyle = wantStyle; paintArrows(wantStyle); }
