@@ -290,7 +290,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b115</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b116</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -820,8 +820,12 @@ body.popout .win header{display:none}
         computer. The countdown is read only — nothing the console does can disturb playback.</p>
         <p style="margin:0 0 4px"><strong>Mitti:</strong> Preferences &rarr; OSC, enable OSC Controls and
         OSC feedback, and set the feedback target to this computer's address on port 53000.</p>
-        <p style="margin:0 0 4px"><strong>Millumin:</strong> Device manager (Cmd+K) &rarr; OSC tab, tick
-        <em>API feedback</em>, and send to this computer on port 53000.</p>
+        <p style="margin:0 0 4px"><strong>Millumin:</strong> press Cmd+K for the device panel &rarr; OSC
+        tab. In the OSC sender, tick <em>enabled</em>, set <em>interface</em> to the network card on the
+        show network, put this computer's address in <em>to machine</em> and 53000 in <em>to port</em>,
+        then turn on <em>send feedback</em>. Note that Millumin reports running time for the
+        <em>selected</em> layer only, so keep the video layer selected — an unselected layer still
+        counts down from the length it reported when it started, but will not resync.</p>
         <p style="margin:0 0 4px"><strong>Resolume:</strong> Preferences &rarr; OSC, enable OSC Output
         and set the output address to this computer on port 7001.</p>
         <p style="margin:0 0 4px"><strong>Primary and backup:</strong> the console keeps a separate
@@ -849,7 +853,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 115;
+const BUILD = 116;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can

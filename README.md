@@ -57,14 +57,20 @@ Turn it on under Settings, and the app answers to "Cue Console+".
 
     Mitti      /mitti/cueTimeLeft "hh:mm:ss:ff"     remaining, sent directly
                /mitti/currentCueName, /nextCueName, /currentCueTRT
-    Millumin   /millumin/.../media/time [elapsed, duration]
+    Millumin   /millumin/selectedLayer/media/time [elapsed, duration]
                /millumin/layer:NAME/mediaStarted [index, name, duration]
+               (media/time is the SELECTED layer only)
     Resolume   /composition/layers/N/clips/M/transport/position  (0..1)
                duration arrives separately; remaining is derived
 
 Default ports: 53000 for Mitti and Millumin, 7001 for Resolume. Mitti needs
-OSC feedback enabled with a target; Millumin needs "API feedback" ticked in
-its Device manager; Resolume needs OSC Output enabled.
+OSC feedback enabled with a target; Millumin needs "send feedback" turned on
+in its device panel (Cmd+K, OSC tab, with the sender "enabled" and "to
+machine"/"to port" set); Resolume needs OSC Output enabled.
+
+Millumin only reports running time for the selected layer, so an unselected
+layer counts down locally from the duration it gave on mediaStarted and does
+not resync.
 
 Addresses differ between versions, so the panel has a raw OSC monitor: point
 a machine at the console and whatever it sends appears there.
