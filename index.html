@@ -91,6 +91,9 @@ input.swatch::-moz-color-swatch{border:0;border-radius:5px}
 .win header{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 11px;background:var(--head);border-bottom:1px solid var(--line);
   border-radius:9px 9px 0 0;cursor:grab;user-select:none;font-size:13px;color:var(--dim)}
 .win header .name{margin-right:auto;font-weight:500;color:var(--text)}
+/* which machine is actually feeding this countdown, sat to the right of its name */
+.win header .vsrc{color:var(--dim);font-weight:400;font-size:11px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .win.active{outline:1px solid var(--blue);outline-offset:2px}
 .win.clear{background:transparent;border-color:transparent;box-shadow:none}
 .win.clear header{opacity:0;background:transparent;border-bottom-color:transparent;transition:opacity .12s ease}
@@ -290,7 +293,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b117</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b118</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -705,7 +708,7 @@ body.popout .win header{display:none}
   </section>
 
   <section class="win" id="win-video" data-min="1" data-vidslot="0" style="left:120px;top:150px;width:360px;height:220px;display:none">
-    <header><span class="name" id="vidName0">Primary</span>
+    <header><span class="name" id="vidName0">Primary</span><span class="vsrc" id="vidSrc0"></span>
       <button class="clearbg" title="Toggle panel background">&#9635;</button>
       <button class="mini" title="Minimize">&minus;</button>
       <button class="pop" title="Open in its own window">&#8599;</button></header>
@@ -719,7 +722,7 @@ body.popout .win header{display:none}
   </section>
 
   <section class="win" id="win-video2" data-min="1" data-vidslot="1" style="left:160px;top:190px;width:360px;height:220px;display:none">
-    <header><span class="name" id="vidName1">Backup</span>
+    <header><span class="name" id="vidName1">Backup</span><span class="vsrc" id="vidSrc1"></span>
       <button class="clearbg" title="Toggle panel background">&#9635;</button>
       <button class="mini" title="Minimize">&minus;</button>
       <button class="pop" title="Open in its own window">&#8599;</button></header>
@@ -733,7 +736,7 @@ body.popout .win header{display:none}
   </section>
 
   <section class="win" id="win-video3" data-min="1" data-vidslot="2" style="left:200px;top:230px;width:360px;height:220px;display:none">
-    <header><span class="name" id="vidName2">Video 3</span>
+    <header><span class="name" id="vidName2">Video 3</span><span class="vsrc" id="vidSrc2"></span>
       <button class="clearbg" title="Toggle panel background">&#9635;</button>
       <button class="mini" title="Minimize">&minus;</button>
       <button class="pop" title="Open in its own window">&#8599;</button></header>
@@ -747,7 +750,7 @@ body.popout .win header{display:none}
   </section>
 
   <section class="win" id="win-video4" data-min="1" data-vidslot="3" style="left:240px;top:270px;width:360px;height:220px;display:none">
-    <header><span class="name" id="vidName3">Video 4</span>
+    <header><span class="name" id="vidName3">Video 4</span><span class="vsrc" id="vidSrc3"></span>
       <button class="clearbg" title="Toggle panel background">&#9635;</button>
       <button class="mini" title="Minimize">&minus;</button>
       <button class="pop" title="Open in its own window">&#8599;</button></header>
@@ -837,6 +840,10 @@ body.popout .win header{display:none}
         Leave a countdown on <em>Next free machine</em> and it takes them in the order they first appear;
         choose a machine by name to pin it, so a reboot cannot swap primary and backup. Each one has its
         own window and its own element in the screen builder.</p>
+        <p style="margin:0 0 4px"><strong>Where a number came from:</strong> each countdown window names
+        the program and machine feeding it along the top of the panel, and the settings rows spell out
+        which machine each countdown ended up reading. A popped-out window has no title bar, so it puts
+        the machine on the line under the time instead.</p>
         <p style="margin:0 0 10px">If nothing arrives, tick <strong>Show raw OSC</strong> in that panel.
         Anything the playback machine sends appears there, which tells you whether it is reaching this
         computer at all. Windows Firewall asks once to allow it — say yes, or nothing gets through.</p>
@@ -855,7 +862,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 117;
+const BUILD = 118;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -2276,6 +2283,16 @@ function vidSlotActive(i, feed) {
 function vidTimeEl(i) { return $(i === 0 ? 'vidTime' : 'vidTime' + (i + 1)); }
 function vidSubEl(i) { return $(i === 0 ? 'vidSub' : 'vidSub' + (i + 1)); }
 
+// Which machine a countdown is actually reading, in words. With a slot set to
+// follow whatever turns up, this is the only way to tell where the number on
+// screen came from — so it is shown rather than left to be worked out.
+const VID_PROGRAM_NAMES = { mitti: 'Mitti', millumin: 'Millumin', resolume: 'Resolume' };
+function vidSourceText(feed) {
+  if (!feed) return '';
+  const program = VID_PROGRAM_NAMES[feed.source] || feed.source || 'unknown';
+  return feed.address ? `${program} · ${feed.address}` : program;
+}
+
 function renderVideo() {
   const resolved = resolveVidSlots();
   const primary = resolved.find(f => f && !f.stale && f.remaining != null) || resolved[0];
@@ -2287,8 +2304,16 @@ function renderVideo() {
     if (nameEl) nameEl.textContent = vidLabel(i);
 
     const t = vidTimeEl(i), sub = vidSubEl(i);
-    if (!t) continue;
     const feed = resolved[i];
+
+    // name the machine in the header, so the number is never anonymous
+    const srcEl = $('vidSrc' + i);
+    if (srcEl) {
+      srcEl.textContent = (vidSlots[i] && vidSlots[i].bind === 'off') ? '' : vidSourceText(feed);
+      srcEl.title = feed ? `${vidSourceText(feed)} · port ${feed.port}` : '';
+    }
+
+    if (!t) continue;
     const live = feed && !feed.stale && feed.remaining != null;
     t.textContent = live ? vidText(feed.remaining) : '--:--';
     t.className = 'time' + (live
@@ -2302,6 +2327,8 @@ function renderVideo() {
       else {
         const bits = [feed.clip || feed.source || feed.address];
         if (feed.nextClip) bits.push('next: ' + feed.nextClip);
+        // a popped-out panel has no header, so the machine goes here instead
+        if (popoutPanel) bits.push(vidSourceText(feed));
         sub.textContent = bits.join('  ·  ');
       }
     }
@@ -2329,7 +2356,8 @@ function renderVidSlotRows() {
         <input class="vidSlotLabel" data-i="${i}" type="text" value="${escapeHtml(vidLabel(i))}"
                placeholder="${escapeHtml(VID_DEFAULT_LABELS[i])}" style="width:96px" maxlength="24">
         <select class="vidSlotBind" data-i="${i}" style="flex:1;min-width:0">${opts.join('')}</select>
-      </div>`;
+      </div>
+      <div class="hint vidSlotNow" data-i="${i}" style="margin:-2px 0 6px 102px"></div>`;
     }).join('');
 
     host.querySelectorAll('.vidSlotBind').forEach(sel => {
@@ -2365,10 +2393,19 @@ function renderVidSlotRows() {
       ? 'Hearing 1 machine.'
       : `Hearing ${vidFeeds.length} machines.`;
   }
-  // mark which slots currently have nothing feeding them
+  // mark which slots currently have nothing feeding them, and say plainly
+  // which machine each one ended up reading
   host.querySelectorAll('.vidSlotBind').forEach(sel => {
     const i = Number(sel.dataset.i);
     sel.style.opacity = (vidSlots[i].bind === 'off' || resolved[i]) ? '1' : '0.6';
+  });
+  host.querySelectorAll('.vidSlotNow').forEach(el => {
+    const i = Number(el.dataset.i);
+    const feed = resolved[i];
+    if (vidSlots[i].bind === 'off') { el.textContent = ''; return; }
+    if (!feed) { el.textContent = 'nothing feeding this yet'; return; }
+    const where = `reading ${vidSourceText(feed)} on port ${feed.port}`;
+    el.textContent = feed.stale ? where + ' — idle' : where;
   });
 }
 
