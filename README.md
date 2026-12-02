@@ -55,7 +55,7 @@ Mitti, Resolume and Millumin all send OSC over UDP, which a browser cannot
 receive, so `app/osc-listener.js` listens and hands the result to the page.
 Turn it on under Settings, and the app answers to "Cue Console+".
 
-    Mitti      /mitti/cueTimeLeft "hh:mm:ss:ff"     remaining, sent directly
+    Mitti      /mitti/cueTimeLeft "-hh:mm:ss:ff"    remaining, SIGNED NEGATIVE
                /mitti/currentCueName, /nextCueName, /currentCueTRT
     Millumin   /millumin/selectedLayer/media/time [elapsed, duration]
                /millumin/layer:NAME/mediaStarted [index, name, duration]
@@ -75,6 +75,11 @@ not resync.
 
 Addresses differ between versions, so the panel has a raw OSC monitor: point
 a machine at the console and whatever it sends appears there.
+
+Mitti writes time remaining the way a countdown clock shows it, with a
+leading minus: "-00:00:24:18" is 24 seconds to go. The sign is display
+convention, not arithmetic, so it is taken as an absolute value — reading it
+literally pins the countdown at zero and marks it stopped.
 
 ### Resolume clip length
 

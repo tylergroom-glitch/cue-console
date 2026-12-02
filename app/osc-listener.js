@@ -234,19 +234,23 @@ function createOscListener(options) {
       const left = parseClock(a0, opts.fps);
       if (left == null) return;
       state.source = 'mitti';
-      state.remaining = left;
-      state.playing = left > 0;
+      // Mitti writes time remaining the way a countdown clock displays it —
+      // "-00:00:24:18" means 24 seconds to go, not minus 24 seconds. Taking
+      // the sign literally left the countdown pinned at zero and never
+      // running, because "playing" was read from it.
+      state.remaining = Math.abs(left);
+      state.playing = state.remaining > 0;
       publish(feed, true);
       return;
     }
     if (address === '/mitti/cueTimeElapsed') {
       const el = parseClock(a0, opts.fps);
-      if (el != null) { state.source = 'mitti'; state.elapsed = el; publish(feed, false); }
+      if (el != null) { state.source = 'mitti'; state.elapsed = Math.abs(el); publish(feed, false); }
       return;
     }
     if (address === '/mitti/currentCueTRT') {
       const total = parseClock(a0, opts.fps);
-      if (total != null) { state.source = 'mitti'; state.duration = total; publish(feed, false); }
+      if (total != null) { state.source = 'mitti'; state.duration = Math.abs(total); publish(feed, false); }
       return;
     }
     if (address === '/mitti/currentCueName') {
