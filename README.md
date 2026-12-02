@@ -104,8 +104,14 @@ has an operator-set label and binds either to a named machine or to whichever
 machine turns up next — pinned slots claim theirs first, then the automatic
 ones take what is left in the order the machines first appeared.
 
-Labels travel to the screens as `videoLabels`, and a label is only drawn on an
-output screen when more than one countdown is showing.
+Labels travel to the screens as `videoLabels`. Each countdown element carries
+a `label` flag in the layout ("Show name" in the builder, on unless turned
+off), which decides whether the caption is drawn.
+
+Colour thresholds live in `VID_AMBER` / `VID_RED` (30s and 10s) in both the
+console and the viewer. The builder stage runs the same rule, so a countdown
+previews in the colour it will actually take — an element with a fixed colour
+rather than Auto holds that colour instead.
 
 ## The timer feed
 

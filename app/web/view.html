@@ -192,6 +192,7 @@ const todEl = document.getElementById('tod');
 // A show can run a primary and a backup playback machine, so there is one of
 // these per countdown the console is showing.
 const VID_IDS = ['video', 'video2', 'video3', 'video4'];
+const VID_AMBER = 30, VID_RED = 10;   // amber at 30s, red at 10s
 const videoAt = [null, null, null, null];
 
 function drawVideoSlot(i) {
@@ -209,7 +210,7 @@ function drawVideoSlot(i) {
     t.textContent = text;
     if (appliedLayout) fitText('#' + VID_IDS[i], VID_IDS[i], 0.8);
   }
-  const tone = left <= 10 ? 'red' : left <= 30 ? 'amber' : 'green';
+  const tone = left <= VID_RED ? 'red' : left <= VID_AMBER ? 'amber' : 'green';
   const named = el.classList.contains('named') ? ' named' : '';
   const want = 'vid ' + tone + named;
   if (el.className !== want) el.className = want;
@@ -217,20 +218,18 @@ function drawVideoSlot(i) {
 function drawVideo() { for (let i = 0; i < VID_IDS.length; i++) drawVideoSlot(i); }
 setInterval(drawVideo, 250);
 
-// Only name a countdown on screen when more than one is showing — a lone
-// countdown needs no caption telling the room it is the primary.
-function applyVideoLabels(labels) {
-  const showing = VID_IDS.filter(id => {
-    const el = document.getElementById(id);
-    return el && el.style.display !== 'none' && videoAt[VID_IDS.indexOf(id)];
-  }).length;
+// Each countdown captions itself with the name typed in the console's
+// settings, unless that element's "Show name" is turned off in the builder.
+function applyVideoLabels(labels, layout) {
   VID_IDS.forEach((id, i) => {
     const el = document.getElementById(id);
     if (!el) return;
     const lab = el.querySelector('.vlabel');
     if (!lab) return;
+    const box = layout ? layout[id] : null;
+    const wanted = !box || box.label !== false;
     const name = labels && labels[i] ? String(labels[i]) : '';
-    if (showing > 1 && name) {
+    if (wanted && name) {
       lab.textContent = name;
       el.classList.add('named');
     } else {
@@ -476,7 +475,7 @@ function paint(d) {
       if (!appliedLayout) el.style.display = 'none';
     }
   });
-  applyVideoLabels(d.videoLabels || vids.map(v => v && v.label));
+  applyVideoLabels(d.videoLabels || vids.map(v => v && v.label), d.layout || appliedLayout);
   if (d.clock24 != null) todFmt.h24 = !!d.clock24;
   if (d.clockSeconds != null) todFmt.secs = !!d.clockSeconds;
   if (d.layout) applyRemoteLayout(d.layout);

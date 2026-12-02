@@ -269,6 +269,9 @@ body.locked .win header button.mini,body.locked .win header button.clearbg{displ
 .rlel{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;
   line-height:1;cursor:grab;user-select:none;font-variant-numeric:tabular-nums}
 .rlel.sel{outline:1px solid var(--blue);outline-offset:1px}
+/* preview of the name a countdown captions itself with on screen */
+.rlel .rlcap{position:absolute;top:1px;left:0;right:0;text-align:center;line-height:1;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--dim);pointer-events:none}
 .rlel.hidden{display:none}
 .rlel .hand{position:absolute;width:12px;height:12px;background:transparent}
 .rlel .hand.se{right:0;bottom:0;cursor:nwse-resize;
@@ -293,7 +296,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b118</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b119</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -840,6 +843,9 @@ body.popout .win header{display:none}
         Leave a countdown on <em>Next free machine</em> and it takes them in the order they first appear;
         choose a machine by name to pin it, so a reboot cannot swap primary and backup. Each one has its
         own window and its own element in the screen builder.</p>
+        <p style="margin:0 0 4px"><strong>Colour:</strong> a countdown runs green, turns amber at 30
+        seconds and red at 10. That happens by itself as long as the element's <em>Auto colour</em> is
+        ticked in the screen builder — setting a fixed colour there holds it at that colour instead.</p>
         <p style="margin:0 0 4px"><strong>Where a number came from:</strong> each countdown window names
         the program and machine feeding it along the top of the panel, and the settings rows spell out
         which machine each countdown ended up reading. A popped-out window has no title bar, so it puts
@@ -862,7 +868,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 118;
+const BUILD = 119;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -1688,7 +1694,7 @@ if (!popoutPanel) {
       const el = vidTimeEl(i);
       if (el) {
         el.textContent = vidText(left);
-        el.className = 'time' + (left <= 10 ? ' red' : left <= 30 ? ' amber' : ' green');
+        el.className = 'time' + (left <= VID_RED ? ' red' : left <= VID_AMBER ? ' amber' : ' green');
         fitTimeText(el);
       }
     }
@@ -2230,6 +2236,8 @@ function versionLine() {
 const VID_SLOTS = 4;
 const VID_DEFAULT_LABELS = ['Primary', 'Backup', 'Video 3', 'Video 4'];
 const VID_KEYS = ['video', 'video2', 'video3', 'video4'];
+// a countdown turns amber here and red here, the same on every screen
+const VID_AMBER = 30, VID_RED = 10;
 
 let vidSlots = VID_DEFAULT_LABELS.map(label => ({ label, bind: 'auto' }));
 let vidFeeds = [];        // every playback machine the app can currently hear
@@ -2317,7 +2325,7 @@ function renderVideo() {
     const live = feed && !feed.stale && feed.remaining != null;
     t.textContent = live ? vidText(feed.remaining) : '--:--';
     t.className = 'time' + (live
-      ? (feed.remaining <= 10 ? ' red' : feed.remaining <= 30 ? ' amber' : ' green')
+      ? (feed.remaining <= VID_RED ? ' red' : feed.remaining <= VID_AMBER ? ' amber' : ' green')
       : '');
     if (sub) {
       if (!appBridge) sub.textContent = 'Only available in the desktop app.';
@@ -2896,6 +2904,14 @@ function rlColorFor(k, b) {
     const left = state.live.total - state.live.elapsed;
     return left <= 0 ? 'var(--red)' : left <= state.live.yellow ? 'var(--amber)' : 'var(--green)';
   }
+  // countdowns run the same green / amber / red as the real screen, so the
+  // builder is not quietly drawing them a colour they never take
+  const vslot = VID_KEYS.indexOf(k);
+  if (vslot >= 0) {
+    const feed = resolveVidSlots()[vslot];
+    const left = (feed && !feed.stale && feed.remaining != null) ? feed.remaining : 95 - vslot * 7;
+    return left <= VID_RED ? 'var(--red)' : left <= VID_AMBER ? 'var(--amber)' : 'var(--green)';
+  }
   return k === 'timer' ? 'var(--green)' : 'var(--text)';
 }
 
@@ -2911,7 +2927,7 @@ function renderRlStage() {
       el = document.createElement('div');
       el.className = 'rlel';
       el.dataset.k = k;
-      el.innerHTML = '<span class="txt"></span>' +
+      el.innerHTML = '<span class="txt"></span><span class="rlcap"></span>' +
         '<span class="hand nw"></span><span class="hand ne"></span>' +
         '<span class="hand sw"></span><span class="hand se"></span>';
       stage.append(el);
@@ -2957,6 +2973,18 @@ function renderRlStage() {
         if (txt.scrollWidth <= maxW) break;
         size *= 0.92;
         txt.style.fontSize = size + 'px';
+      }
+    }
+    // a countdown previews the name it will caption itself with on screen
+    const cap = el.querySelector('.rlcap');
+    if (cap) {
+      const vslot = VID_KEYS.indexOf(k);
+      const wanted = vslot >= 0 && b.label !== false ? vidLabel(vslot) : '';
+      cap.textContent = wanted;
+      cap.style.display = wanted ? '' : 'none';
+      if (wanted) {
+        const capSize = Math.max(6, Math.min(13, (b.h / 100) * h * 0.22));
+        cap.style.fontSize = capSize + 'px';
       }
     }
   });
@@ -3012,6 +3040,11 @@ function renderRlInspector() {
       `<label>Align <select id="rlAlign"><option value="left"${b.align === 'left' ? ' selected' : ''}>Left</option>` +
       `<option value="center"${b.align !== 'left' && b.align !== 'right' ? ' selected' : ''}>Centre</option>` +
       `<option value="right"${b.align === 'right' ? ' selected' : ''}>Right</option></select></label>`) +
+    // a countdown can caption itself with the name typed in Settings, which is
+    // how you tell primary from backup on a monitor across the room
+    (VID_KEYS.indexOf(rlSelected) >= 0
+      ? `<label>Show name <input type="checkbox" id="rlLabel" ${b.label === false ? '' : 'checked'}></label>`
+      : '') +
     `<label>X <input type="number" id="rlX" value="${b.x}" step="0.5"></label>` +
     `<label>Y <input type="number" id="rlY" value="${b.y}" step="0.5"></label>` +
     `<label>Width <input type="number" id="rlW" value="${b.w}" step="0.5"></label>` +
@@ -3022,6 +3055,7 @@ function renderRlInspector() {
   bind('rlColor', el => { b.color = el.value; const a = $('rlAuto'); if (a) a.checked = false; });
   bind('rlAuto', el => { b.color = el.checked ? 'auto' : ($('rlColor') ? $('rlColor').value : '#DCE2E8'); });
   bind('rlAlign', el => { b.align = el.value; });
+  bind('rlLabel', el => { b.label = el.checked; });
   ['X', 'Y', 'W', 'H'].forEach(axis => bind('rl' + axis, el => { b[axis.toLowerCase()] = Number(el.value); }));
 }
 
