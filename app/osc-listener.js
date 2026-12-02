@@ -90,6 +90,32 @@ function parseClock(text, fps) {
   return sign * seconds;
 }
 
+// Which Resolume layer an address refers to, or null when it is not about a
+// layer at all. "selectedlayer" is its own key because Resolume sends both
+// that and the numbered layer, usually with the same value.
+function resolumeLayer(address) {
+  const m = address.match(/^\/composition\/layers\/(\d+)\//);
+  if (m) return Number(m[1]);
+  if (address.startsWith('/composition/selectedlayer/')) return 'selected';
+  return null;
+}
+
+// Where the playhead is, as a fraction of the clip.
+//
+// The address depends on the Resolume version and on which controls are set
+// to output, so all the shapes seen in the wild are accepted:
+//
+//   /composition/layers/1/position                        (Resolume 7)
+//   /composition/selectedlayer/position                   (Resolume 7)
+//   /composition/layers/1/clips/1/transport/position
+//
+// A geometry position such as .../video/position/x must not match, hence the
+// anchored pattern rather than a loose search for "position".
+function isResolumePlayhead(address) {
+  return /^\/composition\/(?:layers\/\d+|selectedlayer)\/(?:clips\/\d+\/)?(?:transport\/)?position$/
+    .test(address);
+}
+
 // How long a Resolume clip is, in seconds.
 //
 // Builds disagree about whether a reported duration is seconds or
@@ -303,12 +329,12 @@ function createOscListener(options) {
     }
 
     /* ---- Resolume ---- */
-    if (address.startsWith('/composition/layers/')) {
-      const layer = Number((address.match(/\/layers\/(\d+)/) || [])[1]);
-      if (!Number.isFinite(layer)) return;
+    if (address.startsWith('/composition/')) {
+      const layer = resolumeLayer(address);
+      if (layer == null) return;
       const entry = resolume.get(layer) || {};
 
-      if (/\/transport\/position$/.test(address) && Number.isFinite(Number(a0))) {
+      if (isResolumePlayhead(address) && Number.isFinite(Number(a0))) {
         const now = Date.now();
         const pos = Number(a0);
         // Resolume reports where it is in the clip as a fraction, not how long
@@ -351,7 +377,7 @@ function createOscListener(options) {
       if (best == null) return;
       const e = resolume.get(best);
       state.source = 'resolume';
-      state.layer = 'Layer ' + best;
+      state.layer = best === 'selected' ? 'Selected layer' : 'Layer ' + best;
       if (e.name) state.clip = e.name;
       const length = resolumeLength(e);
       if (length) {

@@ -60,8 +60,10 @@ Turn it on under Settings, and the app answers to "Cue Console+".
     Millumin   /millumin/selectedLayer/media/time [elapsed, duration]
                /millumin/layer:NAME/mediaStarted [index, name, duration]
                (media/time is the SELECTED layer only)
-    Resolume   /composition/layers/N/clips/M/transport/position  (0..1)
-               duration arrives separately; remaining is derived
+    Resolume   /composition/layers/N/position            (0..1)  <- what 7 sends
+               /composition/selectedlayer/position      (0..1)
+               /composition/layers/N/clips/M/transport/position   (older)
+               no duration is sent at all; remaining is measured
 
 Default ports: 53000 for Mitti and Millumin, 7001 for Resolume. Mitti needs
 OSC feedback enabled with a target; Millumin needs BOTH "API feedback" (the
@@ -80,6 +82,18 @@ Mitti writes time remaining the way a countdown clock shows it, with a
 leading minus: "-00:00:24:18" is 24 seconds to go. The sign is display
 convention, not arithmetic, so it is taken as an absolute value — reading it
 literally pins the countdown at zero and marks it stopped.
+
+### Resolume
+
+Resolume publishes only where the playhead is, as a fraction. It sends no
+duration and no time remaining — confirmed against a live rig, not inferred.
+The playhead address depends on the version and on which controls are set to
+output, so `isResolumePlayhead()` accepts every shape seen in the wild while
+refusing geometry addresses like `.../video/position/x`.
+
+Note that enabling OSC Output in Resolume's preferences sends nothing on its
+own: Shortcuts -> Edit OSC -> "Output All OSC Messages" is what makes it
+speak.
 
 ### Resolume clip length
 
