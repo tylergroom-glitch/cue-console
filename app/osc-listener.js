@@ -342,15 +342,26 @@ function createOscListener(options) {
         // without having to trust any units: creep of 0.01 per second means a
         // 100-second clip. This is what carries the countdown when the rig
         // sends no duration at all.
-        if (entry.position != null && entry.at) {
-          const dPos = pos - entry.position;
-          const dt = (now - entry.at) / 1000;
-          if (dPos > 0.0005 && dt > 0.2 && dt < 5) {
+        //
+        // Measured against a held anchor rather than the previous message,
+        // because Resolume sends position dozens of times a second: comparing
+        // neighbours gives windows far too short to time, and every one of
+        // them would be thrown away for being too short to trust.
+        if (!entry.anchor) {
+          entry.anchor = { pos, at: now };
+        } else {
+          const dPos = pos - entry.anchor.pos;
+          const dt = (now - entry.anchor.at) / 1000;
+          if (dPos < -0.02) {
+            entry.anchor = { pos, at: now };    // looped or scrubbed back
+            entry.measured = null;
+          } else if (dt >= 0.5 && dPos > 0.0005) {
             const measured = dt / dPos;
-            // smoothed, because single samples jitter with network timing
+            // smoothed, because single windows jitter with network timing
             entry.measured = entry.measured ? entry.measured * 0.7 + measured * 0.3 : measured;
-          } else if (dPos < -0.05) {
-            entry.measured = null;            // jumped or relooped; start over
+            entry.anchor = { pos, at: now };
+          } else if (dt > 6) {
+            entry.anchor = { pos, at: now };    // parked; do not time a pause
           }
         }
         entry.position = pos;

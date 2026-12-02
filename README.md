@@ -85,6 +85,11 @@ literally pins the countdown at zero and marks it stopped.
 
 ### Resolume
 
+Resolume sends position dozens of times a second, so the clip length is
+measured against a held anchor rather than the previous message: comparing
+neighbours gives windows of ~30ms, far too short to time, and rejecting them
+all means the length is never measured and no countdown ever appears.
+
 Resolume publishes only where the playhead is, as a fraction. It sends no
 duration and no time remaining — confirmed against a live rig, not inferred.
 The playhead address depends on the version and on which controls are set to
