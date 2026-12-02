@@ -296,7 +296,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b119</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b120</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -868,7 +868,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 119;
+const BUILD = 120;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -2269,8 +2269,11 @@ function resolveVidSlots() {
 
   vidSlots.forEach((slot, i) => {
     if (!slot || slot.bind === 'auto' || slot.bind === 'off') return;
-    const feed = vidFeeds.find(f => f.key === slot.bind);
-    if (feed) { out[i] = feed; claimed.add(feed.key); }
+    // feed keys gained the program name, so a slot pinned before that still
+    // matches on machine and port rather than quietly going blank
+    let feed = vidFeeds.find(f => f.key === slot.bind);
+    if (!feed) feed = vidFeeds.find(f => f.key.startsWith(slot.bind + ':') && !claimed.has(f.key));
+    if (feed) { out[i] = feed; claimed.add(feed.key); slot.bind = feed.key; }
   });
 
   const spare = vidFeeds.filter(f => !claimed.has(f.key));

@@ -156,13 +156,27 @@ function createOscListener(options) {
     };
   }
 
-  function feedFor(address, port) {
-    const key = `${address}:${port}`;
+  // Which program sent this, worked out from the namespace it uses. Returns
+  // null for anything we do not read, so a lighting desk or a phone running
+  // TouchOSC on the same port never turns into a countdown.
+  function programFor(address) {
+    if (address.startsWith('/mitti/')) return 'mitti';
+    if (address.startsWith('/millumin/')) return 'millumin';
+    if (address.startsWith('/composition/')) return 'resolume';
+    return null;
+  }
+
+  // Keyed by program as well as machine and port: Mitti and Millumin running
+  // on one Mac, both pointed at 53000, are two separate countdowns and must
+  // not overwrite each other.
+  function feedFor(address, port, program) {
+    const key = `${address}:${port}:${program}`;
     let feed = feeds.get(key);
     if (!feed) {
       feed = blankFeed(key, address, port);
+      feed.source = program;
       feeds.set(key, feed);
-      log(`osc: new feed from ${key}`);
+      log(`osc: new feed — ${program} on ${address}:${port}`);
     }
     return feed;
   }
@@ -209,7 +223,9 @@ function createOscListener(options) {
   function handle(address, args, from, port) {
     note(address, args, from);
     const a0 = args[0];
-    const feed = feedFor(from == null ? 'unknown' : from, port == null ? 0 : port);
+    const program = programFor(address);
+    if (!program) return;                     // nothing we read; no feed for it
+    const feed = feedFor(from == null ? 'unknown' : from, port == null ? 0 : port, program);
     const state = feed;                       // the feed *is* this sender's state
     const resolume = feed.resolume;
 

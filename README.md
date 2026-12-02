@@ -88,10 +88,17 @@ the measurement carries the countdown on its own. See `resolumeLength()`.
 ### Several playback machines
 
 A show often runs a primary and a backup, so the listener keys what it hears
-by sender address plus arrival port rather than collapsing everything into one
-answer. Two machines pointed at the same port stay apart, each with its own
-Resolume layer map and its own staleness clock, so a dead backup cannot make
-the primary look dead. A machine silent for ten minutes drops off the list.
+by sender address, arrival port AND program rather than collapsing everything
+into one answer. Two machines pointed at the same port stay apart — and so do
+two programs on one machine, which is the common case: Mitti and Millumin on
+one Mac both sending to 53000 are two countdowns, not one fighting itself.
+Each feed has its own Resolume layer map and its own staleness clock, so a
+dead backup cannot make the primary look dead. A machine silent for ten
+minutes drops off the list.
+
+The program is read from the namespace (`/mitti/`, `/millumin/`,
+`/composition/`); anything else is ignored, so a lighting desk or a phone
+running TouchOSC on the same port never becomes a countdown.
 
 `onChange` and `status()` both return `{ feeds: [...], state }`, where `state`
 is the most relevant single feed, kept so anything written against the
