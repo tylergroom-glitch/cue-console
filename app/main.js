@@ -360,7 +360,13 @@ function startUpdates() {
       detail: 'Installing now restarts the app. If a show is running, choose the second option. ' +
               'Skipping means this version is never offered again — later ones still are.'
     }).then(result => {
-      if (result.response === 0) autoUpdater.quitAndInstall();
+      // the second argument forces the app to start again once the installer
+      // has finished; without it the app quits, installs and never comes back,
+      // which looks exactly like the update having done nothing
+      if (result.response === 0) {
+        logLine('installing update ' + info.version);
+        autoUpdater.quitAndInstall(false, true);
+      }
       else if (result.response === 2) {
         writePrefs({ skip: info.version });
         autoUpdater.autoInstallOnAppQuit = false;

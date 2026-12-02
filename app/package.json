@@ -1,7 +1,7 @@
 {
   "name": "cue-console",
   "productName": "Cue Console",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Speaker timer and cue light console for DSAN Limitimer and PerfectCue",
   "main": "main.js",
   "author": "Touchstone Creative Group",
@@ -52,11 +52,12 @@
       "icon": "web/icon-512.png"
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
+      "oneClick": true,
       "createDesktopShortcut": true,
       "shortcutName": "Cue Console",
-      "differentialPackage": true
+      "differentialPackage": false,
+      "perMachine": false,
+      "runAfterFinish": true
     }
   }
 }

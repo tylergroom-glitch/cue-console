@@ -120,6 +120,25 @@ console and the viewer. The builder stage runs the same rule, so a countdown
 previews in the colour it will actually take — an element with a fixed colour
 rather than Auto holds that colour instead.
 
+## Updating
+
+The Windows installer is a per-user one-click NSIS build (`oneClick: true`,
+`perMachine: false`), which installs under the user's own profile. That
+means no admin prompt and no wizard, so an update can apply and relaunch
+without anyone clicking through it — which matters on a show machine.
+
+`quitAndInstall(false, true)` is called with the second argument on purpose:
+without it the app quits, installs and never reopens, which is
+indistinguishable from the update doing nothing.
+
+Differential packages are off. They make updates smaller, but a patch that
+fails to apply does so silently, and a whole-file download that always works
+is worth more here than a smaller one that sometimes doesn't.
+
+Changing from the old assisted installer to this one is the only step that
+needs doing by hand: uninstall Cue Console first, then run the downloaded
+installer, or Windows may list both.
+
 ## The timer feed
 
     ws://<console machine>:8787/feed   live JSON, pushed on every change
