@@ -125,6 +125,9 @@ body.hide-timer #time,body.hide-timer #sub{display:none}
   65%{opacity:1;transform:translateX(0) scale(1)}
   100%{opacity:var(--idle,.45);transform:translateX(0) scale(1)}}
 
+#video{position:absolute;display:none;align-items:center;justify-content:center;
+  white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500;color:#DCE2E8}
+#video.green{color:#3FB950}#video.amber{color:#D29922}#video.red{color:#F85149}
 #msg{display:none;color:var(--amber);font-weight:500;text-align:center;line-height:1.15;word-break:break-word;
   font-size:clamp(20px,5vh,54px);padding:0 4vw;margin-top:1vh}
 #msg.on{display:block}
@@ -151,6 +154,7 @@ body.hide-extras #msg,body.hide-extras #ros{display:none}
   <svg viewBox="0 0 100 100" role="img" aria-label="Next cue" id="aNext" class="cue-arrow next style-classic"></svg>
 </div>
 <div id="msg"></div>
+<div id="video"></div>
 <div id="ros"></div>
 
 <script>
@@ -176,6 +180,23 @@ const showDetail = flag('detail', false);
 if (flag('tod', false)) document.body.classList.add('show-tod');
 const todFmt = { h24: false, secs: false };
 const todEl = document.getElementById('tod');
+let videoAt = null;
+function drawVideo() {
+  const el = document.getElementById('video');
+  if (!el || !videoAt) return;
+  const gone = videoAt.playing ? (Date.now() - videoAt.at) / 1000 : 0;
+  const left = Math.max(0, videoAt.remaining - gone);
+  const s = Math.round(left);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const text = h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+  if (text !== el.textContent) {
+    el.textContent = text;
+    if (appliedLayout) fitText('#video', 'video', 0.8);
+  }
+  el.className = left <= 10 ? 'red' : left <= 30 ? 'amber' : 'green';
+}
+setInterval(drawVideo, 250);
+
 function todTick() {
   if (!todEl) return;
   const d = new Date();
@@ -276,7 +297,7 @@ function applyRemoteLayout(layout) {
   if (!layout) return;
   appliedLayout = layout;
   document.body.classList.add('laid-out');
-  const map = { tod: '#tod', timer: '#time', arrows: '.arrows', nownext: '#ros', message: '#msg' };
+  const map = { tod: '#tod', timer: '#time', arrows: '.arrows', nownext: '#ros', message: '#msg', video: '#video' };
   for (const [k, sel] of Object.entries(map)) {
     const el = document.querySelector(sel);
     const b = layout[k];
@@ -388,6 +409,18 @@ function paint(d) {
   if (wantStyle && wantStyle !== shownStyle) { shownStyle = wantStyle; paintArrows(wantStyle); }
   const wantStacked = typeof d.remoteStacked === 'boolean' ? d.remoteStacked : d.arrowStacked;
   if (typeof wantStacked === 'boolean' && wantStacked !== shownStacked) { shownStacked = wantStacked; applyLayout(wantStacked); }
+  // how long is left on the clip playing from the video machine
+  const vid = document.getElementById('video');
+  if (vid) {
+    if (d.video && d.video.remaining != null) {
+      videoAt = { remaining: d.video.remaining, at: Date.now(), playing: d.video.playing };
+      drawVideo();
+    } else {
+      videoAt = null;
+      vid.textContent = '';
+      if (!appliedLayout) vid.style.display = 'none';
+    }
+  }
   if (d.clock24 != null) todFmt.h24 = !!d.clock24;
   if (d.clockSeconds != null) todFmt.secs = !!d.clockSeconds;
   if (d.layout) applyRemoteLayout(d.layout);

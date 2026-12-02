@@ -290,7 +290,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console <span class="build" id="brandVer">b112</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b114</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -414,6 +414,21 @@ body.popout .win header{display:none}
       <label class="sw"><input type="checkbox" id="lockUi"><span>Lock layout and settings</span></label>
     </section>
     <div class="cat">Connections</div>
+    <section class="grp" id="grpOsc" style="display:none">
+      <h4>Video countdown</h4>
+      <label class="chk"><input type="checkbox" id="oscOn"> Listen for Mitti, Resolume or Millumin</label>
+      <label class="row2">Ports <input id="oscPorts" type="text" value="53000, 7001" style="width:120px"></label>
+      <p class="hint" id="oscNote" style="margin:4px 0 6px"></p>
+      <div class="btnrow">
+        <button class="ghost" id="oscHelpBtn">How to set it up</button>
+        <button class="ghost" id="oscRefresh">Refresh</button>
+      </div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="oscMon"> Show raw OSC</label>
+      <pre id="oscRaw" style="display:none;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
+        line-height:1.5;white-space:pre-wrap;word-break:break-all;background:#0B1016;border:1px solid var(--line);
+        border-radius:6px;padding:8px;margin-top:6px;max-height:200px;overflow:auto"></pre>
+    </section>
+
     <section class="grp" id="grpFeed" style="display:none">
       <h4>Timer feed</h4>
       <label class="chk"><input type="checkbox" id="feedOn" checked> Share the timer on this network</label>
@@ -683,6 +698,20 @@ body.popout .win header{display:none}
     <div class="grip"></div>
   </section>
 
+  <section class="win" id="win-video" data-min="1" style="left:120px;top:150px;width:360px;height:220px;display:none">
+    <header><span class="name">Video countdown</span>
+      <button class="clearbg" title="Toggle panel background">&#9635;</button>
+      <button class="mini" title="Minimize">&minus;</button>
+      <button class="pop" title="Open in its own window">&#8599;</button></header>
+    <div class="body">
+      <div class="timer">
+        <div class="time" id="vidTime">--:--</div>
+        <div class="sub" id="vidSub">Waiting for a playback machine</div>
+      </div>
+    </div>
+    <div class="grip"></div>
+  </section>
+
   <section class="win" id="win-help" data-min="1" style="left:70px;top:70px;width:560px;height:560px;display:none">
     <header><span class="name">Help</span><button class="mini" title="Minimize">&minus;</button></header>
     <div class="body">
@@ -736,6 +765,21 @@ body.popout .win header{display:none}
         <p style="margin:0 0 10px"><strong>Nothing at all:</strong> unplug the dongle, wait five seconds and plug
         it back in, leaving this panel open. It reconnects on its own.</p>
 
+        <h3 style="margin:14px 0 6px;font-size:14px">Video countdowns</h3>
+        <p style="margin:0 0 4px">Cue Console can show how long is left on the clip playing from
+        Mitti, Resolume or Millumin, in its own window and on any screen you build. Turn it on under
+        <strong>Settings &rarr; Video countdown</strong>, then point the playback machine at this
+        computer. The countdown is read only — nothing the console does can disturb playback.</p>
+        <p style="margin:0 0 4px"><strong>Mitti:</strong> Preferences &rarr; OSC, enable OSC Controls and
+        OSC feedback, and set the feedback target to this computer's address on port 53000.</p>
+        <p style="margin:0 0 4px"><strong>Millumin:</strong> Device manager (Cmd+K) &rarr; OSC tab, tick
+        <em>API feedback</em>, and send to this computer on port 53000.</p>
+        <p style="margin:0 0 4px"><strong>Resolume:</strong> Preferences &rarr; OSC, enable OSC Output
+        and set the output address to this computer on port 7001.</p>
+        <p style="margin:0 0 10px">If nothing arrives, tick <strong>Show raw OSC</strong> in that panel.
+        Anything the playback machine sends appears there, which tells you whether it is reaching this
+        computer at all. Windows Firewall asks once to allow it — say yes, or nothing gets through.</p>
+
         <h3 style="margin:14px 0 6px;font-size:14px">Updates</h3>
         <p style="margin:0 0 10px">The app updates itself whenever it has internet, and asks before installing so
         it never interrupts a show. With no internet it runs happily on the version it already has.
@@ -750,7 +794,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 112;
+const BUILD = 114;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -1556,6 +1600,21 @@ if (!popoutPanel) {
     }
   }, 1000);
 
+  // OSC arrives a few times a second at best, so run the countdown locally
+  // between messages and let each message correct it
+  setInterval(() => {
+    if (playback && playback.playing && !playback.stale && playback.remaining != null) {
+      const gone = (Date.now() - playback.at) / 1000;
+      const left = Math.max(0, playback.remaining - gone);
+      const el = $('vidTime');
+      if (el) {
+        el.textContent = vidText(left);
+        el.className = 'time' + (left <= 10 ? ' red' : left <= 30 ? ' amber' : ' green');
+        fitTimeText(el);
+      }
+    }
+  }, 250);
+
   setInterval(() => {
     if (state.live && Date.now() - liveSeen > 5000) {
       state.live = null; state.timerConnected = false;
@@ -2080,6 +2139,63 @@ function versionLine() {
     `Console build ${BUILD}<br>${src}`;
 }
 
+/* ---------- Video countdown from playback software ---------- */
+// Mitti, Resolume and Millumin send OSC over UDP, which the page cannot
+// receive, so the app listens and hands the result over.
+let playback = { source: null, clip: null, nextClip: null, remaining: null,
+                 duration: null, playing: false, stale: true, at: 0 };
+
+function vidText(secs) {
+  if (secs == null) return '--:--';
+  const s = Math.max(0, Math.round(secs));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+}
+
+function renderVideo() {
+  const t = $('vidTime'), sub = $('vidSub');
+  if (!t) return;
+  const live = playback && !playback.stale && playback.remaining != null;
+  t.textContent = live ? vidText(playback.remaining) : '--:--';
+  t.className = 'time' + (live
+    ? (playback.remaining <= 10 ? ' red' : playback.remaining <= 30 ? ' amber' : ' green')
+    : '');
+  if (sub) {
+    if (!appBridge) sub.textContent = 'Only available in the desktop app.';
+    else if (!playback.source) sub.textContent = 'Waiting for a playback machine';
+    else if (playback.stale) sub.textContent = `${playback.source} — nothing playing`;
+    else {
+      const bits = [playback.clip || playback.source];
+      if (playback.nextClip) bits.push('next: ' + playback.nextClip);
+      sub.textContent = bits.join('  ·  ');
+    }
+  }
+  fitTimeText(t);
+}
+
+function showOscStatus(st) {
+  if (!st) return;
+  const grp = $('grpOsc');
+  if (grp) grp.style.display = '';
+  // the playback features are what make it Plus, so the name follows them
+  const plus = $('brandPlus');
+  if (plus) plus.textContent = st.enabled ? '+' : '';
+  document.title = st.enabled ? 'Cue Console+' : 'Cue Console';
+  if ($('oscOn')) $('oscOn').checked = !!st.enabled;
+  if ($('oscPorts') && document.activeElement !== $('oscPorts') && st.wanted) {
+    $('oscPorts').value = st.wanted.join(', ');
+  }
+  const note = $('oscNote');
+  if (!note) return;
+  if (!st.enabled) { note.textContent = 'Off — nothing is being listened for.'; return; }
+  const bits = [];
+  bits.push((st.ports && st.ports.length) ? 'Listening on ' + st.ports.join(', ') + '.' : 'Not listening.');
+  if (st.failed && st.failed.length) bits.push('Could not use ' + st.failed.map(f => `${f.port} (${f.reason})`).join(', ') + '.');
+  if (st.state && st.state.source) bits.push('Hearing ' + st.state.source + '.');
+  else bits.push('Nothing heard yet — check the playback machine is pointed here.');
+  note.textContent = bits.join(' ');
+}
+
 /* ---------- Timer feed (desktop app only) ---------- */
 // Shape chosen to match what Deck Launcher accepts at its own /api/timer.
 let lastFeedSent = '', feedSlides = null;
@@ -2111,6 +2227,14 @@ function feedPayload() {
     message: message || '',
     cue: state.lastCue ? { direction: state.lastCue.type, at: state.lastCue.at } : null,
     cueCount: state.total || 0,
+    video: (playback && !playback.stale && playback.remaining != null) ? {
+      remaining: Math.round(playback.remaining),
+      clip: playback.clip || null,
+      next: playback.nextClip || null,
+      source: playback.source,
+      playing: !!playback.playing,
+      at: playback.at
+    } : null,
     at: Date.now()
   };
 }
@@ -2165,6 +2289,38 @@ function sendUpdatePrefs(next) {
   if (!appBridge) return;
   appBridge.setUpdatePrefs(next).then(showUpdatePrefs).catch(() => {});
 }
+if (appBridge && !popoutPanel && appBridge.oscStatus) {
+  appBridge.oscStatus().then(showOscStatus).catch(() => {});
+  setInterval(() => { appBridge.oscStatus().then(showOscStatus).catch(() => {}); }, 5000);
+  appBridge.onPlayback(data => {
+    playback = data || playback;
+    renderVideo();
+    pushView();
+    if (typeof pushFeed === 'function') pushFeed();
+  });
+  const applyOsc = () => appBridge.oscConfig({
+    enabled: $('oscOn') ? $('oscOn').checked : false,
+    ports: ($('oscPorts') ? $('oscPorts').value : '')
+      .split(/[,\s]+/).map(n => Number(n.trim())).filter(Boolean)
+  }).then(showOscStatus).catch(() => {});
+  on('oscOn', 'change', applyOsc);
+  on('oscPorts', 'change', applyOsc);
+  on('oscRefresh', 'click', () => appBridge.oscStatus().then(showOscStatus).catch(() => {}));
+  on('oscMon', 'change', () => {
+    const on_ = $('oscMon').checked;
+    if ($('oscRaw')) $('oscRaw').style.display = on_ ? '' : 'none';
+    appBridge.oscMonitor(on_).catch(() => {});
+  });
+  setInterval(() => {
+    if (!$('oscMon') || !$('oscMon').checked) return;
+    appBridge.oscMonitorText().then(t => { if ($('oscRaw')) $('oscRaw').textContent = t || '(nothing yet)'; }).catch(() => {});
+  }, 1000);
+  on('oscHelpBtn', 'click', () => {
+    const w = $('win-help');
+    if (w) { setWindowVisible(w, true); const b = w.querySelector('.body'); if (b) b.scrollTop = b.scrollHeight; }
+  });
+}
+
 if (appBridge && !popoutPanel) {
   if (appBridge.feedStatus) {
     appBridge.feedStatus().then(showFeedStatus).catch(() => {});
@@ -2288,7 +2444,8 @@ const RL_ELEMENTS = [
   { k: 'tod',     label: 'Time of day' },
   { k: 'arrows',  label: 'Cue arrows' },
   { k: 'nownext', label: 'Now / next' },
-  { k: 'message', label: 'Message' }
+  { k: 'message', label: 'Message' },
+  { k: 'video',   label: 'Video countdown' }
 ];
 
 const RL_PRESETS = {
@@ -2297,28 +2454,32 @@ const RL_PRESETS = {
     tod:     { x: 6,  y: 4,  w: 40, h: 14, on: true,  size: 0.7, color: '#DCE2E8', align: 'left' },
     nownext: { x: 6,  y: 72, w: 88, h: 10, on: true,  size: 0.6, color: '#DCE2E8', align: 'center' },
     message: { x: 6,  y: 84, w: 88, h: 12, on: true,  size: 0.6, color: '#E3B341', align: 'center' },
-    arrows:  { x: 60, y: 4,  w: 34, h: 14, on: false, size: 1,   color: 'auto', align: 'center' }
+    arrows:  { x: 60, y: 4,  w: 34, h: 14, on: false, size: 1,   color: 'auto', align: 'center' },
+    video:   { x: 60, y: 4,  w: 36, h: 14, on: false, size: 0.8, color: 'auto', align: 'center' }
   },
   confidence: {
     timer:   { x: 4,  y: 6,  w: 92, h: 56, on: true,  size: 0.86, color: 'auto', align: 'center' },
     arrows:  { x: 16, y: 64, w: 68, h: 30, on: true,  size: 1,    color: 'auto', align: 'center' },
     tod:     { x: 4,  y: 6,  w: 20, h: 10, on: false, size: 0.7,  color: '#DCE2E8', align: 'left' },
     nownext: { x: 4,  y: 94, w: 92, h: 6,  on: false, size: 0.5,  color: '#8C98A5', align: 'center' },
-    message: { x: 10, y: 2,  w: 80, h: 12, on: false, size: 0.6,  color: '#E3B341', align: 'center' }
+    message: { x: 10, y: 2,  w: 80, h: 12, on: false, size: 0.6,  color: '#E3B341', align: 'center' },
+    video:   { x: 60, y: 4,  w: 36, h: 14, on: false, size: 0.8, color: 'auto', align: 'center' }
   },
   clock: {
     timer:   { x: 2,  y: 14, w: 96, h: 72, on: true,  size: 0.9, color: 'auto', align: 'center' },
     tod:     { x: 2,  y: 2,  w: 96, h: 10, on: false, size: 0.7, color: '#DCE2E8', align: 'center' },
     arrows:  { x: 30, y: 70, w: 40, h: 20, on: false, size: 1,   color: 'auto', align: 'center' },
     nownext: { x: 2,  y: 88, w: 96, h: 8,  on: false, size: 0.5, color: '#8C98A5', align: 'center' },
-    message: { x: 2,  y: 2,  w: 96, h: 10, on: false, size: 0.6, color: '#E3B341', align: 'center' }
+    message: { x: 2,  y: 2,  w: 96, h: 10, on: false, size: 0.6, color: '#E3B341', align: 'center' },
+    video:   { x: 60, y: 4,  w: 36, h: 14, on: false, size: 0.8, color: 'auto', align: 'center' }
   },
   board: {
     timer:   { x: 4,  y: 18, w: 60, h: 46, on: true,  size: 0.82, color: 'auto', align: 'center' },
     tod:     { x: 66, y: 18, w: 30, h: 20, on: true,  size: 0.7,  color: '#DCE2E8', align: 'center' },
     arrows:  { x: 66, y: 40, w: 30, h: 24, on: true,  size: 1,    color: 'auto', align: 'center' },
     nownext: { x: 4,  y: 66, w: 92, h: 10, on: true,  size: 0.6,  color: '#DCE2E8', align: 'center' },
-    message: { x: 4,  y: 78, w: 92, h: 16, on: true,  size: 0.6,  color: '#E3B341', align: 'center' }
+    message: { x: 4,  y: 78, w: 92, h: 16, on: true,  size: 0.6,  color: '#E3B341', align: 'center' },
+    video:   { x: 60, y: 4,  w: 36, h: 14, on: false, size: 0.8, color: 'auto', align: 'center' }
   }
 };
 
@@ -2413,6 +2574,9 @@ function rlSelKeys() {
 }
 
 function rlSample(k) {
+  if (k === 'video') {
+    return vidText(playback && playback.remaining != null ? playback.remaining : 95);
+  }
   if (k === 'timer') {
     if (state.live) return fmtTime(state.live.total - state.live.elapsed);
     return '12:34';
@@ -2921,6 +3085,13 @@ function screenDoc(which) {
       diff: Math.round(rosActualSoFar() - rosTotalPlanned(ros.current + 1))
     } : null,
     live: state.live,
+    video: (playback && !playback.stale && playback.remaining != null) ? {
+      remaining: Math.round(playback.remaining),
+      clip: playback.clip || null,
+      next: playback.nextClip || null,
+      playing: !!playback.playing,
+      at: playback.at
+    } : null,
     slide: state.slide,
     lastCue: state.lastCue || null,
     cueSeq: state.total,

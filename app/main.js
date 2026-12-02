@@ -9,6 +9,7 @@ const fs = require('fs');
 const https = require('https');
 const { autoUpdater } = require('electron-updater');
 const { createFeedServer } = require('./feed-server');
+const { createOscListener } = require('./osc-listener');
 
 // Where new versions of the console page come from. The app never depends on
 // this: it always starts from a local file, and only uses the web copy once it
@@ -415,6 +416,46 @@ ipcMain.handle('feed-config', async (e, next) => {
 });
 ipcMain.on('feed-push', (e, payload) => { try { feed.broadcast(payload); } catch {} });
 
+/* ---------- Video countdowns from playback software (Plus) ---------- */
+const osc = createOscListener({
+  log: logLine,
+  onChange: state => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('playback', state);
+  }
+});
+
+function oscPrefs() {
+  const p = readPrefs();
+  return {
+    enabled: !!p.oscEnabled,                       // off unless asked for
+    ports: Array.isArray(p.oscPorts) && p.oscPorts.length ? p.oscPorts : [53000, 7001]
+  };
+}
+
+async function startOsc() {
+  const { enabled, ports } = oscPrefs();
+  osc.stop();
+  if (!enabled) return { enabled: false, listening: [], failed: [] };
+  const r = await osc.start(ports);
+  return Object.assign({ enabled: true }, r);
+}
+
+ipcMain.handle('osc-status', () => {
+  const { enabled, ports } = oscPrefs();
+  return Object.assign({ enabled, wanted: ports }, osc.status());
+});
+ipcMain.handle('osc-config', async (e, next) => {
+  writePrefs({
+    oscEnabled: !!(next && next.enabled),
+    oscPorts: (next && Array.isArray(next.ports) ? next.ports : oscPrefs().ports)
+  });
+  const r = await startOsc();
+  return Object.assign(r, osc.status(), { enabled: oscPrefs().enabled, wanted: oscPrefs().ports });
+});
+ipcMain.handle('osc-monitor', (e, on) => { osc.setMonitor(!!on); return true; });
+ipcMain.handle('osc-monitor-text', () => osc.monitorText());
+ipcMain.handle('osc-monitor-clear', () => { osc.clearMonitor(); return true; });
+
 ipcMain.handle('update-prefs-get', () => {
   const prefs = readPrefs();
   return { paused: !!prefs.paused, skip: prefs.skip || null, pinnedPage: !!prefs.pinnedPage,
@@ -466,6 +507,7 @@ app.whenReady().then(() => {
   startUpdates();
   startPageRefresh();
   startFeed();
+  startOsc();
 
   app.on('browser-window-created', (_e, win) => wireWindowKeys(win));
 
@@ -482,7 +524,7 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('before-quit', () => { try { feed.stop(); } catch {} });
+app.on('before-quit', () => { try { feed.stop(); } catch {} try { osc.stop(); } catch {} });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });

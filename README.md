@@ -49,6 +49,26 @@ In a timer packet byte 5 is the selected program, and each program is an
 11-byte block from offset 9 holding total, warning and elapsed as pairs, each
 value being high x 128 + low.
 
+## Video countdowns (Cue Console+)
+
+Mitti, Resolume and Millumin all send OSC over UDP, which a browser cannot
+receive, so `app/osc-listener.js` listens and hands the result to the page.
+Turn it on under Settings, and the app answers to "Cue Console+".
+
+    Mitti      /mitti/cueTimeLeft "hh:mm:ss:ff"     remaining, sent directly
+               /mitti/currentCueName, /nextCueName, /currentCueTRT
+    Millumin   /millumin/.../media/time [elapsed, duration]
+               /millumin/layer:NAME/mediaStarted [index, name, duration]
+    Resolume   /composition/layers/N/clips/M/transport/position  (0..1)
+               duration arrives separately; remaining is derived
+
+Default ports: 53000 for Mitti and Millumin, 7001 for Resolume. Mitti needs
+OSC feedback enabled with a target; Millumin needs "API feedback" ticked in
+its Device manager; Resolume needs OSC Output enabled.
+
+Addresses differ between versions, so the panel has a raw OSC monitor: point
+a machine at the console and whatever it sends appears there.
+
 ## The timer feed
 
     ws://<console machine>:8787/feed   live JSON, pushed on every change

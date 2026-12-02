@@ -14,5 +14,13 @@ contextBridge.exposeInMainWorld('cueApp', {
   feedStatus: () => ipcRenderer.invoke('feed-status'),
   feedConfig: opts => ipcRenderer.invoke('feed-config', opts),
   feedPush: payload => ipcRenderer.send('feed-push', payload),
-  onSlides: cb => ipcRenderer.on('feed-slides', (e, data) => { try { cb(data); } catch {} })
+  onSlides: cb => ipcRenderer.on('feed-slides', (e, data) => { try { cb(data); } catch {} }),
+
+  // video countdowns from Mitti, Resolume or Millumin
+  oscStatus: () => ipcRenderer.invoke('osc-status'),
+  oscConfig: opts => ipcRenderer.invoke('osc-config', opts),
+  oscMonitor: on => ipcRenderer.invoke('osc-monitor', on),
+  oscMonitorText: () => ipcRenderer.invoke('osc-monitor-text'),
+  oscMonitorClear: () => ipcRenderer.invoke('osc-monitor-clear'),
+  onPlayback: cb => ipcRenderer.on('playback', (e, data) => { try { cb(data); } catch {} })
 });
