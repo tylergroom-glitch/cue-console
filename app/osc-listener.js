@@ -90,6 +90,31 @@ function parseClock(text, fps) {
   return sign * seconds;
 }
 
+// How long a Resolume clip is, in seconds.
+//
+// Builds disagree about whether a reported duration is seconds or
+// milliseconds, and the address it arrives on varies too, so rather than
+// guess from the magnitude we check it against the length measured from how
+// fast the playhead is moving. Whichever reading the measurement agrees with
+// is the one in the right unit; with no reported duration the measurement
+// stands on its own, which is what makes the countdown work on a rig that
+// reports no duration at all.
+function resolumeLength(entry) {
+  const reported = Number.isFinite(entry.reported) && entry.reported > 0 ? entry.reported : null;
+  const measured = Number.isFinite(entry.measured) && entry.measured > 0 ? entry.measured : null;
+  if (reported == null) return measured;
+  if (measured == null) {
+    // Nothing to check against yet. Show video runs in minutes, so an
+    // hour-plus reading is far more likely milliseconds than a long clip.
+    // Either way the measurement corrects it within a second or two.
+    return reported > 3600 ? reported / 1000 : reported;
+  }
+  const close = (a, b) => Math.abs(a - b) / b < 0.2;
+  if (close(reported, measured)) return reported;             // seconds
+  if (close(reported / 1000, measured)) return reported / 1000; // milliseconds
+  return measured;                                            // reported value makes no sense
+}
+
 function createOscListener(options) {
   const opts = options || {};
   const log = opts.log || (() => {});
@@ -99,28 +124,80 @@ function createOscListener(options) {
   let monitor = false;
   const recent = [];                         // raw messages, for mapping a rig
 
-  // What is playing, as far as we can tell.
-  let state = {
-    source: null,            // mitti | millumin | resolume
-    clip: null,
-    nextClip: null,
-    remaining: null,         // seconds
-    duration: null,
-    elapsed: null,
-    playing: false,
-    layer: null,
-    at: 0,
-    stale: true
-  };
+  // A show can have a primary and a backup playback machine, so what is
+  // playing is tracked per sender rather than collapsed into one answer.
+  // The key is the sending machine plus the port it arrived on: two machines
+  // both pointed at 53000 stay apart, and one machine feeding two ports can
+  // be split into two countdowns if that is how the rig is wired.
+  const feeds = new Map();                   // "ip:port" -> feed
+  const FEED_FORGET_MS = 10 * 60 * 1000;     // a machine gone this long drops off the list
 
-  // Resolume sends position as a fraction, and duration separately if at all,
-  // so keep what we learn per layer and combine.
-  const resolume = new Map();                // layer -> { position, duration, name, at }
+  function blankFeed(key, address, port) {
+    return {
+      key,
+      address,                 // the sending machine
+      port,                    // the port it reached us on
+      source: null,            // mitti | millumin | resolume
+      clip: null,
+      nextClip: null,
+      remaining: null,         // seconds
+      duration: null,
+      elapsed: null,
+      playing: false,
+      layer: null,
+      progress: null,
+      at: 0,
+      firstSeen: Date.now(),
+      stale: true,
+      // Resolume sends position as a fraction, and duration separately if at
+      // all, so keep what we learn per layer and combine. Per feed, because
+      // two Resolume machines have unrelated layer numbering.
+      resolume: new Map()      // layer -> { position, duration, name, at }
+    };
+  }
 
-  function publish(changed) {
-    state.at = Date.now();
-    state.stale = false;
-    if (changed) onChange(Object.assign({}, state));
+  function feedFor(address, port) {
+    const key = `${address}:${port}`;
+    let feed = feeds.get(key);
+    if (!feed) {
+      feed = blankFeed(key, address, port);
+      feeds.set(key, feed);
+      log(`osc: new feed from ${key}`);
+    }
+    return feed;
+  }
+
+  // The internal Resolume map would not survive the trip to the page, and
+  // nothing out there needs it.
+  function publicFeed(feed) {
+    const copy = Object.assign({}, feed);
+    delete copy.resolume;
+    return copy;
+  }
+
+  // Oldest first, so a slot set to follow "whatever shows up" keeps the same
+  // machine for the life of the session rather than reshuffling.
+  function feedList() {
+    return [...feeds.values()]
+      .sort((a, b) => a.firstSeen - b.firstSeen)
+      .map(publicFeed);
+  }
+
+  // Whichever feed is most worth looking at, for callers that want just one.
+  function primaryFeed() {
+    const all = [...feeds.values()].sort((a, b) => a.firstSeen - b.firstSeen);
+    return all.find(f => !f.stale && f.remaining != null) || all.find(f => !f.stale) || all[0] || null;
+  }
+
+  function emit() {
+    const primary = primaryFeed();
+    onChange({ feeds: feedList(), state: primary ? publicFeed(primary) : null });
+  }
+
+  function publish(feed, changed) {
+    feed.at = Date.now();
+    feed.stale = false;
+    if (changed) emit();
   }
 
   function note(address, args, from) {
@@ -129,9 +206,12 @@ function createOscListener(options) {
     if (recent.length > 120) recent.length = 120;
   }
 
-  function handle(address, args, from) {
+  function handle(address, args, from, port) {
     note(address, args, from);
     const a0 = args[0];
+    const feed = feedFor(from == null ? 'unknown' : from, port == null ? 0 : port);
+    const state = feed;                       // the feed *is* this sender's state
+    const resolume = feed.resolume;
 
     /* ---- Mitti ---- */
     if (address === '/mitti/cueTimeLeft') {
@@ -140,27 +220,27 @@ function createOscListener(options) {
       state.source = 'mitti';
       state.remaining = left;
       state.playing = left > 0;
-      publish(true);
+      publish(feed, true);
       return;
     }
     if (address === '/mitti/cueTimeElapsed') {
       const el = parseClock(a0, opts.fps);
-      if (el != null) { state.source = 'mitti'; state.elapsed = el; publish(false); }
+      if (el != null) { state.source = 'mitti'; state.elapsed = el; publish(feed, false); }
       return;
     }
     if (address === '/mitti/currentCueTRT') {
       const total = parseClock(a0, opts.fps);
-      if (total != null) { state.source = 'mitti'; state.duration = total; publish(false); }
+      if (total != null) { state.source = 'mitti'; state.duration = total; publish(feed, false); }
       return;
     }
     if (address === '/mitti/currentCueName') {
-      state.source = 'mitti'; state.clip = String(a0 == null ? '' : a0); publish(true); return;
+      state.source = 'mitti'; state.clip = String(a0 == null ? '' : a0); publish(feed, true); return;
     }
     if (address === '/mitti/nextCueName') {
-      state.source = 'mitti'; state.nextClip = String(a0 == null ? '' : a0); publish(true); return;
+      state.source = 'mitti'; state.nextClip = String(a0 == null ? '' : a0); publish(feed, true); return;
     }
     if (address === '/mitti/togglePlay') {
-      state.source = 'mitti'; state.playing = !!a0; publish(true); return;
+      state.source = 'mitti'; state.playing = !!a0; publish(feed, true); return;
     }
 
     /* ---- Millumin ---- */
@@ -179,7 +259,7 @@ function createOscListener(options) {
             state.remaining = Math.max(0, duration - elapsed);
           }
           state.playing = true;
-          publish(true);
+          publish(feed, true);
         }
         return;
       }
@@ -191,13 +271,13 @@ function createOscListener(options) {
         }
         state.elapsed = 0;
         state.playing = true;
-        publish(true);
+        publish(feed, true);
         return;
       }
-      if (/mediaPaused$/.test(address)) { state.playing = false; publish(true); return; }
+      if (/mediaPaused$/.test(address)) { state.playing = false; publish(feed, true); return; }
       if (/mediaStopped$/.test(address)) {
         state.playing = false; state.remaining = null; state.elapsed = null;
-        publish(true); return;
+        publish(feed, true); return;
       }
       return;
     }
@@ -209,12 +289,30 @@ function createOscListener(options) {
       const entry = resolume.get(layer) || {};
 
       if (/\/transport\/position$/.test(address) && Number.isFinite(Number(a0))) {
-        entry.position = Number(a0);
-        entry.at = Date.now();
+        const now = Date.now();
+        const pos = Number(a0);
+        // Resolume reports where it is in the clip as a fraction, not how long
+        // the clip is. Watching how fast that fraction moves gives the length
+        // without having to trust any units: creep of 0.01 per second means a
+        // 100-second clip. This is what carries the countdown when the rig
+        // sends no duration at all.
+        if (entry.position != null && entry.at) {
+          const dPos = pos - entry.position;
+          const dt = (now - entry.at) / 1000;
+          if (dPos > 0.0005 && dt > 0.2 && dt < 5) {
+            const measured = dt / dPos;
+            // smoothed, because single samples jitter with network timing
+            entry.measured = entry.measured ? entry.measured * 0.7 + measured * 0.3 : measured;
+          } else if (dPos < -0.05) {
+            entry.measured = null;            // jumped or relooped; start over
+          }
+        }
+        entry.position = pos;
+        entry.at = now;
       } else if (/duration/i.test(address) && Number.isFinite(Number(a0))) {
-        // Resolume reports duration in milliseconds on some builds
-        const d = Number(a0);
-        entry.duration = d > 10000 ? d / 1000 : d;
+        // Builds differ on whether this is seconds or milliseconds, so store
+        // it raw and let the measured length below decide the unit.
+        entry.reported = Number(a0);
       } else if (/\/name$/.test(address) && typeof a0 === 'string') {
         entry.name = a0;
       } else if (/\/connect(ed)?$/.test(address)) {
@@ -235,19 +333,20 @@ function createOscListener(options) {
       state.source = 'resolume';
       state.layer = 'Layer ' + best;
       if (e.name) state.clip = e.name;
-      if (Number.isFinite(e.duration) && e.duration > 0) {
-        state.duration = e.duration;
-        state.elapsed = e.position * e.duration;
-        state.remaining = Math.max(0, e.duration - state.elapsed);
+      const length = resolumeLength(e);
+      if (length) {
+        state.duration = length;
+        state.elapsed = e.position * length;
+        state.remaining = Math.max(0, length - state.elapsed);
       } else {
-        // no duration yet: at least report progress
+        // nothing to count down from yet: at least report progress
         state.duration = null;
         state.elapsed = null;
         state.remaining = null;
       }
       state.progress = e.position;
       state.playing = true;
-      publish(true);
+      publish(feed, true);
       return;
     }
   }
@@ -262,7 +361,7 @@ function createOscListener(options) {
       });
       sock.on('message', (msg, rinfo) => {
         try {
-          for (const m of decodePacket(msg, [])) handle(m.address, m.args, rinfo.address);
+          for (const m of decodePacket(msg, [])) handle(m.address, m.args, rinfo.address, port);
         } catch (e) { log('osc: could not read a packet — ' + ((e && e.message) || e)); }
       });
       sock.bind(port, () => { sockets.set(port, sock); log('osc: listening on ' + port); resolve(port); });
@@ -289,26 +388,49 @@ function createOscListener(options) {
     sockets.clear();
   }
 
-  // Nothing heard for a while means playback stopped or the link dropped.
+  // Nothing heard for a while means playback stopped or the link dropped, and
+  // each machine goes quiet on its own schedule — a dead backup must not make
+  // the primary look dead. A machine gone for good eventually drops off the
+  // list so the chooser does not fill up with last month's rigs.
   setInterval(() => {
-    if (!state.stale && Date.now() - state.at > 4000) {
-      state.stale = true;
-      state.playing = false;
-      onChange(Object.assign({}, state));
+    const now = Date.now();
+    let changed = false;
+    for (const [key, feed] of feeds) {
+      if (!feed.stale && now - feed.at > 4000) {
+        feed.stale = true;
+        feed.playing = false;
+        changed = true;
+      }
+      if (feed.stale && now - feed.at > FEED_FORGET_MS) {
+        feeds.delete(key);
+        log(`osc: forgetting idle feed ${key}`);
+        changed = true;
+      }
     }
-  }, 1000);
+    if (changed) emit();
+  }, 1000).unref();   // a watchdog should never be the reason a process stays up
 
   return {
     start, stop,
-    status: () => ({ ports: [...sockets.keys()], state: Object.assign({}, state) }),
+    // `state` is the single most relevant feed, kept so anything written
+    // against the one-feed version still reads something sensible.
+    status: () => {
+      const primary = primaryFeed();
+      return {
+        ports: [...sockets.keys()],
+        feeds: feedList(),
+        state: primary ? publicFeed(primary) : null
+      };
+    },
     setMonitor: on => { monitor = !!on; if (!on) recent.length = 0; },
     monitorText: () => recent.join('\n'),
     clearMonitor: () => { recent.length = 0; },
     // exposed for tests
     _handle: handle,
+    _feeds: feedList,
     _decode: buf => decodePacket(buf, []),
     _parseClock: parseClock
   };
 }
 
-module.exports = { createOscListener, decodePacket, parseClock };
+module.exports = { createOscListener, decodePacket, parseClock, resolumeLength };

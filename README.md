@@ -69,6 +69,37 @@ its Device manager; Resolume needs OSC Output enabled.
 Addresses differ between versions, so the panel has a raw OSC monitor: point
 a machine at the console and whatever it sends appears there.
 
+### Resolume clip length
+
+Resolume reports where it is in a clip as a fraction, not how long the clip
+is, and builds disagree about whether a reported duration is seconds or
+milliseconds. So the listener measures the length from how fast the playhead
+moves — a creep of 0.01 per second means a 100-second clip — and uses that to
+decide which unit a reported duration is in. With no duration message at all
+the measurement carries the countdown on its own. See `resolumeLength()`.
+
+### Several playback machines
+
+A show often runs a primary and a backup, so the listener keys what it hears
+by sender address plus arrival port rather than collapsing everything into one
+answer. Two machines pointed at the same port stay apart, each with its own
+Resolume layer map and its own staleness clock, so a dead backup cannot make
+the primary look dead. A machine silent for ten minutes drops off the list.
+
+`onChange` and `status()` both return `{ feeds: [...], state }`, where `state`
+is the most relevant single feed, kept so anything written against the
+one-countdown version still reads something sensible.
+
+The page carries four countdown slots. Slot 0 keeps the original element key
+(`video`) and panel id (`win-video`) so layouts saved before this existed still
+work; the rest are `video2`–`video4` and `win-video2`–`win-video4`. Each slot
+has an operator-set label and binds either to a named machine or to whichever
+machine turns up next — pinned slots claim theirs first, then the automatic
+ones take what is left in the order the machines first appeared.
+
+Labels travel to the screens as `videoLabels`, and a label is only drawn on an
+output screen when more than one countdown is showing.
+
 ## The timer feed
 
     ws://<console machine>:8787/feed   live JSON, pushed on every change
@@ -80,3 +111,8 @@ a machine at the console and whatever it sends appears there.
 
 `state` is `running`, `stopped`, `expired` or `idle`; `remaining` goes negative
 in overtime.
+
+The payload also carries `video` (the primary countdown, kept for anything
+already reading this feed) and `videos`, an array of every countdown with its
+label, clip, next clip and source machine — `null` for a slot with nothing
+feeding it.
