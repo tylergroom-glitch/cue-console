@@ -178,6 +178,9 @@ function createOscListener(options) {
       duration: null,
       elapsed: null,
       playing: false,
+      // running | paused | stopped | idle — so a screen can say what happened
+      // rather than simply dropping the number
+      status: 'idle',
       layer: null,
       progress: null,
       at: 0,
@@ -242,6 +245,23 @@ function createOscListener(options) {
     onChange({ feeds: feedList(), state: primary ? publicFeed(primary) : null });
   }
 
+  // A value that has stopped changing is paused, not running. This matters
+  // beyond the label: a countdown that keeps ticking down locally while the
+  // clip is held is actively lying, and both Mitti and Resolume keep sending
+  // the same number while paused rather than saying so.
+  const STILL_MS = 750;
+  function markMotion(feed, value, now) {
+    if (feed.lastValue !== value) {
+      feed.lastValue = value;
+      feed.lastMoved = now;
+      feed.status = 'running';
+      feed.playing = true;
+    } else if (now - (feed.lastMoved || now) > STILL_MS) {
+      feed.status = 'paused';
+      feed.playing = false;
+    }
+  }
+
   function publish(feed, changed) {
     feed.at = Date.now();
     feed.stale = false;
@@ -273,7 +293,8 @@ function createOscListener(options) {
       // the sign literally left the countdown pinned at zero and never
       // running, because "playing" was read from it.
       state.remaining = Math.abs(left);
-      state.playing = state.remaining > 0;
+      markMotion(state, state.remaining, Date.now());
+      if (state.remaining <= 0) { state.playing = false; state.status = 'stopped'; }
       publish(feed, true);
       return;
     }
@@ -294,7 +315,9 @@ function createOscListener(options) {
       state.source = 'mitti'; state.nextClip = String(a0 == null ? '' : a0); publish(feed, true); return;
     }
     if (address === '/mitti/togglePlay') {
-      state.source = 'mitti'; state.playing = !!a0; publish(feed, true); return;
+      state.source = 'mitti'; state.playing = !!a0;
+      state.status = a0 ? 'running' : 'paused';
+      publish(feed, true); return;
     }
 
     /* ---- Millumin ---- */
@@ -312,7 +335,7 @@ function createOscListener(options) {
             state.duration = duration;
             state.remaining = Math.max(0, duration - elapsed);
           }
-          state.playing = true;
+          markMotion(state, state.elapsed, Date.now());
           publish(feed, true);
         }
         return;
@@ -325,12 +348,16 @@ function createOscListener(options) {
         }
         state.elapsed = 0;
         state.playing = true;
+        state.status = 'running';
         publish(feed, true);
         return;
       }
-      if (/mediaPaused$/.test(address)) { state.playing = false; publish(feed, true); return; }
+      if (/mediaPaused$/.test(address)) {
+        state.playing = false; state.status = 'paused'; publish(feed, true); return;
+      }
       if (/mediaStopped$/.test(address)) {
-        state.playing = false; state.remaining = null; state.elapsed = null;
+        state.playing = false; state.status = 'stopped';
+        state.remaining = null; state.elapsed = null;
         publish(feed, true); return;
       }
       return;
@@ -362,9 +389,27 @@ function createOscListener(options) {
         // improving the longer the clip plays. Since remaining is
         // (1 - position) x length, a one per cent error in the length is a
         // second out on a long clip, which is what short windows cost.
+        //
+        // A playhead that is not moving is timing nothing, so a held clip
+        // must not touch the estimate: left to run, a pause stretches dt
+        // while dPos stands still and the clip appears to grow longer every
+        // second it is held. And a baseline that spans a pause is worthless
+        // either way, so one is thrown away when playback resumes.
+        const moved = entry.position == null || pos !== entry.position;
+        if (!moved) {
+          entry.stillSince = entry.stillSince || now;
+        } else {
+          const resumed = entry.stillSince && (now - entry.stillSince) > 400;
+          entry.stillSince = null;
+          if (resumed && entry.anchor) {
+            entry.anchor = { pos, at: now };
+            entry.recent = null;
+          }
+        }
+
         if (!entry.anchor) {
           entry.anchor = { pos, at: now };
-        } else {
+        } else if (moved) {
           const dPos = pos - entry.anchor.pos;
           const dt = (now - entry.anchor.at) / 1000;
 
@@ -377,7 +422,7 @@ function createOscListener(options) {
             entry.anchor = { pos, at: now };    // parked; do not time a pause
             entry.recent = null;
           } else if (dt >= 0.5 && dPos > 0.0005) {
-            entry.measured = dt / dPos;
+            const candidate = dt / dPos;
 
             // How wrong that can be: arrival times carry a few milliseconds
             // of slop, and a length measured over dt inherits that as a
@@ -387,8 +432,14 @@ function createOscListener(options) {
             // quietly. So the countdown waits for a window long enough to
             // bring the expected error under four tenths, which on a short
             // clip is almost immediate and on a long one takes a few seconds.
-            const needed = Math.max(1, entry.measured * ARRIVAL_SLOP / 0.4);
-            entry.trusted = dt >= needed;
+            const needed = Math.max(1, candidate * ARRIVAL_SLOP / 0.4);
+            if (dt >= needed) {
+              entry.measured = candidate;
+              entry.trusted = true;
+            } else if (!entry.trusted) {
+              // nothing better to show yet; keep it but do not stand behind it
+              entry.measured = candidate;
+            }
 
             // A long baseline would average away a speed change rather than
             // follow it, so a shorter window runs alongside purely to notice
@@ -400,7 +451,7 @@ function createOscListener(options) {
               const rDt = (now - entry.recent.at) / 1000;
               if (rDt >= 2 && rPos > 0.0005) {
                 const recent = rDt / rPos;
-                if (Math.abs(recent - entry.measured) / entry.measured > 0.25) {
+                if (entry.measured && Math.abs(recent - entry.measured) / entry.measured > 0.25) {
                   entry.anchor = { pos, at: now };   // speed changed; start again
                   entry.measured = null;
                   entry.trusted = false;
@@ -448,7 +499,7 @@ function createOscListener(options) {
         state.remaining = null;
       }
       state.progress = e.position;
-      state.playing = true;
+      markMotion(state, e.position, Date.now());
       publish(feed, true);
       return;
     }
@@ -502,6 +553,7 @@ function createOscListener(options) {
       if (!feed.stale && now - feed.at > 4000) {
         feed.stale = true;
         feed.playing = false;
+        if (feed.status !== 'stopped') feed.status = 'idle';
         changed = true;
       }
       if (feed.stale && now - feed.at > FEED_FORGET_MS) {

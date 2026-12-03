@@ -136,6 +136,7 @@ body.hide-details .time{font-size:min(100cqh,31cqw)}
 .time.green{color:var(--green)}
 .time.amber{color:var(--amber)}
 .time.red{color:var(--red)}
+.time.held{color:var(--dim)}
 .time.over{animation:blink 1s steps(2,end) infinite}
 @keyframes blink{50%{opacity:.35}}
 .sub{color:var(--dim);text-align:center;margin-top:4px;font-size:clamp(10px,5cqh,14px)}
@@ -296,7 +297,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b122</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b123</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -868,7 +869,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 122;
+const BUILD = 123;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -1688,7 +1689,8 @@ if (!popoutPanel) {
     const resolved = resolveVidSlots();
     for (let i = 0; i < VID_SLOTS; i++) {
       const feed = resolved[i];
-      if (!feed || !feed.playing || feed.stale || feed.remaining == null) continue;
+      if (!feed || feed.remaining == null) continue;
+      if (vidStatusOf(feed) !== 'running') continue;   // held: do not count it down
       const gone = (Date.now() - feed.at) / 1000;
       const left = Math.max(0, feed.remaining - gone);
       const el = vidTimeEl(i);
@@ -2298,6 +2300,15 @@ function vidSubEl(i) { return $(i === 0 ? 'vidSub' : 'vidSub' + (i + 1)); }
 // follow whatever turns up, this is the only way to tell where the number on
 // screen came from — so it is shown rather than left to be worked out.
 const VID_PROGRAM_NAMES = { mitti: 'Mitti', millumin: 'Millumin', resolume: 'Resolume' };
+// What a countdown says when it is not running. Shown in place of nothing at
+// all, because a number that simply disappears leaves an operator guessing
+// whether the clip is held or the machine has fallen off the network.
+const VID_STATUS_WORDS = { paused: 'Paused', stopped: 'Stopped', idle: 'No signal' };
+function vidStatusOf(feed) {
+  if (!feed) return null;
+  if (feed.stale) return feed.status === 'stopped' ? 'stopped' : 'idle';
+  return feed.status || 'running';
+}
 function vidSourceText(feed) {
   if (!feed) return '';
   const program = VID_PROGRAM_NAMES[feed.source] || feed.source || 'unknown';
@@ -2316,6 +2327,7 @@ function renderVideo() {
 
     const t = vidTimeEl(i), sub = vidSubEl(i);
     const feed = resolved[i];
+    const status = vidStatusOf(feed);
 
     // name the machine in the header, so the number is never anonymous
     const srcEl = $('vidSrc' + i);
@@ -2325,16 +2337,23 @@ function renderVideo() {
     }
 
     if (!t) continue;
-    const live = feed && !feed.stale && feed.remaining != null;
-    t.textContent = live ? vidText(feed.remaining) : '--:--';
+    // The number is kept whenever there is one, whatever the machine is
+    // doing; only the colour and the line beneath it change.
+    const have = feed && feed.remaining != null;
+    const live = have && status === 'running';
+    t.textContent = have ? vidText(feed.remaining) : '--:--';
     t.className = 'time' + (live
       ? (feed.remaining <= VID_RED ? ' red' : feed.remaining <= VID_AMBER ? ' amber' : ' green')
-      : '');
+      : (have ? ' held' : ''));
     if (sub) {
       if (!appBridge) sub.textContent = 'Only available in the desktop app.';
       else if (vidSlots[i] && vidSlots[i].bind === 'off') sub.textContent = 'Off';
       else if (!feed) sub.textContent = 'Waiting for a playback machine';
-      else if (feed.stale) sub.textContent = `${feed.source || feed.address} — nothing playing`;
+      else if (status !== 'running') {
+        const word = VID_STATUS_WORDS[status] || 'Not running';
+        const who = VID_PROGRAM_NAMES[feed.source] || feed.source || feed.address;
+        sub.textContent = `${word} — ${who}`;
+      }
       else {
         const bits = [feed.clip || feed.source || feed.address];
         if (feed.nextClip) bits.push('next: ' + feed.nextClip);
@@ -2462,13 +2481,19 @@ function showOscStatus(st) {
 
 // One countdown as the screens and the network feed see it.
 function vidSlotPayload(i, feed) {
-  if (!feed || feed.stale || feed.remaining == null) return null;
+  // A slot with nothing bound to it has nothing to say. One whose machine has
+  // paused, stopped or gone quiet does: the last number is kept and labelled,
+  // because a countdown that simply vanishes tells an operator nothing about
+  // whether the clip is held or the machine has dropped off.
+  if (!feed) return null;
+  if (feed.remaining == null && feed.status !== 'stopped') return null;
   return {
     slot: i,
     label: vidLabel(i),
+    status: feed.stale ? (feed.status === 'stopped' ? 'stopped' : 'idle') : (feed.status || 'running'),
     // a tenth, not a whole second: the screens tick on from this value, and
     // rounding here threw away up to half a second before they even started
-    remaining: Math.round(feed.remaining * 10) / 10,
+    remaining: feed.remaining == null ? null : Math.round(feed.remaining * 10) / 10,
     clip: feed.clip || null,
     next: feed.nextClip || null,
     source: feed.source,

@@ -123,6 +123,31 @@ moves — a creep of 0.01 per second means a 100-second clip — and uses that t
 decide which unit a reported duration is in. With no duration message at all
 the measurement carries the countdown on its own. See `resolumeLength()`.
 
+### Paused, stopped, no signal
+
+Every feed carries a `status`: running, paused, stopped or idle. A countdown
+that is not running keeps its last number, dimmed, with the reason written
+under it, rather than disappearing — a number that vanishes tells an operator
+nothing about whether the clip is held or the machine has dropped off.
+
+Mitti and Resolume both keep sending the same value while paused rather than
+saying they have stopped, so `markMotion()` treats a value that has not
+changed for 750ms as paused. Millumin says so outright with mediaPaused and
+mediaStopped. A machine silent for four seconds is idle, "No signal".
+
+This matters beyond the label: a countdown that keeps ticking down locally
+while the clip is held is lying, so nothing counts down unless its status is
+running.
+
+A held playhead also must not touch the clip-length estimate. Left alone, a
+pause stretches the measurement window while the playhead stands still, so
+the clip appears to grow longer every second it is held — and once the
+inflated figure fails its own accuracy check the countdown disappears
+altogether. Measurement is skipped while the playhead is still, and a
+baseline that spans a pause is discarded when playback resumes. A trusted
+length is only ever replaced by another trusted one, so a fresh baseline
+after a loop or a pause does not blank the display.
+
 ### Several playback machines
 
 A show often runs a primary and a backup, so the listener keys what it hears

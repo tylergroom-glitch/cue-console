@@ -130,6 +130,12 @@ body.hide-timer #time,body.hide-timer #sub{display:none}
 .vid.green{color:#3FB950}.vid.amber{color:#D29922}.vid.red{color:#F85149}
 /* the name the operator gave this countdown, so primary and backup are
    telling apart on a monitor across the room */
+.vid.held .vtime{color:#6E7B8A}
+/* what the machine is doing, when it is not simply running */
+.vid .vstate{position:absolute;bottom:0;left:0;right:0;text-align:center;
+  font-size:.24em;line-height:1;letter-spacing:.12em;text-transform:uppercase;
+  color:#8C98A5;font-weight:500;pointer-events:none}
+.vid.held{padding-bottom:.28em}
 .vid .vlabel{position:absolute;top:0;left:0;right:0;text-align:center;
   font-size:.26em;line-height:1;letter-spacing:.08em;text-transform:uppercase;
   color:#8C98A5;font-weight:400;pointer-events:none}
@@ -160,10 +166,10 @@ body.hide-extras #msg,body.hide-extras #ros{display:none}
   <svg viewBox="0 0 100 100" role="img" aria-label="Next cue" id="aNext" class="cue-arrow next style-classic"></svg>
 </div>
 <div id="msg"></div>
-<div id="video" class="vid"><span class="vtime"></span><span class="vlabel"></span></div>
-<div id="video2" class="vid"><span class="vtime"></span><span class="vlabel"></span></div>
-<div id="video3" class="vid"><span class="vtime"></span><span class="vlabel"></span></div>
-<div id="video4" class="vid"><span class="vtime"></span><span class="vlabel"></span></div>
+<div id="video" class="vid"><span class="vtime"></span><span class="vlabel"></span><span class="vstate"></span></div>
+<div id="video2" class="vid"><span class="vtime"></span><span class="vlabel"></span><span class="vstate"></span></div>
+<div id="video3" class="vid"><span class="vtime"></span><span class="vlabel"></span><span class="vstate"></span></div>
+<div id="video4" class="vid"><span class="vtime"></span><span class="vlabel"></span><span class="vstate"></span></div>
 <div id="ros"></div>
 
 <script>
@@ -193,6 +199,9 @@ const todEl = document.getElementById('tod');
 // these per countdown the console is showing.
 const VID_IDS = ['video', 'video2', 'video3', 'video4'];
 const VID_AMBER = 30, VID_RED = 10;   // amber at 30s, red at 10s
+// A countdown that is not running keeps its number and says why, rather than
+// vanishing and leaving the room to guess.
+const VID_STATUS_WORDS = { paused: 'Paused', stopped: 'Stopped', idle: 'No signal' };
 const videoAt = [null, null, null, null];
 
 function drawVideoSlot(i) {
@@ -201,16 +210,22 @@ function drawVideoSlot(i) {
   const t = el.querySelector('.vtime');
   const at = videoAt[i];
   if (!t || !at) return;
-  const gone = at.playing ? (Date.now() - at.at) / 1000 : 0;
-  const left = Math.max(0, at.remaining - gone);
-  const s = Math.round(left);
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-  const text = h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+  const running = (at.status || 'running') === 'running';
+  const gone = running && at.playing ? (Date.now() - at.at) / 1000 : 0;
+  const left = at.remaining == null ? null : Math.max(0, at.remaining - gone);
+  const text = left == null ? '' : (() => {
+    const s = Math.round(left);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+  })();
   if (text !== t.textContent) {
     t.textContent = text;
     if (appliedLayout) fitText('#' + VID_IDS[i], VID_IDS[i], 0.8);
   }
-  const tone = left <= VID_RED ? 'red' : left <= VID_AMBER ? 'amber' : 'green';
+  const state = el.querySelector('.vstate');
+  if (state) state.textContent = running ? '' : (VID_STATUS_WORDS[at.status] || '');
+  const tone = !running ? 'held'
+    : left <= VID_RED ? 'red' : left <= VID_AMBER ? 'amber' : 'green';
   const named = el.classList.contains('named') ? ' named' : '';
   const want = 'vid ' + tone + named;
   if (el.className !== want) el.className = want;
@@ -466,8 +481,9 @@ function paint(d) {
     if (!el) return;
     const t = el.querySelector('.vtime');
     const v = vids[i];
-    if (v && v.remaining != null) {
-      videoAt[i] = { remaining: v.remaining, at: Date.now(), playing: v.playing };
+    if (v && (v.remaining != null || v.status === 'stopped')) {
+      videoAt[i] = { remaining: v.remaining, at: Date.now(),
+                     playing: v.playing, status: v.status || 'running' };
       drawVideoSlot(i);
     } else {
       videoAt[i] = null;
