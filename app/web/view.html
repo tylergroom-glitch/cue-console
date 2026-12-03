@@ -130,6 +130,11 @@ body.hide-timer #time,body.hide-timer #sub{display:none}
 .vid.green{color:#3FB950}.vid.amber{color:#D29922}.vid.red{color:#F85149}
 /* the name the operator gave this countdown, so primary and backup are
    telling apart on a monitor across the room */
+/* Any element can carry a label, drawn in its own box at its own size, with
+   the element's content pushed down to make room rather than overlapped. */
+.ellabel{position:absolute;display:flex;align-items:flex-start;justify-content:center;
+  line-height:1;letter-spacing:.08em;text-transform:uppercase;color:#8C98A5;
+  font-weight:500;pointer-events:none;white-space:nowrap;overflow:hidden}
 .vid.held .vtime{color:#6E7B8A}
 /* what the machine is doing, when it is not simply running */
 .vid .vstate{position:absolute;bottom:0;left:0;right:0;text-align:center;
@@ -235,22 +240,62 @@ setInterval(drawVideo, 250);
 
 // Each countdown captions itself with the name typed in the console's
 // settings, unless that element's "Show name" is turned off in the builder.
-function applyVideoLabels(labels, layout) {
-  VID_IDS.forEach((id, i) => {
+// Labels for every element, positioned over the element's own box and sized
+// from that box by the element's own label size, so two labels on one screen
+// can differ. The element gets top padding to match, so a label never sits on
+// top of the number it belongs to.
+function applyLabels(doc) {
+  const caps = (doc && doc.caps) || {};
+  const layout = (doc && doc.layout) || appliedLayout || {};
+  const map = { tod: '#tod', timer: '#time', arrows: '.arrows', nownext: '#ros', message: '#msg',
+                video: '#video', video2: '#video2', video3: '#video3', video4: '#video4' };
+  for (const k of Object.keys(map)) {
+    const el = document.querySelector(map[k]);
+    const b = layout[k];
+    const cap = caps[k] || {};
+    // A console that predates per-element labels sends only videoLabels, so
+    // fall back to those rather than silently dropping countdown captions.
+    const vslot = VID_IDS.indexOf(k);
+    const hiddenByTick = vslot >= 0 && b && b.label === false;
+    const legacy = (vslot >= 0 && Array.isArray(doc && doc.videoLabels) && (!b || b.label !== false))
+      ? (doc.videoLabels[vslot] || '') : '';
+    const text = typeof cap.text === 'string' && cap.text ? cap.text
+               : (typeof cap.text === 'string' ? '' : legacy);
+    let lab = document.getElementById('lab-' + k);
+    const show = !!(b && b.on && text && appliedLayout && !hiddenByTick);
+    if (!show) {
+      // clear the text too, so a hidden label leaves nothing stale behind
+      if (lab) { lab.style.display = 'none'; lab.textContent = ''; }
+      if (el) el.style.paddingTop = '';
+      continue;
+    }
+    if (!lab) {
+      lab = document.createElement('div');
+      lab.id = 'lab-' + k;
+      lab.className = 'ellabel';
+      document.body.appendChild(lab);
+    }
+    lab.textContent = text;
+    lab.style.display = 'flex';
+    lab.style.left = b.x + '%';
+    lab.style.width = b.w + '%';
+    lab.style.top = b.y + '%';
+    lab.style.height = b.h + '%';
+    const px = Math.max(7, (b.h / 100) * window.innerHeight * (Number(cap.size) || 0.25) * 0.9);
+    lab.style.fontSize = px + 'px';
+    if (el) el.style.paddingTop = (px * 1.3) + 'px';
+  }
+}
+// Countdown labels used to be drawn inside the countdown box. Every element
+// can carry a label now and applyLabels() draws them all, so this only clears
+// the old in-box caption — left in place, both would be drawn over each other.
+function applyVideoLabels() {
+  VID_IDS.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const lab = el.querySelector('.vlabel');
-    if (!lab) return;
-    const box = layout ? layout[id] : null;
-    const wanted = !box || box.label !== false;
-    const name = labels && labels[i] ? String(labels[i]) : '';
-    if (wanted && name) {
-      lab.textContent = name;
-      el.classList.add('named');
-    } else {
-      lab.textContent = '';
-      el.classList.remove('named');
-    }
+    if (lab) lab.textContent = '';
+    el.classList.remove('named');
   });
 }
 
@@ -349,6 +394,7 @@ begin();
 let lastCueAt = 0;
 let lastSeq = null;
 let appliedLayout = null;
+let lastDoc = null;   // kept so a resize can re-size the labels
 
 function applyRemoteLayout(layout) {
   if (!layout) return;
@@ -399,6 +445,7 @@ function sizeText() {
   // without these a resize left the countdowns at the old size until the
   // next digit changed
   VID_IDS.forEach(id => fitText('#' + id, id, 0.8));
+  if (lastDoc) applyLabels(lastDoc);
 }
 window.addEventListener('resize', sizeText);
 let shownStyle = null;
@@ -414,6 +461,22 @@ const ARROW_STYLES = {
   bulbs: '<g class="b1"><circle cx="8" cy="9.2" r="6.4"/><circle class="gloss" cx="6.2" cy="7.2" r="2.1"/><circle cx="8" cy="22.8" r="6.4"/><circle class="gloss" cx="6.2" cy="20.8" r="2.1"/><circle cx="8" cy="36.4" r="6.4"/><circle class="gloss" cx="6.2" cy="34.4" r="2.1"/><circle cx="8" cy="50.0" r="6.4"/><circle class="gloss" cx="6.2" cy="48.0" r="2.1"/><circle cx="8" cy="63.6" r="6.4"/><circle class="gloss" cx="6.2" cy="61.6" r="2.1"/><circle cx="8" cy="77.2" r="6.4"/><circle class="gloss" cx="6.2" cy="75.2" r="2.1"/><circle cx="8" cy="90.8" r="6.4"/><circle class="gloss" cx="6.2" cy="88.8" r="2.1"/></g><g class="b2"><circle cx="22" cy="16.0" r="6.4"/><circle class="gloss" cx="20.2" cy="14.0" r="2.1"/><circle cx="22" cy="29.6" r="6.4"/><circle class="gloss" cx="20.2" cy="27.6" r="2.1"/><circle cx="22" cy="43.2" r="6.4"/><circle class="gloss" cx="20.2" cy="41.2" r="2.1"/><circle cx="22" cy="56.8" r="6.4"/><circle class="gloss" cx="20.2" cy="54.8" r="2.1"/><circle cx="22" cy="70.4" r="6.4"/><circle class="gloss" cx="20.2" cy="68.4" r="2.1"/><circle cx="22" cy="84.0" r="6.4"/><circle class="gloss" cx="20.2" cy="82.0" r="2.1"/></g><g class="b3"><circle cx="36" cy="22.8" r="6.4"/><circle class="gloss" cx="34.2" cy="20.8" r="2.1"/><circle cx="36" cy="36.4" r="6.4"/><circle class="gloss" cx="34.2" cy="34.4" r="2.1"/><circle cx="36" cy="50.0" r="6.4"/><circle class="gloss" cx="34.2" cy="48.0" r="2.1"/><circle cx="36" cy="63.6" r="6.4"/><circle class="gloss" cx="34.2" cy="61.6" r="2.1"/><circle cx="36" cy="77.2" r="6.4"/><circle class="gloss" cx="34.2" cy="75.2" r="2.1"/></g><g class="b4"><circle cx="50" cy="29.6" r="6.4"/><circle class="gloss" cx="48.2" cy="27.6" r="2.1"/><circle cx="50" cy="43.2" r="6.4"/><circle class="gloss" cx="48.2" cy="41.2" r="2.1"/><circle cx="50" cy="56.8" r="6.4"/><circle class="gloss" cx="48.2" cy="54.8" r="2.1"/><circle cx="50" cy="70.4" r="6.4"/><circle class="gloss" cx="48.2" cy="68.4" r="2.1"/></g><g class="b5"><circle cx="64" cy="36.4" r="6.4"/><circle class="gloss" cx="62.2" cy="34.4" r="2.1"/><circle cx="64" cy="50.0" r="6.4"/><circle class="gloss" cx="62.2" cy="48.0" r="2.1"/><circle cx="64" cy="63.6" r="6.4"/><circle class="gloss" cx="62.2" cy="61.6" r="2.1"/></g><g class="b6"><circle cx="78" cy="43.2" r="6.4"/><circle class="gloss" cx="76.2" cy="41.2" r="2.1"/><circle cx="78" cy="56.8" r="6.4"/><circle class="gloss" cx="76.2" cy="54.8" r="2.1"/></g><g class="b7"><circle cx="92" cy="50.0" r="6.4"/><circle class="gloss" cx="90.2" cy="48.0" r="2.1"/></g>'
 };
 const ARROW_BOXES = { classic: '8 10 86 80', chase: '0 12 98 76', bulbs: '1 2 98 96', star: '4 4 92 90', pointer: '0 0 100 100' };
+// How a cue arrow is drawn, for every style and in all three places that draw
+// one. The mirror for the back arrow turns about the viewBox's own centre —
+// turning about x=50 instead shifted shapes whose box is not centred there a
+// couple of units sideways, pushing a tip outside the box to be clipped. The
+// slight shrink keeps every shape off its own edges: the classic arrow's
+// point sat exactly on the boundary, so anything that nudged it at all left a
+// flattened tip.
+function arrowInner(styleName, back) {
+  const box = ARROW_BOXES[styleName] || '0 0 100 100';
+  const n = box.split(/\s+/).map(Number);
+  const cx = n[0] + n[2] / 2, cy = n[1] + n[3] / 2;
+  const k = 0.9;
+  const shape = ARROW_STYLES[styleName] || '';
+  const sx = back ? -k : k;
+  return `<g transform="translate(${cx},${cy}) scale(${sx},${k}) translate(${-cx},${-cy})">${shape}</g>`;
+}
 const ARROW_NAMES = { classic: 'Classic', chase: 'Chase', star: 'Stars', pointer: 'Finger', bulbs: 'Bulbs' };
 function applyLayout(on) {
   document.querySelectorAll('.arrows').forEach(row => {
@@ -431,8 +494,8 @@ function paintArrows(style) {
     const dir = svg.classList.contains('back') ? 'back' : 'next';
     const inner = ARROW_STYLES[s];
     svg.innerHTML = dir === 'back'
-      ? `<g transform="scale(-1,1) translate(-100,0)">${inner}</g>`
-      : inner;
+      ? arrowInner(s, true)
+      : arrowInner(s, false);
     svg.setAttribute('class', `cue-arrow ${dir} style-${s}`);
     svg.setAttribute('viewBox', ARROW_BOXES[s] || '0 0 100 100');
   });
@@ -491,7 +554,9 @@ function paint(d) {
       if (!appliedLayout) el.style.display = 'none';
     }
   });
-  applyVideoLabels(d.videoLabels || vids.map(v => v && v.label), d.layout || appliedLayout);
+  applyVideoLabels();
+  lastDoc = d;
+  applyLabels(d);
   if (d.clock24 != null) todFmt.h24 = !!d.clock24;
   if (d.clockSeconds != null) todFmt.secs = !!d.clockSeconds;
   if (d.layout) applyRemoteLayout(d.layout);

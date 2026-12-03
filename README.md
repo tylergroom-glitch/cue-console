@@ -218,6 +218,30 @@ Changing from the old assisted installer to this one is the only step that
 needs doing by hand: uninstall Cue Console first, then run the downloaded
 installer, or Windows may list both.
 
+## Labels and arrow geometry
+
+Every screen element can carry a label — timer, time of day, arrows, now/next,
+message and each countdown — with its own text and its own size, so two
+labels on one screen need not match. A countdown with no label of its own
+falls back to the name given to its slot in Settings, which is how countdowns
+were labelled before this was general, and a countdown's "Show name" tick
+still wins over both.
+
+Labels are drawn as their own layer over each element's box rather than
+inside the element, and the element gets matching top padding, so a label
+never sits on top of the number it belongs to. `caps` in the screen document
+carries the text and size; a console that predates it sends only
+`videoLabels`, which the viewer still honours.
+
+A cue arrow's back-facing copy is mirrored about its own viewBox centre.
+Mirroring about x=50 instead shifted any style whose box is not centred there
+a couple of units sideways, pushing the tip outside the box to be clipped.
+Shapes are also drawn at 90% so none sits flush against its own edge: the
+classic arrow's point lay exactly on the boundary, so anything that nudged it
+at all left a visibly flattened tip. The builder's element box does not crop
+arrows, matching the console window and the output screen, because stacked
+arrows deliberately overlap.
+
 ## The remote link's database rules
 
 The viewer link is served from Firebase, and the rules live in the Firebase

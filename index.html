@@ -270,6 +270,9 @@ body.locked .win header button.mini,body.locked .win header button.clearbg{displ
 .rlel{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;
   line-height:1;cursor:grab;user-select:none;font-variant-numeric:tabular-nums}
 .rlel.sel{outline:1px solid var(--blue);outline-offset:1px}
+/* stacked arrows deliberately overlap, so their box must not crop them —
+   the console window does not, and the output screen does not either */
+.rlel:has(.arrows){overflow:visible}
 /* preview of the name a countdown captions itself with on screen */
 .rlel .rlcap{position:absolute;top:1px;left:0;right:0;text-align:center;line-height:1;
   letter-spacing:.08em;text-transform:uppercase;color:var(--dim);pointer-events:none}
@@ -297,7 +300,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b124</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b125</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -869,7 +872,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 124;
+const BUILD = 125;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -1148,6 +1151,22 @@ const ARROW_STYLES = {
   bulbs: '<g class="b1"><circle cx="8" cy="9.2" r="6.4"/><circle class="gloss" cx="6.2" cy="7.2" r="2.1"/><circle cx="8" cy="22.8" r="6.4"/><circle class="gloss" cx="6.2" cy="20.8" r="2.1"/><circle cx="8" cy="36.4" r="6.4"/><circle class="gloss" cx="6.2" cy="34.4" r="2.1"/><circle cx="8" cy="50.0" r="6.4"/><circle class="gloss" cx="6.2" cy="48.0" r="2.1"/><circle cx="8" cy="63.6" r="6.4"/><circle class="gloss" cx="6.2" cy="61.6" r="2.1"/><circle cx="8" cy="77.2" r="6.4"/><circle class="gloss" cx="6.2" cy="75.2" r="2.1"/><circle cx="8" cy="90.8" r="6.4"/><circle class="gloss" cx="6.2" cy="88.8" r="2.1"/></g><g class="b2"><circle cx="22" cy="16.0" r="6.4"/><circle class="gloss" cx="20.2" cy="14.0" r="2.1"/><circle cx="22" cy="29.6" r="6.4"/><circle class="gloss" cx="20.2" cy="27.6" r="2.1"/><circle cx="22" cy="43.2" r="6.4"/><circle class="gloss" cx="20.2" cy="41.2" r="2.1"/><circle cx="22" cy="56.8" r="6.4"/><circle class="gloss" cx="20.2" cy="54.8" r="2.1"/><circle cx="22" cy="70.4" r="6.4"/><circle class="gloss" cx="20.2" cy="68.4" r="2.1"/><circle cx="22" cy="84.0" r="6.4"/><circle class="gloss" cx="20.2" cy="82.0" r="2.1"/></g><g class="b3"><circle cx="36" cy="22.8" r="6.4"/><circle class="gloss" cx="34.2" cy="20.8" r="2.1"/><circle cx="36" cy="36.4" r="6.4"/><circle class="gloss" cx="34.2" cy="34.4" r="2.1"/><circle cx="36" cy="50.0" r="6.4"/><circle class="gloss" cx="34.2" cy="48.0" r="2.1"/><circle cx="36" cy="63.6" r="6.4"/><circle class="gloss" cx="34.2" cy="61.6" r="2.1"/><circle cx="36" cy="77.2" r="6.4"/><circle class="gloss" cx="34.2" cy="75.2" r="2.1"/></g><g class="b4"><circle cx="50" cy="29.6" r="6.4"/><circle class="gloss" cx="48.2" cy="27.6" r="2.1"/><circle cx="50" cy="43.2" r="6.4"/><circle class="gloss" cx="48.2" cy="41.2" r="2.1"/><circle cx="50" cy="56.8" r="6.4"/><circle class="gloss" cx="48.2" cy="54.8" r="2.1"/><circle cx="50" cy="70.4" r="6.4"/><circle class="gloss" cx="48.2" cy="68.4" r="2.1"/></g><g class="b5"><circle cx="64" cy="36.4" r="6.4"/><circle class="gloss" cx="62.2" cy="34.4" r="2.1"/><circle cx="64" cy="50.0" r="6.4"/><circle class="gloss" cx="62.2" cy="48.0" r="2.1"/><circle cx="64" cy="63.6" r="6.4"/><circle class="gloss" cx="62.2" cy="61.6" r="2.1"/></g><g class="b6"><circle cx="78" cy="43.2" r="6.4"/><circle class="gloss" cx="76.2" cy="41.2" r="2.1"/><circle cx="78" cy="56.8" r="6.4"/><circle class="gloss" cx="76.2" cy="54.8" r="2.1"/></g><g class="b7"><circle cx="92" cy="50.0" r="6.4"/><circle class="gloss" cx="90.2" cy="48.0" r="2.1"/></g>'
 };
 const ARROW_BOXES = { classic: '8 10 86 80', chase: '0 12 98 76', bulbs: '1 2 98 96', star: '4 4 92 90', pointer: '0 0 100 100' };
+// How a cue arrow is drawn, for every style and in all three places that draw
+// one. The mirror for the back arrow turns about the viewBox's own centre —
+// turning about x=50 instead shifted shapes whose box is not centred there a
+// couple of units sideways, pushing a tip outside the box to be clipped. The
+// slight shrink keeps every shape off its own edges: the classic arrow's
+// point sat exactly on the boundary, so anything that nudged it at all left a
+// flattened tip.
+function arrowInner(styleName, back) {
+  const box = ARROW_BOXES[styleName] || '0 0 100 100';
+  const n = box.split(/\s+/).map(Number);
+  const cx = n[0] + n[2] / 2, cy = n[1] + n[3] / 2;
+  const k = 0.9;
+  const shape = ARROW_STYLES[styleName] || '';
+  const sx = back ? -k : k;
+  return `<g transform="translate(${cx},${cy}) scale(${sx},${k}) translate(${-cx},${-cy})">${shape}</g>`;
+}
 const ARROW_NAMES = { classic: 'Classic', chase: 'Chase', star: 'Stars', pointer: 'Finger', bulbs: 'Bulbs' };
 function applyLayout(on) {
   document.querySelectorAll('.arrows').forEach(row => {
@@ -1164,9 +1183,7 @@ function paintArrows(style) {
   document.querySelectorAll('.cue-arrow').forEach(svg => {
     const dir = svg.classList.contains('back') ? 'back' : 'next';
     const inner = ARROW_STYLES[s];
-    svg.innerHTML = dir === 'back'
-      ? `<g transform="scale(-1,1) translate(-100,0)">${inner}</g>`
-      : inner;
+    svg.innerHTML = arrowInner(s, dir === 'back');
     svg.setAttribute('class', `cue-arrow ${dir} style-${s}`);
     svg.setAttribute('viewBox', ARROW_BOXES[s] || '0 0 100 100');
   });
@@ -2786,6 +2803,24 @@ const RL_ELEMENTS = [
   { k: 'video4',  label: 'Video countdown 4' }
 ];
 // the builder lists them by their slot names once those are set
+// The label an element carries on screen. Any element can have one now; a
+// countdown with no label of its own falls back to the name given to its slot
+// in Settings, which is how they were labelled before this existed.
+const RL_CAP_SIZE = 0.25;
+function rlCapText(k, b) {
+  if (!b) return '';
+  const slot = VID_KEYS.indexOf(k);
+  // a countdown's "Show name" tick still wins, so layouts saved before labels
+  // became general keep behaving as they did
+  if (slot >= 0 && b.label === false) return '';
+  if (typeof b.cap === 'string') return b.cap;
+  if (slot >= 0) return vidLabel(slot);
+  return '';
+}
+function rlCapSize(b) {
+  const n = b && Number(b.capSize);
+  return Number.isFinite(n) && n > 0 ? n : RL_CAP_SIZE;
+}
 function rlElementLabel(k) {
   const slot = VID_KEYS.indexOf(k);
   return slot >= 0 ? vidLabel(slot) : (RL_ELEMENTS.find(e => e.k === k) || {}).label || k;
@@ -3009,9 +3044,8 @@ function renderRlStage() {
       const idle = $('rlIdle') ? Number($('rlIdle').value) : 40;
       txt.innerHTML =
         `<div class="arrows${stacked ? ' stacked' : ''}" style="width:100%;height:100%;--idle:${idle / 100}">` +
-        `<svg class="cue-arrow back style-${sName}" viewBox="${viewBox}">` +
-        `<g transform="scale(-1,1) translate(-100,0)">${inner}</g></svg>` +
-        `<svg class="cue-arrow next style-${sName}" viewBox="${viewBox}">${inner}</svg>` +
+        `<svg class="cue-arrow back style-${sName}" viewBox="${viewBox}">${arrowInner(sName, true)}</svg>` +
+        `<svg class="cue-arrow next style-${sName}" viewBox="${viewBox}">${arrowInner(sName, false)}</svg>` +
         '</div>';
       txt.style.width = '100%';
       txt.style.height = '100%';
@@ -3035,13 +3069,14 @@ function renderRlStage() {
     // a countdown previews the name it will caption itself with on screen
     const cap = el.querySelector('.rlcap');
     if (cap) {
-      const vslot = VID_KEYS.indexOf(k);
-      const wanted = vslot >= 0 && b.label !== false ? vidLabel(vslot) : '';
+      const wanted = rlCapText(k, b);
       cap.textContent = wanted;
       cap.style.display = wanted ? '' : 'none';
       if (wanted) {
-        const capSize = Math.max(6, Math.min(13, (b.h / 100) * h * 0.22));
-        cap.style.fontSize = capSize + 'px';
+        // sized from the box, times whatever this element's label is set to,
+        // so a heading can be bigger or smaller than the next one
+        const px = Math.max(5, (b.h / 100) * h * rlCapSize(b) * 0.9);
+        cap.style.fontSize = px + 'px';
       }
     }
   });
@@ -3102,6 +3137,8 @@ function renderRlInspector() {
     (VID_KEYS.indexOf(rlSelected) >= 0
       ? `<label>Show name <input type="checkbox" id="rlLabel" ${b.label === false ? '' : 'checked'}></label>`
       : '') +
+    `<label>Label <input type="text" id="rlCap" value="${escapeHtml(rlCapText(rlSelected, b))}" placeholder="none" maxlength="32"></label>` +
+    `<label>Label size <input type="number" id="rlCapSize" value="${rlCapSize(b).toFixed(2)}" step="0.05" min="0.05" max="1.5"></label>` +
     `<label>X <input type="number" id="rlX" value="${b.x}" step="0.5"></label>` +
     `<label>Y <input type="number" id="rlY" value="${b.y}" step="0.5"></label>` +
     `<label>Width <input type="number" id="rlW" value="${b.w}" step="0.5"></label>` +
@@ -3113,6 +3150,8 @@ function renderRlInspector() {
   bind('rlAuto', el => { b.color = el.checked ? 'auto' : ($('rlColor') ? $('rlColor').value : '#DCE2E8'); });
   bind('rlAlign', el => { b.align = el.value; });
   bind('rlLabel', el => { b.label = el.checked; });
+  bind('rlCap', el => { b.cap = el.value; });
+  bind('rlCapSize', el => { const v = Number(el.value); if (Number.isFinite(v) && v > 0) b.capSize = v; });
   ['X', 'Y', 'W', 'H'].forEach(axis => bind('rl' + axis, el => { b[axis.toLowerCase()] = Number(el.value); }));
 }
 
@@ -3480,6 +3519,11 @@ function screenDoc(which) {
     } : null,
     videos: vidPayloads(),
     videoLabels: vidSlots.map((s, i) => vidLabel(i)),
+    // the label each element carries, worked out here so every screen agrees
+    caps: Object.fromEntries(RL_ELEMENTS.map(({ k }) => {
+      const b = (which === 'show' ? layouts.show : layouts.remote)[k];
+      return [k, { text: rlCapText(k, b), size: rlCapSize(b) }];
+    })),
     slide: state.slide,
     lastCue: state.lastCue || null,
     cueSeq: state.total,
