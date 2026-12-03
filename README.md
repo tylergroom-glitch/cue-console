@@ -99,6 +99,15 @@ error to fall under four tenths of a second (`ARRIVAL_SLOP`), which scales
 with clip length: about a second on a 30s clip, nine on a five minute one. A
 countdown that appears late is better than one that appears wrong.
 
+A wrap is judged against where the playhead just was, not against the
+anchor. Judged against the anchor it was missed after the first lap, since
+the anchor then sits near zero and the next wrap looks like no jump at all:
+the anchor survived across laps, time accumulated while position did not, and
+a 20 second clip measured 41 seconds before the rate check gave up and
+blanked the countdown. A loop also keeps the measured length — a loop is the
+same clip starting again — instead of re-measuring and blanking for a second
+on every lap.
+
 Resolume sends position dozens of times a second, so the clip length is
 measured against a held anchor rather than the previous message: comparing
 neighbours gives windows of ~30ms, far too short to time, and rejecting them
@@ -132,7 +141,14 @@ nothing about whether the clip is held or the machine has dropped off.
 
 Mitti and Resolume both keep sending the same value while paused rather than
 saying they have stopped, so `markMotion()` treats a value that has not
-changed for 750ms as paused. Millumin says so outright with mediaPaused and
+changed for 750ms as paused. It tracks each signal separately — Mitti's
+playhead and its clock both count — because a single shared "last value"
+across two signals never looks still, so a pause is never seen.
+
+Mitti's `/mitti/togglePlay` is advisory, not authoritative: it can start a
+countdown, but it cannot declare one paused while the clock is visibly
+moving. Taken at its word, a single stray or empty togglePlay froze a running
+countdown as Paused until the next cue. Millumin says so outright with mediaPaused and
 mediaStopped. A machine silent for four seconds is idle, "No signal".
 
 This matters beyond the label: a countdown that keeps ticking down locally

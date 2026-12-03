@@ -223,6 +223,7 @@ function createOscListener(options) {
   function publicFeed(feed) {
     const copy = Object.assign({}, feed);
     delete copy.resolume;
+    delete copy.motion;
     return copy;
   }
 
@@ -250,9 +251,10 @@ function createOscListener(options) {
   // clip is held is actively lying, and both Mitti and Resolume keep sending
   // the same number while paused rather than saying so.
   const STILL_MS = 750;
-  function markMotion(feed, value, now) {
-    if (feed.lastValue !== value) {
-      feed.lastValue = value;
+  function markMotion(feed, channel, value, now) {
+    feed.motion = feed.motion || {};
+    if (feed.motion[channel] !== value) {
+      feed.motion[channel] = value;
       feed.lastMoved = now;
       feed.status = 'running';
       feed.playing = true;
@@ -293,9 +295,21 @@ function createOscListener(options) {
       // the sign literally left the countdown pinned at zero and never
       // running, because "playing" was read from it.
       state.remaining = Math.abs(left);
-      markMotion(state, state.remaining, Date.now());
+      markMotion(state, 'remaining', state.remaining, Date.now());
       if (state.remaining <= 0) { state.playing = false; state.status = 'stopped'; }
       publish(feed, true);
+      return;
+    }
+    // Mitti sends this constantly while a clip runs. It is the most direct
+    // evidence that playback is moving, so it feeds the running/paused test
+    // alongside the clock.
+    if (address === '/mitti/playhead') {
+      const v = Number(a0);
+      if (Number.isFinite(v)) {
+        state.source = 'mitti';
+        markMotion(state, 'playhead', v, Date.now());
+        publish(feed, false);
+      }
       return;
     }
     if (address === '/mitti/cueTimeElapsed') {
@@ -315,8 +329,16 @@ function createOscListener(options) {
       state.source = 'mitti'; state.nextClip = String(a0 == null ? '' : a0); publish(feed, true); return;
     }
     if (address === '/mitti/togglePlay') {
-      state.source = 'mitti'; state.playing = !!a0;
-      state.status = a0 ? 'running' : 'paused';
+      state.source = 'mitti';
+      const now = Date.now();
+      if (a0) {
+        state.playing = true; state.status = 'running'; state.lastMoved = now;
+      } else if (now - (state.lastMoved || 0) > STILL_MS) {
+        // Only believe "not playing" when the clip has actually stopped
+        // moving. Taken at its word, one stray or empty togglePlay froze a
+        // running countdown as Paused until the next cue.
+        state.playing = false; state.status = 'paused';
+      }
       publish(feed, true); return;
     }
 
@@ -335,7 +357,7 @@ function createOscListener(options) {
             state.duration = duration;
             state.remaining = Math.max(0, duration - elapsed);
           }
-          markMotion(state, state.elapsed, Date.now());
+          markMotion(state, 'elapsed', state.elapsed, Date.now());
           publish(feed, true);
         }
         return;
@@ -407,17 +429,28 @@ function createOscListener(options) {
           }
         }
 
+        // A wrap is a step BACKWARDS from where the playhead just was. Judging
+        // it against the anchor instead missed it: after one lap the anchor
+        // sits near zero, so the next wrap looks like no jump at all, the
+        // anchor survives across laps, and time keeps accumulating while
+        // position does not — a 20 second clip measured 41 seconds before the
+        // rate check gave up and blanked the countdown.
+        const wrapped = entry.position != null && pos < entry.position - 0.02;
+
         if (!entry.anchor) {
           entry.anchor = { pos, at: now };
         } else if (moved) {
           const dPos = pos - entry.anchor.pos;
           const dt = (now - entry.anchor.at) / 1000;
 
-          if (dPos < -0.02) {
-            entry.anchor = { pos, at: now };    // looped or scrubbed back
+          if (wrapped || dPos < -0.02) {
+            // Looped or scrubbed back. The baseline is no longer usable, but
+            // the length is: a loop is the same clip starting again, and
+            // discarding it blanked the countdown for a second on every lap.
+            // If a different clip was fired instead, the short window below
+            // notices the rate no longer matches and re-measures.
+            entry.anchor = { pos, at: now };
             entry.recent = null;
-            entry.measured = null;
-            entry.trusted = false;
           } else if (dt > 6 && dPos <= 0.0005) {
             entry.anchor = { pos, at: now };    // parked; do not time a pause
             entry.recent = null;
@@ -499,7 +532,7 @@ function createOscListener(options) {
         state.remaining = null;
       }
       state.progress = e.position;
-      markMotion(state, e.position, Date.now());
+      markMotion(state, 'playhead', e.position, Date.now());
       publish(feed, true);
       return;
     }
