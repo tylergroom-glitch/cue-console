@@ -300,7 +300,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b125</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b126</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -642,6 +642,7 @@ body.popout .win header{display:none}
           <button class="ghost ral" data-a="width" title="Match widths">&#8660;</button>
           <button class="ghost ral" data-a="height" title="Match heights">&#8661;</button>
         </span>
+        <button class="ghost" id="rlAuto" title="Lay out whatever is ticked, on its own">Auto arrange</button>
         <label>Preset
           <select id="rlPreset">
             <option value="">—</option>
@@ -872,7 +873,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 125;
+const BUILD = 126;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -3231,6 +3232,59 @@ function rlBindElement(el) {
 
 // With one box selected these work against the screen itself; with several,
 // against the group. Spreading needs three or more.
+// Lay out whatever is ticked, without asking where anything goes.
+//
+// Not a packing algorithm: a show screen has a known shape, so this works
+// outside in. Message and now/next are full-width bands top and bottom;
+// countdowns take a column down the right; time of day sits small above the
+// timer; arrows take a side column when they are stacked and a strip along
+// the bottom when they are not, because that is the shape each wants. The
+// speaker timer gets everything still unclaimed, which is what makes it the
+// biggest thing on the screen.
+function rlAutoArrange() {
+  const on = k => !!(rlayout[k] && rlayout[k].on);
+  const put = (k, x, y, w, h) => {
+    const b = rlayout[k];
+    if (!b || w <= 1 || h <= 1) return;
+    b.x = +x.toFixed(1); b.y = +y.toFixed(1); b.w = +w.toFixed(1); b.h = +h.toFixed(1);
+  };
+
+  const M = 2.5, G = 2;
+  let x0 = M, y0 = M, x1 = 100 - M, y1 = 100 - M;
+
+  if (on('message')) { put('message', x0, y0, x1 - x0, 10); y0 += 12; }
+  if (on('nownext')) { put('nownext', x0, y1 - 7, x1 - x0, 7); y1 -= 9; }
+
+  const vids = VID_KEYS.filter(on);
+  if (vids.length) {
+    const w = Math.min(vids.length > 2 ? 26 : 22, (x1 - x0) * 0.42);
+    const each = (y1 - y0 - G * (vids.length - 1)) / vids.length;
+    vids.forEach((k, i) => put(k, x1 - w, y0 + i * (each + G), w, each));
+    x1 -= w + G;
+  }
+
+  if (on('tod')) { put('tod', x0, y0, Math.min(30, x1 - x0), 10); y0 += 12; }
+
+  const haveTimer = on('timer');
+  // the screen being built has its own arrow settings; the console's are a
+  // different thing and would pick the wrong shape of box here
+  const stacked = $('rlStacked') ? $('rlStacked').checked : arrowStacked;
+  if (on('arrows')) {
+    if (!haveTimer) {
+      put('arrows', x0, y0, x1 - x0, y1 - y0);          // nothing to share with
+    } else if (stacked) {
+      const w = Math.min(18, (x1 - x0) * 0.32);
+      put('arrows', x0, y0, w, y1 - y0);
+      x0 += w + G;
+    } else {
+      const h = Math.min(26, (y1 - y0) * 0.38);
+      put('arrows', x0, y1 - h, x1 - x0, h);
+      y1 -= h + G;
+    }
+  }
+
+  if (haveTimer) put('timer', x0, y0, x1 - x0, y1 - y0);
+}
 function rlAlign(action) {
   let keys = rlSelKeys();
   if (!keys.length && rlSelected && rlayout[rlSelected] && rlayout[rlSelected].on) keys = [rlSelected];
@@ -3315,6 +3369,11 @@ function initRlayout() {
   on('rlArrowStyle', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
   on('rlStacked', 'change', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
   on('rlIdle', 'input', () => { readArrowOpts(); renderRlStage(); save(); pushView(true); publish(true); });
+  on('rlAuto', 'click', () => {
+    rlAutoArrange();
+    renderRlList(); renderRlStage(); renderRlInspector();
+    save(); pushView(true); publish(true);
+  });
   on('rlPreset', 'change', e => {
     const preset = RL_PRESETS[e.target.value];
     if (!preset) return;

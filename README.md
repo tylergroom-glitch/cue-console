@@ -218,6 +218,21 @@ Changing from the old assisted installer to this one is the only step that
 needs doing by hand: uninstall Cue Console first, then run the downloaded
 installer, or Windows may list both.
 
+## Auto arrange
+
+Tick what the screen should show and press Auto arrange. It is not a packing
+algorithm: a show screen has a known shape, so `rlAutoArrange()` works outside
+in. Message and now/next take full-width bands top and bottom, countdowns a
+column down the right at equal heights, time of day a small box above the
+timer, and arrows a side column when they are stacked or a strip along the
+bottom when they are not, because that is the shape each wants. The speaker
+timer gets everything still unclaimed, which is what makes it the biggest
+thing on screen. With no timer ticked, the arrows take the whole remaining
+area instead of sitting in a column beside nothing.
+
+It reads the stacked setting of the screen being built, not the console's —
+they are separate, and the console's would pick the wrong shape of box.
+
 ## Labels and arrow geometry
 
 Every screen element can carry a label — timer, time of day, arrows, now/next,
