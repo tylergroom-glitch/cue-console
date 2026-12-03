@@ -235,6 +235,13 @@ stop; it is 600ms for the staged styles (chase, bulbs) and 160ms otherwise.
 A cue is pushed to the feed the moment it arrives, ahead of the console's own
 180ms redraw debounce — anything driving a deck off this wants the press now.
 
+The arrows page deliberately ignores `hold` when it is short: the console
+flashes its own arrows for 160ms, which is right on a panel you are already
+watching and far too quick to catch on a monitor across the room. The page
+holds every cue for at least 280ms, goes to full brightness, grows slightly
+and throws a glow. A cue light that is merely correct is of no use if nobody
+sees it.
+
 `GET /arrows` serves a self-contained page that opens the feed itself and
 draws the real arrows, in whichever style and idle brightness the operator has
 chosen. Point a browser source, another app's window, or any browser at it and

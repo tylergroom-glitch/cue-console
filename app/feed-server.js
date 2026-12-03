@@ -264,11 +264,15 @@ function arrowsPage(port) {
     width:100%;height:100%;padding:3vmin;box-sizing:border-box}
   #wrap.stacked{flex-direction:column}
   svg{flex:1;min-width:0;min-height:0;height:100%;width:100%;
-    opacity:var(--idle);transition:opacity .08s linear}
-  svg.back{transform:scaleX(-1)}
-  svg.lit{opacity:1}
-  .next svg,.next *{fill:#3FB950}
-  .back svg,.back *{fill:#E3B341}
+    opacity:var(--idle);transition:opacity .05s linear,transform .05s ease-out,filter .05s linear}
+  #back{transform:scaleX(-1)}
+  /* A cue light has to be unmistakable from across a room, so a press is not
+     just a change of opacity: it goes to full, grows slightly and throws a
+     glow, and holds long enough to be caught out of the corner of an eye. */
+  #next.lit{opacity:1;transform:scale(1.06);filter:drop-shadow(0 0 2.5vmin #3FB950)}
+  #back.lit{opacity:1;transform:scaleX(-1.06) scaleY(1.06);filter:drop-shadow(0 0 2.5vmin #E3B341)}
+  .next *{fill:#3FB950}
+  .back *{fill:#E3B341}
   #off{position:absolute;bottom:2vmin;font-size:2vmin;color:#5A6673;letter-spacing:.1em;
     text-transform:uppercase;display:none}
   body.gone #off{display:block}
@@ -291,12 +295,20 @@ function draw(name) {
   }
   style = name;
 }
+// The console flashes its own arrows for 160ms, which is right on a panel you
+// are already watching and far too quick on a monitor across the room. This
+// display holds every cue for at least a quarter of a second.
+const HOLD_MIN = 280;
 function flash(dir, hold) {
   const el = els[dir];
   if (!el) return;
   clearTimeout(timers[dir]);
+  // restart the animation even if it is already lit, so a second press of the
+  // same arrow reads as two cues rather than one long one
+  el.classList.remove('lit');
+  void el.offsetWidth;
   el.classList.add('lit');
-  timers[dir] = setTimeout(() => el.classList.remove('lit'), hold || 160);
+  timers[dir] = setTimeout(() => el.classList.remove('lit'), Math.max(hold || 160, HOLD_MIN));
 }
 function apply(d) {
   const a = d && d.arrows;
