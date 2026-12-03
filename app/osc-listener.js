@@ -116,6 +116,11 @@ function isResolumePlayhead(address) {
     .test(address);
 }
 
+// Slop, in seconds, on when a packet's arrival is timestamped. Used to work
+// out how long a measurement window has to be before the length derived from
+// it is worth showing.
+const ARRIVAL_SLOP = 0.012;
+
 // How long a Resolume clip is, in seconds.
 //
 // Builds disagree about whether a reported duration is seconds or
@@ -127,18 +132,21 @@ function isResolumePlayhead(address) {
 // reports no duration at all.
 function resolumeLength(entry) {
   const reported = Number.isFinite(entry.reported) && entry.reported > 0 ? entry.reported : null;
-  const measured = Number.isFinite(entry.measured) && entry.measured > 0 ? entry.measured : null;
+  // an untrusted measurement is still useful for settling the units of a
+  // reported duration, but never on its own
+  const rough = Number.isFinite(entry.measured) && entry.measured > 0 ? entry.measured : null;
+  const measured = entry.trusted ? rough : null;
   if (reported == null) return measured;
-  if (measured == null) {
+  if (rough == null) {
     // Nothing to check against yet. Show video runs in minutes, so an
     // hour-plus reading is far more likely milliseconds than a long clip.
     // Either way the measurement corrects it within a second or two.
     return reported > 3600 ? reported / 1000 : reported;
   }
   const close = (a, b) => Math.abs(a - b) / b < 0.2;
-  if (close(reported, measured)) return reported;             // seconds
-  if (close(reported / 1000, measured)) return reported / 1000; // milliseconds
-  return measured;                                            // reported value makes no sense
+  if (close(reported, rough)) return reported;             // seconds
+  if (close(reported / 1000, rough)) return reported / 1000; // milliseconds
+  return measured;                                         // reported value makes no sense
 }
 
 function createOscListener(options) {
@@ -347,21 +355,59 @@ function createOscListener(options) {
         // because Resolume sends position dozens of times a second: comparing
         // neighbours gives windows far too short to time, and every one of
         // them would be thrown away for being too short to trust.
+        // The anchor is held for the whole run rather than reset at every
+        // reading. Timing error is a fixed few milliseconds however long the
+        // window is, so measuring across ten seconds is twenty times more
+        // accurate than across half a second — and the estimate keeps
+        // improving the longer the clip plays. Since remaining is
+        // (1 - position) x length, a one per cent error in the length is a
+        // second out on a long clip, which is what short windows cost.
         if (!entry.anchor) {
           entry.anchor = { pos, at: now };
         } else {
           const dPos = pos - entry.anchor.pos;
           const dt = (now - entry.anchor.at) / 1000;
+
           if (dPos < -0.02) {
             entry.anchor = { pos, at: now };    // looped or scrubbed back
+            entry.recent = null;
             entry.measured = null;
-          } else if (dt >= 0.5 && dPos > 0.0005) {
-            const measured = dt / dPos;
-            // smoothed, because single windows jitter with network timing
-            entry.measured = entry.measured ? entry.measured * 0.7 + measured * 0.3 : measured;
-            entry.anchor = { pos, at: now };
-          } else if (dt > 6) {
+            entry.trusted = false;
+          } else if (dt > 6 && dPos <= 0.0005) {
             entry.anchor = { pos, at: now };    // parked; do not time a pause
+            entry.recent = null;
+          } else if (dt >= 0.5 && dPos > 0.0005) {
+            entry.measured = dt / dPos;
+
+            // How wrong that can be: arrival times carry a few milliseconds
+            // of slop, and a length measured over dt inherits that as a
+            // fraction, which lands on the countdown multiplied by the
+            // length. A two second window on a two minute clip is a second
+            // out — exactly the kind of error that makes a countdown lie
+            // quietly. So the countdown waits for a window long enough to
+            // bring the expected error under four tenths, which on a short
+            // clip is almost immediate and on a long one takes a few seconds.
+            const needed = Math.max(1, entry.measured * ARRIVAL_SLOP / 0.4);
+            entry.trusted = dt >= needed;
+
+            // A long baseline would average away a speed change rather than
+            // follow it, so a shorter window runs alongside purely to notice
+            // when the playhead stops matching the rate we settled on.
+            if (!entry.recent) {
+              entry.recent = { pos, at: now };
+            } else {
+              const rPos = pos - entry.recent.pos;
+              const rDt = (now - entry.recent.at) / 1000;
+              if (rDt >= 2 && rPos > 0.0005) {
+                const recent = rDt / rPos;
+                if (Math.abs(recent - entry.measured) / entry.measured > 0.25) {
+                  entry.anchor = { pos, at: now };   // speed changed; start again
+                  entry.measured = null;
+                  entry.trusted = false;
+                }
+                entry.recent = { pos, at: now };
+              }
+            }
           }
         }
         entry.position = pos;

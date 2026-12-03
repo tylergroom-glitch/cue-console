@@ -85,6 +85,20 @@ literally pins the countdown at zero and marks it stopped.
 
 ### Resolume
 
+Because remaining is (1 - position) x length, an error in the length lands on
+the countdown multiplied by the length: one per cent out on a two minute clip
+is more than a second. The anchor is therefore held for the whole run rather
+than reset at each reading — timing slop is a fixed few milliseconds whatever
+the window, so a long window is proportionally far more accurate, and the
+estimate keeps improving as the clip plays. A short window runs alongside
+only to notice a speed change, which a long baseline would otherwise average
+away.
+
+The countdown stays hidden until the window is long enough for the expected
+error to fall under four tenths of a second (`ARRIVAL_SLOP`), which scales
+with clip length: about a second on a 30s clip, nine on a five minute one. A
+countdown that appears late is better than one that appears wrong.
+
 Resolume sends position dozens of times a second, so the clip length is
 measured against a held anchor rather than the previous message: comparing
 neighbours gives windows of ~30ms, far too short to time, and rejecting them
