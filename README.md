@@ -202,6 +202,35 @@ Changing from the old assisted installer to this one is the only step that
 needs doing by hand: uninstall Cue Console first, then run the downloaded
 installer, or Windows may list both.
 
+## The remote link's database rules
+
+The viewer link is served from Firebase, and the rules live in the Firebase
+console rather than in this repo. Recorded here so they are not a mystery:
+
+    {"rules":{"shows":{"$key":{
+       ".read":true,
+       "state":{".write":true},
+       "bg":{".write":true,
+             "value":{".validate":"!newData.isString() || newData.val().length < 3000000"}}
+    }}}}
+
+Reads are open at a show key, because the key IS the credential: anyone with
+the link can see that show and nobody can list the keys, since there is no
+read permission at `/shows` itself. Writes reach only `state` and `bg` under
+a key, so a show node cannot be overwritten or deleted wholesale and no other
+children can be added, and a background photo is capped at 3,000,000
+characters so the database cannot be filled.
+
+Verified against the live database after publishing: writing state, reading
+state, writing a background and clearing it all return 200; listing `/shows`,
+overwriting or deleting a show node, adding another child, and writing or
+deleting at the root all return 401.
+
+What this does NOT fix: a show named in the console becomes the key verbatim,
+so "knight" is guessable, and anyone holding a viewer link can still write to
+that one show. Closing those means making the path a random token and routing
+writes through a server that holds a secret.
+
 ## The timer feed
 
     ws://<console machine>:8787/feed   live JSON, pushed on every change
