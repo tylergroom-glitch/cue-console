@@ -206,6 +206,8 @@ installer, or Windows may list both.
 
     ws://<console machine>:8787/feed   live JSON, pushed on every change
     GET  /api/timer                    the same, for anything that polls
+    GET  /api/cue                      the cue lights alone
+    GET  /arrows                       the cue lights as a live page
     POST /api/slides                   slide counter in, from Deck Launcher
     GET  /                             status page
 
@@ -218,3 +220,23 @@ The payload also carries `video` (the primary countdown, kept for anything
 already reading this feed) and `videos`, an array of every countdown with its
 label, clip, next clip and source machine — `null` for a slot with nothing
 feeding it.
+
+### The cue lights
+
+    "arrows": {"fired":"next","at":1796300000000,"seq":42,"hold":160,
+               "style":"classic","stacked":false,"idle":0.4,"connected":true}
+
+`seq` changes on every press, so a repeat of the same direction still reads as
+a new cue — comparing `fired` alone would miss two NEXTs in a row. `hold` is
+how long the console lights the arrow for, so a consumer flashes its own arrow
+on a timer of its own instead of waiting for a second message telling it to
+stop; it is 600ms for the staged styles (chase, bulbs) and 160ms otherwise.
+
+A cue is pushed to the feed the moment it arrives, ahead of the console's own
+180ms redraw debounce — anything driving a deck off this wants the press now.
+
+`GET /arrows` serves a self-contained page that opens the feed itself and
+draws the real arrows, in whichever style and idle brightness the operator has
+chosen. Point a browser source, another app's window, or any browser at it and
+the cue lights appear with nothing to implement at the other end. It reconnects
+on its own and says so when the feed goes away.

@@ -297,7 +297,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b123</span></div>
+  <div class="brand">Cue&nbsp;Console<span id="brandPlus" style="color:var(--blue)"></span> <span class="build" id="brandVer">b124</span></div>
 
   <div class="chips">
     <span class="chip"><span class="dot" id="dot"></span><span id="status">Cues</span></span>
@@ -869,7 +869,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 123;
+const BUILD = 124;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -1554,6 +1554,9 @@ function applyCue(type) {
   playClick();
   if ($('dot')) { $('dot').classList.add('flash'); setTimeout(() => $('dot').classList.remove('flash'), 120); }
   if (!popoutPanel) channel.postMessage({ type: 'cue', cue: type });
+  // Anything driving a deck off this feed wants the press now, not a fifth of
+  // a second later behind the console's own redraw.
+  if (typeof pushFeed === 'function') pushFeed(true);
   scheduleHeavy();
 }
 
@@ -2538,6 +2541,21 @@ function feedPayload() {
     message: message || '',
     cue: state.lastCue ? { direction: state.lastCue.type, at: state.lastCue.at } : null,
     cueCount: state.total || 0,
+    // The cue lights as something else can draw them. `seq` changes on every
+    // press, so a repeat of the same direction still reads as a new cue, and
+    // `hold` says how long the console lights it for — so a consumer flashes
+    // its own arrow on a timer of its own rather than waiting for a second
+    // message to tell it to stop.
+    arrows: {
+      fired: state.lastCue ? state.lastCue.type : null,
+      at: state.lastCue ? state.lastCue.at : null,
+      seq: state.total || 0,
+      hold: (arrowStyle === 'chase' || arrowStyle === 'bulbs') ? 600 : 160,
+      style: arrowStyle,
+      stacked: !!arrowStacked,
+      idle: typeof arrowIdle === 'number' ? arrowIdle / 100 : 0.4,
+      connected: !!state.connected
+    },
     // `video` stays the primary countdown so anything already reading this
     // feed keeps working; `videos` carries every countdown including backup
     video: (playback && !playback.stale && playback.remaining != null) ? {

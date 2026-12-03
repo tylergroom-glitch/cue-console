@@ -2,6 +2,10 @@
 //
 //   ws://<this machine>:8787/feed   live JSON, pushed on every change
 //   GET  /api/timer                 the same JSON, for anything that polls
+//   GET  /api/cue                   just the cue lights, for anything that
+//                                   only wants the PerfectCue
+//   GET  /arrows                    the cue lights as a live page, for a
+//                                   browser source or another app's window
 //   POST /api/slides                a slide counter sent in by Deck Launcher
 //   GET  /                          a plain status page
 //
@@ -147,6 +151,18 @@ function createFeedServer(options) {
     if (url === '/api/timer' && req.method === 'GET') return send(200, JSON.stringify(latest));
     if (url === '/api/counter' && req.method === 'GET') return send(200, JSON.stringify(slides || {}));
 
+    // Just the cue lights, for anything that only wants the PerfectCue.
+    if (url === '/api/cue' && req.method === 'GET') {
+      return send(200, JSON.stringify(latest.arrows || {}));
+    }
+
+    // The arrows themselves, as a page. Point a browser source, a window in
+    // another app, or anything that can show a web page at this and it draws
+    // the real cue lights, live, with nothing to implement at the other end.
+    if (url === '/arrows' || url.startsWith('/arrows?')) {
+      return send(200, arrowsPage(port), 'text/html; charset=utf-8');
+    }
+
     if (url === '/api/slides' && req.method === 'POST') {
       let body = '';
       req.on('data', c => { body += c; if (body.length > 1e5) req.destroy(); });
@@ -160,8 +176,13 @@ function createFeedServer(options) {
     if (url === '/' || url === '/status') {
       const where = lanAddresses().map(ip => `ws://${ip}:${port}/feed`).join('\n') || `ws://localhost:${port}/feed`;
       return send(200,
-        'Cue Console timer feed\n\n' +
+        'Cue Console feed\n\n' +
         'Connect to:\n' + where + '\n\n' +
+        'Or show the arrows:\n  http://' + (lanAddresses()[0] || 'localhost') + ':' + port + '/arrows\n\n' +
+        'Or poll:\n' +
+        '  GET /api/timer    speaker timer, cues and video countdowns\n' +
+        '  GET /api/cue      cue lights only\n' +
+        '  GET /api/counter  slide counter\n\n' +
         'Listeners: ' + sockets.size + '\n' +
         'Latest: ' + JSON.stringify(latest) + '\n', 'text/plain');
     }
@@ -199,6 +220,110 @@ function createFeedServer(options) {
     status: () => ({ running: !!server, port, clients: sockets.size,
                      urls: lanAddresses().map(ip => `ws://${ip}:${port}/feed`), latest, slides })
   };
+}
+
+// The cue lights as a self-contained page: it opens the feed itself and draws
+// the same arrows the console does, in whichever style the operator has
+// chosen. Served so that another app, or a browser source, can show the real
+// arrows without reimplementing them.
+const ARROW_SHAPES = {
+  classic: { box: '8 10 86 80', svg: '<polygon points="8,10 8,90 94,50"/>' },
+  star:    { box: '4 4 92 90',  svg: '<polygon points="50,5 61,37 95,37 67,57 78,92 50,71 22,92 33,57 5,37 39,37"/>' },
+  pointer: { box: '0 0 100 100', svg: '<text x="50" y="52" font-size="64" text-anchor="middle" dominant-baseline="central">\u{1F449}</text>' },
+  chase:   { box: '0 12 98 76',
+             svg: '<path d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/>' +
+                  '<path transform="translate(25,0)" d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/>' +
+                  '<path transform="translate(50,0)" d="M0 12 L28 50 L0 88 L20 88 L48 50 L20 12 Z"/>' },
+  bulbs:   { box: '1 2 98 96', svg: null }   // drawn below, too long to inline twice
+};
+
+function bulbsSvg() {
+  const cols = [[8,9.2,7],[22,16,6],[36,22.8,5],[50,29.6,4],[64,36.4,3],[78,43.2,2],[92,50,1]];
+  let out = '';
+  for (const [cx, top, count] of cols) {
+    for (let i = 0; i < count; i++) {
+      const cy = +(top + i * 13.6).toFixed(1);
+      out += `<circle cx="${cx}" cy="${cy}" r="6.4"/>`;
+    }
+  }
+  return out;
+}
+
+function arrowsPage(port) {
+  const shapes = Object.assign({}, ARROW_SHAPES);
+  shapes.bulbs = { box: ARROW_SHAPES.bulbs.box, svg: bulbsSvg() };
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cue lights</title>
+<style>
+  :root{--idle:.4}
+  html,body{margin:0;height:100%;background:#0B0F14;color:#DCE2E8;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #wrap{display:flex;gap:4vmin;align-items:center;justify-content:center;
+    width:100%;height:100%;padding:3vmin;box-sizing:border-box}
+  #wrap.stacked{flex-direction:column}
+  svg{flex:1;min-width:0;min-height:0;height:100%;width:100%;
+    opacity:var(--idle);transition:opacity .08s linear}
+  svg.back{transform:scaleX(-1)}
+  svg.lit{opacity:1}
+  .next svg,.next *{fill:#3FB950}
+  .back svg,.back *{fill:#E3B341}
+  #off{position:absolute;bottom:2vmin;font-size:2vmin;color:#5A6673;letter-spacing:.1em;
+    text-transform:uppercase;display:none}
+  body.gone #off{display:block}
+</style></head>
+<body>
+  <div id="wrap"><svg id="next" class="next"></svg><svg id="back" class="back"></svg></div>
+  <div id="off">No connection</div>
+<script>
+const SHAPES = ${JSON.stringify(shapes)};
+const wrap = document.getElementById('wrap');
+const els = { next: document.getElementById('next'), back: document.getElementById('back') };
+let style = null, seen = -1;
+const timers = {};
+
+function draw(name) {
+  const s = SHAPES[name] || SHAPES.classic;
+  for (const k of ['next', 'back']) {
+    els[k].setAttribute('viewBox', s.box);
+    els[k].innerHTML = s.svg;
+  }
+  style = name;
+}
+function flash(dir, hold) {
+  const el = els[dir];
+  if (!el) return;
+  clearTimeout(timers[dir]);
+  el.classList.add('lit');
+  timers[dir] = setTimeout(() => el.classList.remove('lit'), hold || 160);
+}
+function apply(d) {
+  const a = d && d.arrows;
+  if (!a) return;
+  if (a.style !== style) draw(a.style);
+  wrap.classList.toggle('stacked', !!a.stacked);
+  document.documentElement.style.setProperty('--idle', a.idle == null ? .4 : a.idle);
+  // only fire on a press we have not already shown
+  if (a.seq != null && a.seq !== seen) {
+    if (seen !== -1 && a.fired) flash(a.fired, a.hold);
+    seen = a.seq;
+  }
+}
+draw('classic');
+
+let ws = null, retry = null;
+function connect() {
+  clearTimeout(retry);
+  try { ws = new WebSocket('ws://' + location.host + '/feed'); } catch (e) { return later(); }
+  ws.onopen = () => document.body.classList.remove('gone');
+  ws.onmessage = e => { try { apply(JSON.parse(e.data)); } catch (err) {} };
+  ws.onclose = later;
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+function later() { document.body.classList.add('gone'); clearTimeout(retry); retry = setTimeout(connect, 1500); }
+connect();
+</script></body></html>`;
 }
 
 module.exports = { createFeedServer, lanAddresses };

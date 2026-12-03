@@ -1,7 +1,7 @@
 {
   "name": "cue-console",
   "productName": "Cue Console",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Speaker timer and cue light console for DSAN Limitimer and PerfectCue",
   "main": "main.js",
   "author": "Touchstone Creative Group",
