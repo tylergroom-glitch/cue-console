@@ -1,0 +1,1437 @@
+/* Touchstone Command Design System — production-ui v0.3.0-preview.2. Generated; do not edit.
+ * Requires tokens.css, themes.css and ui.css (load this file after ui.css). */
+
+/* deck-card */
+@layer tc {
+  /* DeckCard: a selectable presentation tile for a deck grid. A native <button>: the app decides
+   * what a click does. Selecting is not executing.
+   *
+   * <button type="button" class="tc-deck-card" aria-pressed="true" data-tc-execution="live">
+   *   <span class="tc-deck-card__header">
+   *     <span class="tc-deck-card__position">3</span>
+   *     <span class="tc-deck-card__title">Keynote — opening session</span>
+   *   </span>
+   *   <span class="tc-deck-card__thumb">
+   *     <img src="…" alt="" />
+   *     <span class="tc-deck-card__tally">Live</span>
+   *   </span>
+   *   <span class="tc-deck-card__footer">
+   *     <span class="tc-deck-card__count">12 slides</span>
+   *     <span class="tc-deck-card__badges">…tc-deck-card__badge…</span>
+   *   </span>
+   * </button>
+   *
+   * Independent dimensions, each with its own slot (operational-states.md):
+   *  - selected  aria-pressed="true": selection-blue 2px border, selected surface, check mark.
+   *  - live      data-tc-execution="live": heavy red left stripe + solid LIVE tally on the thumbnail.
+   *  - armed     data-tc-execution="armed": amber dashed inner ring + outlined NEXT/ARMED tally.
+   *  - error     data-tc-status="critical|warning": outlined chip in the status slot (never solid,
+   *              so a failure can't be mistaken for the LIVE tally).
+   *  - stale     data-tc-freshness="stale": dimmed thumbnail, dashed frame and a history icon.
+   *  - loading   aria-busy="true" (+ aria-disabled="true"): spinner in the thumbnail.
+   * Sizes are fixed per density, so state changes never reflow the grid. */
+  .tc-deck-card {
+    --_bg: var(--tc-color-surface-control);
+    --_bg-hover: var(--tc-color-surface-hover);
+    --_border: var(--tc-color-border-default);
+    --_border-hover: var(--tc-color-border-strong);
+    --_ring: transparent;
+    --_pad: var(--tc-density-gap);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_pad);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: var(--tc-size-production-card-min);
+    padding: var(--_pad);
+    padding-inline-start: calc(var(--_pad) + var(--tc-border-width-heavy));
+    margin: 0;
+    font: var(--tc-text-body-sm);
+    text-align: start;
+    color: var(--tc-color-text-primary);
+    background: var(--_bg);
+    border: var(--tc-border-width-hairline) solid var(--_border);
+    border-radius: var(--tc-radius-panel);
+    box-shadow: inset 0 0 0 var(--tc-border-width-hairline) var(--_ring);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+
+  .tc-deck-card:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-hover);
+    border-color: var(--_border-hover);
+  }
+  .tc-deck-card:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--tc-color-surface-pressed);
+  }
+  .tc-deck-card:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+
+  /* Selected: the selection role (not action blue, not live). Border plus a check mark. */
+  .tc-deck-card[aria-pressed='true'] {
+    --_bg: var(--tc-color-surface-selected);
+    --_bg-hover: var(--tc-color-surface-selected);
+    --_border: var(--tc-color-border-selected);
+    --_border-hover: var(--tc-color-border-selected);
+    --_ring: var(--tc-color-border-selected);
+  }
+
+  /* Live: a heavy tally stripe on the item itself (left edge) and the LIVE tally chip. */
+  .tc-deck-card::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--tc-border-width-heavy);
+    background: transparent;
+    border-start-start-radius: var(--tc-radius-panel);
+    border-end-start-radius: var(--tc-radius-panel);
+    transition: none;
+  }
+  .tc-deck-card[data-tc-execution='live']::before {
+    background: var(--tc-color-operation-live-border);
+  }
+
+  /* Armed / next: an amber dashed inner ring (the command-execution "armed" form). */
+  .tc-deck-card[data-tc-execution='armed']::after {
+    content: '';
+    position: absolute;
+    inset: var(--tc-space-1);
+    border: var(--tc-border-width-thick) dashed var(--tc-color-operation-armed-border);
+    border-radius: var(--tc-radius-control);
+    pointer-events: none;
+  }
+
+  /* Header: position, two-line title (height reserved), selection check. */
+  .tc-deck-card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--tc-space-2);
+    min-inline-size: 0;
+  }
+  .tc-deck-card__header::after {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-md);
+    block-size: var(--tc-size-icon-md);
+    background-color: var(--tc-color-operation-selected-text);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E") center / contain no-repeat;
+    visibility: hidden;
+  }
+  .tc-deck-card[aria-pressed='true'] .tc-deck-card__header::after {
+    visibility: visible;
+  }
+  .tc-deck-card__position {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: var(--tc-size-control-xs);
+    padding-inline: var(--tc-space-1);
+    font: var(--tc-readout-sm);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    line-height: var(--tc-size-control-xs);
+    text-align: center;
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-panel);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-default);
+    border-radius: var(--tc-radius-xs);
+  }
+  .tc-deck-card__title {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font: var(--tc-text-body-strong);
+    block-size: 2lh;
+    overflow-wrap: anywhere;
+  }
+
+  /* Thumbnail: fixed 16:9 frame, letterboxed. Missing → placeholder icon; stale → dimmed. */
+  .tc-deck-card__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--tc-color-surface-canvas);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-default);
+    border-radius: var(--tc-radius-control);
+  }
+  .tc-deck-card__thumb > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .tc-deck-card__thumb:not(:has(img))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: var(--tc-size-icon-xl);
+    block-size: var(--tc-size-icon-xl);
+    background-color: var(--tc-color-text-muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='2' x2='22' y1='2' y2='22' /%3E%3Cpath d='M10.41 10.41a2 2 0 1 1-2.83-2.83' /%3E%3Cline x1='13.5' x2='6' y1='13.5' y2='21' /%3E%3Cline x1='18' x2='21' y1='12' y2='15' /%3E%3Cpath d='M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59' /%3E%3Cpath d='M21 15V5a2 2 0 0 0-2-2H9' /%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .tc-deck-card[data-tc-freshness='stale'] .tc-deck-card__thumb {
+    border-style: dashed;
+    border-color: var(--tc-color-operation-stale-border);
+  }
+  .tc-deck-card[data-tc-freshness='stale'] .tc-deck-card__thumb > img {
+    opacity: var(--tc-opacity-stale);
+  }
+
+  /* Overlays inside the thumbnail: tally (top start), note (top end), status (bottom). */
+  .tc-deck-card__tally,
+  .tc-deck-card__thumb-note,
+  .tc-deck-card__status {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-1);
+    max-inline-size: calc(100% - var(--tc-space-2));
+    box-sizing: border-box;
+    padding-inline: var(--tc-space-1);
+    overflow: hidden;
+    font: var(--tc-text-overline);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border: var(--tc-border-width-hairline) solid transparent;
+    border-radius: var(--tc-radius-xs);
+  }
+  .tc-deck-card__tally::before,
+  .tc-deck-card__thumb-note::before,
+  .tc-deck-card__status::before {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-xs);
+    block-size: var(--tc-size-icon-xs);
+    background-color: currentColor;
+    mask: var(--_chip-glyph) center / contain no-repeat;
+  }
+
+  /* The tally appears only while the app reports live or armed. */
+  .tc-deck-card__tally {
+    inset-block-start: var(--tc-space-1);
+    inset-inline-start: var(--tc-space-1);
+    display: none;
+    text-transform: uppercase;
+  }
+  .tc-deck-card[data-tc-execution='live'] .tc-deck-card__tally {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.247 7.761a6 6 0 0 1 0 8.478' /%3E%3Cpath d='M19.075 4.933a10 10 0 0 1 0 14.134' /%3E%3Cpath d='M4.925 19.067a10 10 0 0 1 0-14.134' /%3E%3Cpath d='M7.753 16.239a6 6 0 0 1 0-8.478' /%3E%3Ccircle cx='12' cy='12' r='2' /%3E%3C/svg%3E");
+    display: inline-flex;
+    color: var(--tc-color-operation-live-on-solid);
+    background: var(--tc-color-operation-live-solid);
+    border-color: var(--tc-color-operation-live-solid);
+  }
+  .tc-deck-card[data-tc-execution='armed'] .tc-deck-card__tally {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cline x1='22' x2='18' y1='12' y2='12' /%3E%3Cline x1='6' x2='2' y1='12' y2='12' /%3E%3Cline x1='12' x2='12' y1='6' y2='2' /%3E%3Cline x1='12' x2='12' y1='22' y2='18' /%3E%3C/svg%3E");
+    display: inline-flex;
+    color: var(--tc-color-operation-armed-text);
+    background: var(--tc-color-surface-panel);
+    border-color: var(--tc-color-operation-armed-border);
+    border-style: dashed;
+  }
+
+  .tc-deck-card__thumb-note {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='2' x2='22' y1='2' y2='22' /%3E%3Cpath d='M10.41 10.41a2 2 0 1 1-2.83-2.83' /%3E%3Cline x1='13.5' x2='6' y1='13.5' y2='21' /%3E%3Cline x1='18' x2='21' y1='12' y2='15' /%3E%3Cpath d='M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59' /%3E%3Cpath d='M21 15V5a2 2 0 0 0-2-2H9' /%3E%3C/svg%3E");
+    inset-block-start: var(--tc-space-1);
+    inset-inline-end: var(--tc-space-1);
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-panel);
+    border-color: var(--tc-color-border-strong);
+  }
+  .tc-deck-card[data-tc-freshness='stale'] .tc-deck-card__thumb-note {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /%3E%3Cpath d='M3 3v5h5' /%3E%3Cpath d='M12 7v5l4 2' /%3E%3C/svg%3E");
+    color: var(--tc-color-operation-stale-text);
+    border-color: var(--tc-color-operation-stale-border);
+    border-style: dashed;
+  }
+
+  /* Status slot: errors stay on the item for as long as they are true. Outline form only. */
+  .tc-deck-card__status {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M12 16v-4' /%3E%3Cpath d='M12 8h.01' /%3E%3C/svg%3E");
+    inset-block-end: var(--tc-space-1);
+    inset-inline-start: var(--tc-space-1);
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-panel);
+    border-color: var(--tc-color-border-strong);
+  }
+  .tc-deck-card[data-tc-status='critical'] {
+    --_border: var(--tc-color-status-critical-border);
+  }
+  .tc-deck-card[data-tc-status='critical'] .tc-deck-card__status {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 9-6 6' /%3E%3Cpath d='M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z' /%3E%3Cpath d='m9 9 6 6' /%3E%3C/svg%3E");
+    color: var(--tc-color-status-critical-text);
+    background: var(--tc-color-status-critical-subtle);
+    border-color: var(--tc-color-status-critical-border);
+  }
+  .tc-deck-card[data-tc-status='warning'] .tc-deck-card__status {
+    --_chip-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3' /%3E%3Cpath d='M12 9v4' /%3E%3Cpath d='M12 17h.01' /%3E%3C/svg%3E");
+    color: var(--tc-color-status-warning-text);
+    background: var(--tc-color-status-warning-subtle);
+    border-color: var(--tc-color-status-warning-border);
+  }
+
+  /* Footer: slide count readout and the badge row. */
+  .tc-deck-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tc-space-2);
+    min-inline-size: 0;
+    min-block-size: var(--tc-size-control-xs);
+  }
+  .tc-deck-card__count {
+    flex: none;
+    font: var(--tc-readout-sm);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    white-space: nowrap;
+    color: var(--tc-color-text-secondary);
+  }
+  .tc-deck-card__badges {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: var(--tc-space-1);
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  /* Badge: a small fact about the deck. data-kind="sync" needs data-tc-identity (which machine
+   * needs it): identity colour on the stripe and role text, the sync icon in warning colour. */
+  .tc-deck-card__badge {
+    --_badge-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M12 16v-4' /%3E%3Cpath d='M12 8h.01' /%3E%3C/svg%3E");
+    --_badge-icon: currentColor;
+    --_identity: var(--tc-color-border-strong);
+    --_identity-text: var(--tc-color-text-secondary);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--tc-space-1);
+    box-sizing: border-box;
+    block-size: var(--tc-size-control-xs);
+    padding-inline: var(--tc-space-1);
+    font: var(--tc-readout-sm);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    white-space: nowrap;
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-panel);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-default);
+    border-radius: var(--tc-radius-xs);
+  }
+  .tc-deck-card__badge::before {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-xs);
+    block-size: var(--tc-size-icon-xs);
+    background-color: var(--_badge-icon);
+    mask: var(--_badge-glyph) center / contain no-repeat;
+  }
+  .tc-deck-card__badge[data-kind='video'] {
+    --_badge-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' /%3E%3Cpath d='M7 3v18' /%3E%3Cpath d='M3 7.5h4' /%3E%3Cpath d='M3 12h18' /%3E%3Cpath d='M3 16.5h4' /%3E%3Cpath d='M17 3v18' /%3E%3Cpath d='M17 7.5h4' /%3E%3Cpath d='M17 16.5h4' /%3E%3C/svg%3E");
+  }
+  .tc-deck-card__badge[data-kind='audio'] {
+    --_badge-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z' /%3E%3Cpath d='M16 9a5 5 0 0 1 0 6' /%3E%3Cpath d='M19.364 18.364a9 9 0 0 0 0-12.728' /%3E%3C/svg%3E");
+  }
+  .tc-deck-card__badge[data-kind='sync'] {
+    --_badge-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' /%3E%3Cpath d='M21 3v5h-5' /%3E%3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' /%3E%3Cpath d='M8 16H3v5' /%3E%3C/svg%3E");
+    --_badge-icon: var(--tc-color-status-warning-text);
+    font: var(--tc-text-overline);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    text-transform: uppercase;
+    color: var(--_identity-text);
+    border-inline-start: var(--tc-border-width-heavy) solid var(--_identity);
+  }
+  .tc-deck-card__badge[data-tc-identity='primary'] {
+    --_identity: var(--tc-color-identity-primary-solid);
+    --_identity-text: var(--tc-color-identity-primary-text);
+  }
+  .tc-deck-card__badge[data-tc-identity='backup'] {
+    --_identity: var(--tc-color-identity-backup-solid);
+    --_identity-text: var(--tc-color-identity-backup-text);
+  }
+  .tc-deck-card__badge[data-tc-identity='machine-3'] {
+    --_identity: var(--tc-color-identity-machine-3-solid);
+    --_identity-text: var(--tc-color-identity-machine-3-text);
+  }
+  .tc-deck-card__badge[data-tc-identity='machine-4'] {
+    --_identity: var(--tc-color-identity-machine-4-solid);
+    --_identity-text: var(--tc-color-identity-machine-4-text);
+  }
+  .tc-deck-card__badge[data-tc-identity='machine-5'] {
+    --_identity: var(--tc-color-identity-machine-5-solid);
+    --_identity-text: var(--tc-color-identity-machine-5-text);
+  }
+
+  /* Loading: aria-busy="true" with aria-disabled="true". Spinner in the thumbnail; size unchanged. */
+  .tc-deck-card[aria-busy='true'] {
+    cursor: progress;
+  }
+  .tc-deck-card[aria-busy='true'] .tc-deck-card__thumb > img {
+    visibility: hidden;
+  }
+  .tc-deck-card[aria-busy='true'] .tc-deck-card__thumb::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    inline-size: var(--tc-size-icon-xl);
+    block-size: var(--tc-size-icon-xl);
+    background: none;
+    mask: none;
+    border: var(--tc-border-width-thick) solid var(--tc-color-text-muted);
+    border-inline-end-color: transparent;
+    border-radius: var(--tc-radius-round);
+    animation: tc-spin calc(var(--tc-duration-slow) * 4) linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-deck-card[aria-busy='true'] .tc-deck-card__thumb::before {
+      animation: none;
+      border-inline-end-color: var(--tc-color-text-muted);
+      border-block-start-color: transparent;
+    }
+  }
+
+  /* Disabled: muted, same size, no hover. Say why nearby (e.g. "Locked by Show Lock"). */
+  .tc-deck-card:disabled,
+  .tc-deck-card[aria-disabled='true']:not([aria-busy='true']) {
+    --_bg: var(--tc-color-surface-control);
+    color: var(--tc-color-text-disabled);
+    cursor: not-allowed;
+  }
+  .tc-deck-card:is(:disabled, [aria-disabled='true']:not([aria-busy='true']))
+    :is(.tc-deck-card__count, .tc-deck-card__position, .tc-deck-card__badge) {
+    color: var(--tc-color-text-disabled);
+  }
+  .tc-deck-card:is(:disabled, [aria-disabled='true']:not([aria-busy='true']))
+    .tc-deck-card__thumb
+    > img {
+    opacity: var(--tc-opacity-disabled);
+  }
+
+  @media (forced-colors: active) {
+    .tc-deck-card {
+      border-color: ButtonText;
+    }
+    .tc-deck-card[aria-pressed='true'] {
+      border-color: Highlight;
+      box-shadow: inset 0 0 0 var(--tc-border-width-hairline) Highlight;
+    }
+    .tc-deck-card[data-tc-execution='live']::before {
+      background: CanvasText;
+    }
+  }
+}
+
+/* hold-confirm */
+@layer tc {
+  /* HoldConfirm: a safeguard for disruptive commands (end show, stop, blackout on air).
+   *
+   * <tc-hold-confirm duration="1200" hint="Hold to end show">
+   *   <button type="button" class="tc-production-button" data-command="stop">…</button>
+   * </tc-hold-confirm>
+   *
+   * A click does nothing but show the hint. Press and hold (pointer, Space or Enter) for
+   * `duration` ms: a bar fills along the bottom of the button, then the element emits
+   * tc-execute. Releasing early, leaving the button or Esc cancels (tc-cancel) and the bar empties.
+   * The bar shows progress of the operator's hold, never that the command worked.
+   *
+   * The element adds two aria-hidden/status parts and drives --_progress (0–1) on the host. */
+  .tc-hold-confirm,
+  tc-hold-confirm {
+    --_progress: 0;
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  tc-hold-confirm > button {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Progress bar: along the bottom edge, in the button's own label colour. It grows with the
+   * hold (state, not decoration), and snaps back to empty on release. */
+  .tc-hold-confirm__progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--tc-border-width-heavy);
+    background: currentColor;
+    transform: scaleX(var(--_progress));
+    transform-origin: left center;
+    pointer-events: none;
+  }
+  [dir='rtl'] .tc-hold-confirm__progress {
+    transform-origin: right center;
+  }
+  tc-hold-confirm[data-holding] > button {
+    background: var(--_fill-pressed, var(--tc-color-surface-pressed));
+  }
+
+  /* Hint: floats above the button, so showing it never moves the layout. Shown while holding
+   * and after a click that was too short. */
+  .tc-hold-confirm__hint {
+    position: absolute;
+    inset-block-end: calc(100% + var(--tc-space-2));
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: var(--tc-size-panel-tooltip-max);
+    padding-block: var(--tc-space-1);
+    padding-inline: var(--tc-space-2);
+    font: var(--tc-text-body-sm);
+    color: var(--tc-color-text-primary);
+    white-space: nowrap;
+    background: var(--tc-color-surface-elevated);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-strong);
+    border-radius: var(--tc-radius-control);
+    z-index: var(--tc-z-index-tooltip);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  tc-hold-confirm[data-placement='bottom'] > .tc-hold-confirm__hint {
+    inset-block-end: auto;
+    inset-block-start: calc(100% + var(--tc-space-2));
+  }
+  tc-hold-confirm:is([data-holding], [data-hint]) > .tc-hold-confirm__hint {
+    visibility: visible;
+  }
+
+  @media (forced-colors: active) {
+    .tc-hold-confirm__progress {
+      background: Highlight;
+    }
+    .tc-hold-confirm__hint {
+      border-color: CanvasText;
+    }
+  }
+}
+
+/* machine-status */
+@layer tc {
+  /* MachineStatus: one machine's identity and health, in a card (default) or a compact header form.
+   *
+   * <div class="tc-machine-status" data-variant="compact" data-tc-identity="backup"
+   *      data-tc-connection="connected" data-tc-freshness="current" title="BACKUP 1 · FOH-PC-02 · …">
+   *   <span class="tc-machine-status__role">Backup 1</span>
+   *   <span class="tc-machine-status__name">FOH-PC-02</span>
+   *   <span class="tc-machine-status__tally">Live</span>
+   *   <span class="tc-machine-status__health">Connected</span>
+   *   <span class="tc-machine-status__detail">PowerPoint open · no show</span>
+   *   <span class="tc-machine-status__warning"></span>
+   * </div>
+   *
+   * Five independent dimensions, never derived from each other (operational-states.md):
+   *  - identity (which machine): the stripe and the role label. Never changes with health.
+   *  - connection (health): the icon, colour and label of __health. Defaults to unknown.
+   *  - execution (live / held / armed): the __tally chip, shown only for those values.
+   *  - freshness (stale): dashed border, muted health and a history icon on the health line.
+   *  - warning (e.g. version mismatch): the __warning slot, reserved so it never reflows.
+   * Every slot has a fixed place, and long text truncates (put the full text in title). */
+  .tc-machine-status {
+    --_identity: var(--tc-color-border-strong);
+    --_identity-text: var(--tc-color-text-secondary);
+    --_health: var(--tc-color-status-offline-text);
+    --_health-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.1 2.182a10 10 0 0 1 3.8 0' /%3E%3Cpath d='M13.9 21.818a10 10 0 0 1-3.8 0' /%3E%3Cpath d='M17.609 3.721a10 10 0 0 1 2.69 2.7' /%3E%3Cpath d='M2.182 13.9a10 10 0 0 1 0-3.8' /%3E%3Cpath d='M20.279 17.609a10 10 0 0 1-2.7 2.69' /%3E%3Cpath d='M21.818 10.1a10 10 0 0 1 0 3.8' /%3E%3Cpath d='M3.721 6.391a10 10 0 0 1 2.7-2.69' /%3E%3Cpath d='M6.391 20.279a10 10 0 0 1-2.69-2.7' /%3E%3C/svg%3E");
+    --_bg: var(--tc-color-surface-panel);
+    --_border: var(--tc-color-border-default);
+    --_border-style: solid;
+    --_pad: var(--tc-density-gap);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'role tally'
+      'name name'
+      'health health'
+      'detail detail'
+      'warning warning';
+    align-content: start;
+    row-gap: var(--tc-space-1);
+    column-gap: var(--tc-space-2);
+    box-sizing: border-box;
+    min-inline-size: var(--tc-size-production-card-min);
+    padding-block: var(--_pad);
+    padding-inline: calc(var(--_pad) + var(--tc-border-width-heavy)) var(--_pad);
+    margin: 0;
+    font: var(--tc-text-body-sm);
+    color: var(--tc-color-text-primary);
+    background: var(--_bg);
+    border: var(--tc-border-width-hairline) var(--_border-style) var(--_border);
+    border-radius: var(--tc-radius-panel);
+    overflow: hidden;
+    transition: none;
+  }
+
+  /* Identity stripe: which machine this is. Health never recolours it. */
+  .tc-machine-status::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--tc-border-width-heavy);
+    background: var(--_identity);
+  }
+
+  .tc-machine-status[data-tc-identity='primary'] {
+    --_identity: var(--tc-color-identity-primary-solid);
+    --_identity-text: var(--tc-color-identity-primary-text);
+  }
+  .tc-machine-status[data-tc-identity='backup'] {
+    --_identity: var(--tc-color-identity-backup-solid);
+    --_identity-text: var(--tc-color-identity-backup-text);
+  }
+  .tc-machine-status[data-tc-identity='machine-3'] {
+    --_identity: var(--tc-color-identity-machine-3-solid);
+    --_identity-text: var(--tc-color-identity-machine-3-text);
+  }
+  .tc-machine-status[data-tc-identity='machine-4'] {
+    --_identity: var(--tc-color-identity-machine-4-solid);
+    --_identity-text: var(--tc-color-identity-machine-4-text);
+  }
+  .tc-machine-status[data-tc-identity='machine-5'] {
+    --_identity: var(--tc-color-identity-machine-5-solid);
+    --_identity-text: var(--tc-color-identity-machine-5-text);
+  }
+
+  /* Connection health. Unknown is the default (no attribute, or any unrecognised value). */
+  .tc-machine-status[data-tc-connection='connecting'] {
+    --_health: var(--tc-color-status-info-text);
+    --_health-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56' /%3E%3C/svg%3E");
+  }
+  .tc-machine-status[data-tc-connection='connected'] {
+    --_health: var(--tc-color-status-success-text);
+    --_health-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22v-5' /%3E%3Cpath d='M15 8V2' /%3E%3Cpath d='M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z' /%3E%3Cpath d='M9 8V2' /%3E%3C/svg%3E");
+  }
+  .tc-machine-status[data-tc-connection='degraded'] {
+    --_health: var(--tc-color-status-warning-text);
+    --_health-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3' /%3E%3Cpath d='M12 9v4' /%3E%3Cpath d='M12 17h.01' /%3E%3C/svg%3E");
+  }
+  .tc-machine-status[data-tc-connection='reconnecting'] {
+    --_health: var(--tc-color-status-warning-text);
+    --_health-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' /%3E%3Cpath d='M21 3v5h-5' /%3E%3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' /%3E%3Cpath d='M8 16H3v5' /%3E%3C/svg%3E");
+  }
+  /* A lost connection stays visible in place for as long as it is true: critical outline and
+   * tint on the whole status (outline form, so it never reads as a LIVE tally). */
+  .tc-machine-status[data-tc-connection='disconnected'] {
+    --_health: var(--tc-color-status-critical-text);
+    --_health-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 5 3-3' /%3E%3Cpath d='m2 22 3-3' /%3E%3Cpath d='M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z' /%3E%3Cpath d='M7.5 13.5 10 11' /%3E%3Cpath d='M10.5 16.5 13 14' /%3E%3Cpath d='m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z' /%3E%3C/svg%3E");
+    --_bg: var(--tc-color-status-critical-subtle);
+    --_border: var(--tc-color-status-critical-border);
+  }
+
+  /* Stale: the values shown are last-known. Health is muted (no confident green) and marked. */
+  .tc-machine-status[data-tc-freshness='stale'] {
+    --_health: var(--tc-color-operation-stale-text);
+    --_border: var(--tc-color-operation-stale-border);
+    --_border-style: dashed;
+  }
+
+  .tc-machine-status__role {
+    grid-area: role;
+    min-inline-size: 0;
+    overflow: hidden;
+    font: var(--tc-text-overline);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--_identity-text);
+  }
+  .tc-machine-status__name {
+    grid-area: name;
+    min-inline-size: 0;
+    overflow: hidden;
+    font: var(--tc-text-body-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tc-machine-status__health {
+    grid-area: health;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-1);
+    min-inline-size: 0;
+    overflow: hidden;
+    font: var(--tc-text-label);
+    font-weight: var(--tc-font-weight-semibold);
+    white-space: nowrap;
+    color: var(--_health);
+  }
+  .tc-machine-status__health::before,
+  .tc-machine-status[data-tc-freshness='stale'] .tc-machine-status__health::after,
+  .tc-machine-status__warning:not(:empty)::before {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-sm);
+    block-size: var(--tc-size-icon-sm);
+    background-color: currentColor;
+    mask: var(--_health-glyph) center / contain no-repeat;
+  }
+  .tc-machine-status[data-tc-freshness='stale'] .tc-machine-status__health::after {
+    order: -1;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /%3E%3Cpath d='M3 3v5h5' /%3E%3Cpath d='M12 7v5l4 2' /%3E%3C/svg%3E");
+  }
+  .tc-machine-status__detail {
+    grid-area: detail;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--tc-color-text-secondary);
+  }
+
+  /* Warning slot (version mismatch, licence, low disk…). Always render the element, empty when
+   * there is nothing to say, so its row is reserved and a new warning never moves anything. */
+  .tc-machine-status__warning {
+    grid-area: warning;
+    display: flex;
+    align-items: center;
+    gap: var(--tc-space-1);
+    min-inline-size: 0;
+    min-block-size: 1lh;
+    overflow: hidden;
+    font: var(--tc-text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--tc-color-status-warning-text);
+  }
+  .tc-machine-status__warning:not(:empty)::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3' /%3E%3Cpath d='M12 9v4' /%3E%3Cpath d='M12 17h.01' /%3E%3C/svg%3E");
+  }
+
+  /* Execution tally: shown only while the app reports live, held or armed. */
+  .tc-machine-status__tally {
+    grid-area: tally;
+    display: none;
+    align-items: center;
+    gap: var(--tc-space-1);
+    align-self: start;
+    padding-inline: var(--tc-space-1);
+    font: var(--tc-text-overline);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: var(--tc-border-width-hairline) solid transparent;
+    border-radius: var(--tc-radius-xs);
+  }
+  .tc-machine-status__tally::before {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-xs);
+    block-size: var(--tc-size-icon-xs);
+    background-color: currentColor;
+    mask: var(--_tally-glyph) center / contain no-repeat;
+  }
+  .tc-machine-status[data-tc-execution='live'] .tc-machine-status__tally {
+    --_tally-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.247 7.761a6 6 0 0 1 0 8.478' /%3E%3Cpath d='M19.075 4.933a10 10 0 0 1 0 14.134' /%3E%3Cpath d='M4.925 19.067a10 10 0 0 1 0-14.134' /%3E%3Cpath d='M7.753 16.239a6 6 0 0 1 0-8.478' /%3E%3Ccircle cx='12' cy='12' r='2' /%3E%3C/svg%3E");
+    display: inline-flex;
+    color: var(--tc-color-operation-live-on-solid);
+    background: var(--tc-color-operation-live-solid);
+    border-color: var(--tc-color-operation-live-solid);
+  }
+  .tc-machine-status[data-tc-execution='held'] .tc-machine-status__tally {
+    --_tally-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cline x1='10' x2='10' y1='15' y2='9' /%3E%3Cline x1='14' x2='14' y1='15' y2='9' /%3E%3C/svg%3E");
+    display: inline-flex;
+    color: var(--tc-color-status-warning-text);
+    background: var(--tc-color-status-warning-subtle);
+    border-color: var(--tc-color-status-warning-border);
+  }
+  .tc-machine-status[data-tc-execution='armed'] .tc-machine-status__tally {
+    --_tally-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cline x1='22' x2='18' y1='12' y2='12' /%3E%3Cline x1='6' x2='2' y1='12' y2='12' /%3E%3Cline x1='12' x2='12' y1='6' y2='2' /%3E%3Cline x1='12' x2='12' y1='22' y2='18' /%3E%3C/svg%3E");
+    display: inline-flex;
+    color: var(--tc-color-operation-armed-text);
+    background: var(--tc-color-operation-armed-subtle);
+    border-color: var(--tc-color-operation-armed-border);
+    border-style: dashed;
+  }
+
+  /* Compact (header) form: fixed width, two rows, nothing outside the pill moves when text changes.
+   *   [stripe] ROLE  name ……………… [tally] [!]
+   *            (icon) Health · detail …………
+   * Flex rows: the name and the detail truncate; role, health, tally and warning never shrink. */
+  .tc-machine-status[data-variant='compact'] {
+    --_bg: var(--tc-color-surface-control);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    row-gap: 0;
+    column-gap: var(--tc-space-1);
+    inline-size: var(--tc-size-production-machine-compact);
+    min-inline-size: 0;
+    padding-block: var(--tc-space-1);
+    padding-inline: calc(var(--tc-space-2) + var(--tc-border-width-heavy)) var(--tc-space-2);
+    border-radius: var(--tc-radius-control);
+  }
+  /* Line break between the identity row and the health row. */
+  .tc-machine-status[data-variant='compact']::after {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+    block-size: 0;
+  }
+  .tc-machine-status[data-variant='compact'] > * {
+    order: 1;
+    flex: none;
+  }
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__role {
+    max-inline-size: 50%;
+  }
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__name {
+    flex: 1 1 0;
+    font: var(--tc-text-label);
+    font-weight: var(--tc-font-weight-semibold);
+  }
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__health {
+    order: 3;
+    max-inline-size: 100%;
+  }
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__detail {
+    order: 3;
+    flex: 1 1 0;
+    font: var(--tc-text-label);
+  }
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__detail::before {
+    content: '·' / '';
+    margin-inline-end: var(--tc-space-1);
+    color: var(--tc-color-text-muted);
+  }
+  /* The warning is an icon here, in a reserved slot; its text stays in the accessibility tree
+   * (repeat it in the root's title so a pointer user can read it too). */
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__warning {
+    inline-size: var(--tc-size-icon-sm);
+    min-block-size: 0;
+    color: transparent;
+  }
+  .tc-machine-status[data-variant='compact'] .tc-machine-status__warning:not(:empty)::before {
+    color: var(--tc-color-status-warning-text);
+  }
+
+  @media (forced-colors: active) {
+    .tc-machine-status::before {
+      background: CanvasText;
+    }
+  }
+}
+
+/* operational-toggle */
+@layer tc {
+  /* OperationalToggle (Button Design Standard v1.0): a label plus the VERIFIED state value.
+   *
+   * <button type="button" class="tc-operational-toggle" data-tc-state="active" aria-pressed="true">
+   *   <span class="tc-operational-toggle__label">Follow</span>
+   *   <span class="tc-operational-toggle__value">Enabled</span>
+   * </button>
+   *
+   * data-tc-state="unknown (default) | inactive | active | pending | stale | failed | disabled".
+   * The app owns the state: a click only asks for a change (the app sends it, sets pending, then
+   * the verified result). aria-pressed reflects only the verified state (true = active,
+   * false = inactive, "mixed" = unknown); it keeps the last verified value while pending or stale.
+   * data-tone="success (default) | warning | info" colours the active state: FOLLOW Enabled is
+   * success; HOLD Active and SHOW LOCK Locked are warning. Every state has text, and pending,
+   * unknown, stale and failed add an icon. data-layout="inline" fits a footer at control height. */
+  .tc-operational-toggle {
+    --_strip: var(--tc-color-status-offline-solid);
+    --_strip-style: dashed;
+    --_value: var(--tc-color-text-muted);
+    --_bg: var(--tc-color-surface-control);
+    --_bg-hover: var(--tc-color-surface-hover);
+    --_border: var(--tc-color-border-strong);
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.1 2.182a10 10 0 0 1 3.8 0' /%3E%3Cpath d='M13.9 21.818a10 10 0 0 1-3.8 0' /%3E%3Cpath d='M17.609 3.721a10 10 0 0 1 2.69 2.7' /%3E%3Cpath d='M2.182 13.9a10 10 0 0 1 0-3.8' /%3E%3Cpath d='M20.279 17.609a10 10 0 0 1-2.7 2.69' /%3E%3Cpath d='M21.818 10.1a10 10 0 0 1 0 3.8' /%3E%3Cpath d='M3.721 6.391a10 10 0 0 1 2.7-2.69' /%3E%3Cpath d='M6.391 20.279a10 10 0 0 1-2.69-2.7' /%3E%3C/svg%3E");
+    --_show-glyph: inline-block;
+    --_tone-solid: var(--tc-color-status-success-solid);
+    --_tone-text: var(--tc-color-status-success-text);
+    --_tone-subtle: var(--tc-color-status-success-subtle);
+    --_tone-border: var(--tc-color-status-success-border);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    box-sizing: border-box;
+    min-block-size: var(--tc-size-control-xl);
+    min-inline-size: calc(var(--tc-size-control-xl) * 2);
+    padding-block: calc(var(--tc-border-width-heavy) + var(--tc-space-1)) var(--tc-space-1);
+    padding-inline: var(--tc-space-3);
+    margin: 0;
+    font: var(--tc-text-control-strong);
+    text-align: start;
+    color: var(--tc-color-text-primary);
+    background: var(--_bg);
+    border: var(--tc-border-width-hairline) solid var(--_border);
+    border-radius: var(--tc-radius-control);
+    overflow: hidden;
+    user-select: none;
+    transition: none;
+  }
+  button.tc-operational-toggle {
+    cursor: pointer;
+  }
+
+  .tc-operational-toggle[data-tone='warning'] {
+    --_tone-solid: var(--tc-color-status-warning-solid);
+    --_tone-text: var(--tc-color-status-warning-text);
+    --_tone-subtle: var(--tc-color-status-warning-subtle);
+    --_tone-border: var(--tc-color-status-warning-border);
+  }
+  .tc-operational-toggle[data-tone='info'] {
+    --_tone-solid: var(--tc-color-status-info-solid);
+    --_tone-text: var(--tc-color-status-info-text);
+    --_tone-subtle: var(--tc-color-status-info-subtle);
+    --_tone-border: var(--tc-color-status-info-border);
+  }
+
+  /* 3px indicator strip on the top edge. Dashed while the value is unknown or stale. */
+  .tc-operational-toggle::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    border-block-start: var(--tc-border-width-heavy) var(--_strip-style) var(--_strip);
+  }
+
+  .tc-operational-toggle__label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    font: var(--tc-text-overline);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--tc-color-text-secondary);
+  }
+  /* The value slot reserves room for a typical state word plus its icon (font-relative ch), so
+   * Disabled → Sending… → Enabled never changes the toggle's width in a footer. */
+  .tc-operational-toggle__value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-1);
+    box-sizing: border-box;
+    min-inline-size: calc(9 * 1ch + var(--tc-size-icon-sm));
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--_value);
+  }
+  .tc-operational-toggle__value::before {
+    content: '';
+    display: var(--_show-glyph);
+    flex: none;
+    inline-size: var(--tc-size-icon-sm);
+    block-size: var(--tc-size-icon-sm);
+    background-color: currentColor;
+    mask: var(--_glyph) center / contain no-repeat;
+  }
+
+  .tc-operational-toggle[data-tc-state='inactive'] {
+    --_strip-style: solid;
+    --_value: var(--tc-color-text-secondary);
+    --_show-glyph: none;
+  }
+  .tc-operational-toggle[data-tc-state='active'] {
+    --_strip: var(--_tone-solid);
+    --_strip-style: solid;
+    --_value: var(--_tone-text);
+    --_bg: var(--_tone-subtle);
+    --_bg-hover: var(--_tone-subtle);
+    --_border: var(--_tone-border);
+    --_show-glyph: none;
+  }
+  .tc-operational-toggle[data-tc-state='pending'] {
+    --_strip: var(--tc-color-status-info-solid);
+    --_strip-style: solid;
+    --_value: var(--tc-color-text-secondary);
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22h14' /%3E%3Cpath d='M5 2h14' /%3E%3Cpath d='M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22' /%3E%3Cpath d='M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2' /%3E%3C/svg%3E");
+    cursor: progress;
+  }
+  .tc-operational-toggle[data-tc-state='stale'] {
+    --_strip: var(--tc-color-operation-stale-border);
+    --_value: var(--tc-color-operation-stale-text);
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /%3E%3Cpath d='M3 3v5h5' /%3E%3Cpath d='M12 7v5l4 2' /%3E%3C/svg%3E");
+  }
+  .tc-operational-toggle[data-tc-state='failed'] {
+    --_strip: var(--tc-color-status-critical-solid);
+    --_strip-style: solid;
+    --_value: var(--tc-color-status-critical-text);
+    --_bg: var(--tc-color-status-critical-subtle);
+    --_bg-hover: var(--tc-color-status-critical-subtle);
+    --_border: var(--tc-color-status-critical-border);
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='m15 9-6 6' /%3E%3Cpath d='m9 9 6 6' /%3E%3C/svg%3E");
+  }
+
+  button.tc-operational-toggle:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-hover);
+  }
+  button.tc-operational-toggle:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--tc-color-surface-pressed);
+  }
+  .tc-operational-toggle:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+
+  /* Disabled (native, or data-tc-state="disabled" for a display-only toggle). */
+  .tc-operational-toggle:disabled,
+  .tc-operational-toggle[aria-disabled='true']:not([aria-busy='true']),
+  .tc-operational-toggle[data-tc-state='disabled'] {
+    --_strip: var(--tc-color-border-default);
+    --_strip-style: solid;
+    --_value: var(--tc-color-text-disabled);
+    --_bg: var(--tc-color-surface-control);
+    --_border: var(--tc-color-border-default);
+    --_show-glyph: none;
+    cursor: not-allowed;
+  }
+  .tc-operational-toggle:is(
+      :disabled,
+      [aria-disabled='true']:not([aria-busy='true']),
+      [data-tc-state='disabled']
+    )
+    .tc-operational-toggle__label {
+    color: var(--tc-color-text-disabled);
+  }
+
+  /* Inline: label and value on one row at control height, for a footer bar. */
+  .tc-operational-toggle[data-layout='inline'] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--tc-space-2);
+    block-size: var(--tc-density-control-height);
+    min-block-size: 0;
+    min-inline-size: 0;
+    padding-block: var(--tc-border-width-heavy) 0;
+    padding-inline: var(--tc-density-control-padding-x);
+  }
+  .tc-operational-toggle[data-layout='inline']::before {
+    border-block-start-width: var(--tc-border-width-thick);
+  }
+
+  @media (forced-colors: active) {
+    .tc-operational-toggle {
+      border-color: ButtonText;
+    }
+    .tc-operational-toggle::before {
+      border-block-start-color: CanvasText;
+    }
+  }
+}
+
+/* production-button */
+@layer tc {
+  /* ProductionButton (Button Design Standard v1.0): large live-show command buttons.
+   *
+   * <button type="button" class="tc-production-button" data-command="go">
+   *   ${icon('play')}<span class="tc-production-button__label">Go</span>
+   * </button>
+   *
+   * data-command="go|hold|black|stop|arm|send" picks the command colour: a tinted fill, a
+   * command-coloured label and border, and a darker bottom edge for depth (border tokens, no
+   * shadow). The colour says what the command DOES, never that it worked: the verified result
+   * belongs in an OperationalToggle or a status component.
+   *
+   * data-size="48|64|80|96" (default 64). data-layout="inline" for a footer bar at control height.
+   * aria-pressed="true" for a latched cover (Black on, Hold on) the app has verified: lit 3px
+   * indicator strip + the __state text. data-indicator shows the unlit strip at rest.
+   * aria-busy="true" (+ aria-disabled="true") while the app is sending. */
+  .tc-production-button {
+    --_fill: var(--tc-color-surface-control);
+    --_fill-hover: var(--tc-color-surface-hover);
+    --_fill-pressed: var(--tc-color-surface-pressed);
+    --_border: var(--tc-color-border-strong);
+    --_edge: var(--tc-color-border-default);
+    --_fg: var(--tc-color-text-primary);
+    --_height: var(--tc-size-production-button-md);
+    --_icon-size: var(--tc-size-icon-xl);
+    --_edge-width: var(--tc-border-width-heavy);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tc-space-1);
+    box-sizing: border-box;
+    block-size: var(--_height);
+    flex: none;
+    min-inline-size: calc(var(--_height) * 1.5);
+    padding-block: 0;
+    padding-inline: var(--tc-space-3);
+    margin: 0;
+    font: var(--tc-text-control-strong);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--_fg);
+    background: var(--_fill);
+    border: var(--tc-border-width-hairline) solid var(--_border);
+    border-block-end: var(--_edge-width) solid var(--_edge);
+    border-radius: var(--tc-radius-control-lg);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+
+  .tc-production-button[data-command='go'] {
+    --_fill: var(--tc-color-command-go-fill);
+    --_fill-hover: var(--tc-color-command-go-fill-hover);
+    --_fill-pressed: var(--tc-color-command-go-fill-pressed);
+    --_border: var(--tc-color-command-go-border);
+    --_edge: var(--tc-color-command-go-edge);
+    --_fg: var(--tc-color-command-go-text);
+  }
+  .tc-production-button[data-command='hold'] {
+    --_fill: var(--tc-color-command-hold-fill);
+    --_fill-hover: var(--tc-color-command-hold-fill-hover);
+    --_fill-pressed: var(--tc-color-command-hold-fill-pressed);
+    --_border: var(--tc-color-command-hold-border);
+    --_edge: var(--tc-color-command-hold-edge);
+    --_fg: var(--tc-color-command-hold-text);
+  }
+  .tc-production-button[data-command='black'] {
+    --_fill: var(--tc-color-command-black-fill);
+    --_fill-hover: var(--tc-color-command-black-fill-hover);
+    --_fill-pressed: var(--tc-color-command-black-fill-pressed);
+    --_border: var(--tc-color-command-black-border);
+    --_edge: var(--tc-color-command-black-edge);
+    --_fg: var(--tc-color-command-black-text);
+  }
+  .tc-production-button[data-command='stop'] {
+    --_fill: var(--tc-color-command-stop-fill);
+    --_fill-hover: var(--tc-color-command-stop-fill-hover);
+    --_fill-pressed: var(--tc-color-command-stop-fill-pressed);
+    --_border: var(--tc-color-command-stop-border);
+    --_edge: var(--tc-color-command-stop-edge);
+    --_fg: var(--tc-color-command-stop-text);
+  }
+  .tc-production-button[data-command='arm'] {
+    --_fill: var(--tc-color-command-arm-fill);
+    --_fill-hover: var(--tc-color-command-arm-fill-hover);
+    --_fill-pressed: var(--tc-color-command-arm-fill-pressed);
+    --_border: var(--tc-color-command-arm-border);
+    --_edge: var(--tc-color-command-arm-edge);
+    --_fg: var(--tc-color-command-arm-text);
+  }
+  .tc-production-button[data-command='send'] {
+    --_fill: var(--tc-color-command-send-fill);
+    --_fill-hover: var(--tc-color-command-send-fill-hover);
+    --_fill-pressed: var(--tc-color-command-send-fill-pressed);
+    --_border: var(--tc-color-command-send-border);
+    --_edge: var(--tc-color-command-send-edge);
+    --_fg: var(--tc-color-command-send-text);
+  }
+
+  .tc-production-button[data-size='48'] {
+    --_height: var(--tc-size-production-button-sm);
+    --_icon-size: var(--tc-size-icon-lg);
+    gap: 0;
+  }
+  .tc-production-button[data-size='80'] {
+    --_height: var(--tc-size-production-button-lg);
+    font: var(--tc-text-heading-sm);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+  }
+  .tc-production-button[data-size='96'] {
+    --_height: var(--tc-size-production-button-xl);
+    font: var(--tc-text-heading-sm);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    gap: var(--tc-space-2);
+  }
+
+  .tc-production-button > :is(.tc-icon, .tc-glyph) {
+    --_glyph-size: var(--_icon-size);
+    flex: none;
+    inline-size: var(--_icon-size);
+    block-size: var(--_icon-size);
+    pointer-events: none;
+  }
+  .tc-production-button__label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tc-production-button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_fill-hover);
+  }
+  /* Pressed: darker fill and the bottom edge collapses, so the face sinks without moving the box. */
+  .tc-production-button:active:not(:disabled, [aria-disabled='true']) {
+    --_edge-width: var(--tc-border-width-hairline);
+    background: var(--_fill-pressed);
+    padding-block-start: calc(var(--tc-border-width-heavy) - var(--tc-border-width-hairline));
+  }
+  .tc-production-button:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+
+  /* Indicator strip (3px, top edge). Lit only by a verified latched state (aria-pressed="true"). */
+  .tc-production-button::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--tc-border-width-heavy);
+    background: transparent;
+    border-start-start-radius: var(--tc-radius-control-lg);
+    border-start-end-radius: var(--tc-radius-control-lg);
+    transition: none;
+  }
+  .tc-production-button[data-indicator]::before {
+    background: var(--_edge);
+  }
+  .tc-production-button[aria-pressed='true'] {
+    --_fill: var(--_fill-pressed);
+    --_fill-hover: var(--_fill-pressed);
+  }
+  .tc-production-button[aria-pressed='true']::before {
+    background: var(--_fg);
+  }
+
+  /* State text ("On") for a latched cover: shown only while aria-pressed="true", so the
+   * accessible name says "Black On" exactly when the indicator is lit. */
+  .tc-production-button__state {
+    display: none;
+    position: absolute;
+    inset-block-start: calc(var(--tc-border-width-heavy) + var(--tc-space-1));
+    inset-inline-end: var(--tc-space-1);
+    padding-inline: var(--tc-space-1);
+    font: var(--tc-text-overline);
+    letter-spacing: var(--tc-font-letter-spacing-caps);
+    color: var(--_fill-pressed);
+    background: var(--_fg);
+    border-radius: var(--tc-radius-xs);
+  }
+  .tc-production-button[aria-pressed='true'] .tc-production-button__state {
+    display: inline-block;
+  }
+
+  /* Disabled: muted, same size, no hover. Say why nearby (e.g. "Locked by Show Lock"). */
+  .tc-production-button:disabled,
+  .tc-production-button[aria-disabled='true']:not([aria-busy='true']) {
+    --_fill: var(--tc-color-surface-control);
+    --_fill-pressed: var(--tc-color-surface-control);
+    --_border: var(--tc-color-border-default);
+    --_edge: var(--tc-color-border-default);
+    --_fg: var(--tc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Pending: the app is sending. The spinner replaces the icon; the label and size stay. */
+  .tc-production-button[aria-busy='true'] {
+    cursor: progress;
+  }
+  .tc-production-button[aria-busy='true'] > :is(.tc-icon, .tc-glyph) {
+    display: none;
+  }
+  .tc-production-button[aria-busy='true']::after {
+    content: '';
+    order: -1;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--_icon-size);
+    block-size: var(--_icon-size);
+    border: var(--tc-border-width-thick) solid var(--_fg);
+    border-inline-end-color: transparent;
+    border-radius: var(--tc-radius-round);
+    animation: tc-spin calc(var(--tc-duration-slow) * 4) linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-production-button[aria-busy='true']::after {
+      animation: none;
+      border-inline-end-color: var(--_fg);
+      border-block-start-color: transparent;
+    }
+  }
+
+  /* Inline: one row at control height, for a footer or toolbar. Same colours and states. */
+  .tc-production-button[data-layout='inline'] {
+    --_height: var(--tc-density-control-height);
+    --_icon-size: var(--tc-density-icon-size);
+    --_edge-width: var(--tc-border-width-thick);
+    flex-direction: row;
+    gap: var(--tc-density-icon-gap);
+    min-inline-size: var(--tc-size-target-min);
+    padding-inline: var(--tc-density-control-padding-x);
+    font: var(--tc-text-control-strong);
+    letter-spacing: var(--tc-font-letter-spacing-label);
+    border-radius: var(--tc-radius-control);
+  }
+  .tc-production-button[data-layout='inline']::before {
+    block-size: var(--tc-border-width-thick);
+    border-start-start-radius: var(--tc-radius-control);
+    border-start-end-radius: var(--tc-radius-control);
+  }
+  .tc-production-button[data-layout='inline'] .tc-production-button__state {
+    position: static;
+  }
+  .tc-production-button[data-layout='inline']:active:not(:disabled, [aria-disabled='true']) {
+    padding-block-start: calc(var(--tc-border-width-thick) - var(--tc-border-width-hairline));
+  }
+
+  @media (forced-colors: active) {
+    .tc-production-button {
+      border-color: ButtonText;
+    }
+    .tc-production-button[aria-pressed='true']::before {
+      background: Highlight;
+    }
+  }
+}
+
+/* transport-controls */
+@layer tc {
+  /* TransportControls: previous / next (optionally first / last, play / pause) and a live counter.
+   *
+   * <div class="tc-transport" role="group" aria-label="Slide transport">
+   *   <button class="tc-icon-button" type="button" aria-label="Previous slide">${icon('chevron-left')}</button>
+   *   <output class="tc-transport__counter" aria-label="Slide">3 / 12</output>
+   *   <button class="tc-icon-button" type="button" aria-label="Next slide">${icon('chevron-right')}</button>
+   * </div>
+   *
+   * Children are ui IconButtons (native <button>s) plus the counter readout. Attached by default
+   * (shared hairlines, one rounded outline); data-attached="false" spaces them (individual).
+   * data-size="sm|lg|xl" sizes every child together (24/40/48px; default follows density).
+   * The counter reserves width for data-digits (default 3 → "999 / 999"), so it never reflows;
+   * left empty it shows "– / –" (unknown). Transport only reports intent: the app moves slides. */
+  .tc-transport {
+    --_height: var(--tc-density-control-height);
+    --_digits: 3;
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+  }
+  .tc-transport[data-attached='false'] {
+    gap: var(--tc-space-1);
+  }
+  .tc-transport[data-size='sm'] {
+    --_height: var(--tc-size-control-sm);
+  }
+  .tc-transport[data-size='lg'] {
+    --_height: var(--tc-size-control-lg);
+  }
+  .tc-transport[data-size='xl'] {
+    --_height: var(--tc-size-control-xl);
+  }
+  .tc-transport[data-digits='2'] {
+    --_digits: 2;
+  }
+  .tc-transport[data-digits='4'] {
+    --_digits: 4;
+  }
+
+  /* An explicit transport size sizes the IconButtons with it. */
+  .tc-transport[data-size] > .tc-icon-button {
+    --_size: var(--_height);
+  }
+  .tc-transport[data-size='sm'] > .tc-icon-button {
+    --_icon-size: var(--tc-size-icon-sm);
+  }
+  .tc-transport[data-size='lg'] > .tc-icon-button {
+    --_icon-size: var(--tc-size-icon-lg);
+  }
+  .tc-transport[data-size='xl'] > .tc-icon-button {
+    --_icon-size: var(--tc-size-icon-xl);
+  }
+
+  /* Counter readout: JetBrains Mono, tabular, neutral white, reserved width. Width is in ch
+   * (font-relative) so the digits it reserves always fit: (digits × 2 + " / ") characters. */
+  .tc-transport__counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    block-size: var(--_height);
+    min-inline-size: calc((var(--_digits) * 2 + 3) * 1ch + var(--tc-space-3) * 2);
+    padding-inline: var(--tc-space-3);
+    margin: 0;
+    font: var(--tc-readout-md);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    white-space: nowrap;
+    color: var(--tc-color-text-primary);
+    background: var(--tc-color-surface-canvas);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-strong);
+    border-radius: var(--tc-radius-control);
+  }
+  .tc-transport[data-size='sm'] .tc-transport__counter {
+    font: var(--tc-readout-sm);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    padding-inline: var(--tc-space-2);
+  }
+  /* Unknown: nothing reported yet. */
+  .tc-transport__counter:empty::before {
+    content: '– / –' / 'Unknown';
+    color: var(--tc-color-text-muted);
+  }
+  /* Stale: last-known position (the feed went quiet). Dashed frame, muted digits, history icon. */
+  .tc-transport__counter[data-tc-freshness='stale'] {
+    gap: var(--tc-space-1);
+    color: var(--tc-color-operation-stale-text);
+    border-style: dashed;
+    border-color: var(--tc-color-operation-stale-border);
+  }
+  .tc-transport__counter[data-tc-freshness='stale']:not(:empty)::before {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-sm);
+    block-size: var(--tc-size-icon-sm);
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /%3E%3Cpath d='M3 3v5h5' /%3E%3Cpath d='M12 7v5l4 2' /%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Attached: each item after the first overlaps its neighbour by one hairline; inner corners square. */
+  .tc-transport:not([data-attached='false'])
+    > :is(.tc-icon-button, .tc-button, .tc-transport__counter):not(
+      :nth-child(1 of .tc-icon-button, .tc-button, .tc-transport__counter)
+    ) {
+    margin-inline-start: calc(var(--tc-border-width-hairline) * -1);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .tc-transport:not([data-attached='false'])
+    > :is(.tc-icon-button, .tc-button, .tc-transport__counter):not(
+      :nth-last-child(1 of .tc-icon-button, .tc-button, .tc-transport__counter)
+    ) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .tc-transport:not([data-attached='false']) > :is(.tc-icon-button, .tc-button) {
+    min-inline-size: calc(var(--tc-size-target-min) + var(--tc-border-width-hairline));
+  }
+  /* Raise hovered / pressed items, and the focused one above all, so rings are never clipped. */
+  .tc-transport > :is(.tc-icon-button, .tc-button):is(:hover, [aria-pressed='true']) {
+    position: relative;
+    z-index: var(--tc-z-index-raised);
+  }
+  .tc-transport > :is(.tc-icon-button, .tc-button):focus-visible {
+    position: relative;
+    z-index: calc(var(--tc-z-index-raised) + 1);
+  }
+
+  @media (forced-colors: active) {
+    .tc-transport__counter {
+      border-color: CanvasText;
+    }
+  }
+}

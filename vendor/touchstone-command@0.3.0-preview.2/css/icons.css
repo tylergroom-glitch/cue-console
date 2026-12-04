@@ -1,0 +1,17 @@
+/* Touchstone Command Design System — icons v0.3.0-preview.2. Lucide 1.87.0 (ISC). Generated; do not edit. */
+@layer tc {
+  .tc-icon {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_icon-size, var(--tc-density-icon-size, var(--tc-size-icon-md)));
+    block-size: var(--_icon-size, var(--tc-density-icon-size, var(--tc-size-icon-md)));
+    stroke-width: var(--tc-icon-stroke-width-regular);
+    vertical-align: middle;
+  }
+  .tc-icon[data-size='xs'] { --_icon-size: var(--tc-size-icon-xs); stroke-width: var(--tc-icon-stroke-width-strong); }
+  .tc-icon[data-size='sm'] { --_icon-size: var(--tc-size-icon-sm); stroke-width: var(--tc-icon-stroke-width-strong); }
+  .tc-icon[data-size='md'] { --_icon-size: var(--tc-size-icon-md); }
+  .tc-icon[data-size='lg'] { --_icon-size: var(--tc-size-icon-lg); }
+  .tc-icon[data-size='xl'] { --_icon-size: var(--tc-size-icon-xl); }
+  [data-tc-theme='high-contrast'] .tc-icon { stroke-width: var(--tc-icon-stroke-width-strong); }
+}

@@ -1,0 +1,1638 @@
+/* Touchstone Command Design System — ui v0.3.0-preview.2. Generated; do not edit.
+ * Requires tokens.css and themes.css (and icons.css for .tc-icon). */
+
+/* Shared control primitives. Every rule lives in @layer tc so app styles can extend without
+ * !important, and uses semantic tokens only. Component-private custom properties use --_ names. */
+@layer tc {
+  /* A mask glyph: an icon painted in currentColor, for controls that can't contain an <svg>. */
+  .tc-glyph {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_glyph-size, var(--tc-density-icon-size));
+    block-size: var(--_glyph-size, var(--tc-density-icon-size));
+    background-color: currentColor;
+    mask: var(--_glyph) center / contain no-repeat;
+  }
+
+  /* Spinner for loading and pending states. Rotation is feedback, and stops under reduced motion
+   * (the static ring plus aria-busy and the visible label still communicate "busy"). */
+  .tc-spinner {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    border: var(--tc-border-width-thick) solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: var(--tc-radius-round);
+    animation: tc-spin calc(var(--tc-duration-slow) * 4) linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-spinner {
+      animation: none;
+      border-inline-end-color: currentColor;
+      border-block-start-color: transparent;
+    }
+  }
+  @keyframes tc-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .tc-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* button */
+@layer tc {
+  /* Button (Button Design Standard v1.0):
+   * <button class="tc-button" data-variant="primary|secondary|outline|ghost|danger"> */
+  .tc-button {
+    --_bg: var(--tc-color-surface-control);
+    --_bg-hover: var(--tc-color-surface-hover);
+    --_bg-pressed: var(--tc-color-surface-pressed);
+    --_fg: var(--tc-color-text-primary);
+    --_fg-pressed: var(--_fg);
+    --_border: var(--tc-color-border-strong);
+    --_border-hover: var(--_border);
+    --_height: var(--tc-density-control-height);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tc-density-icon-gap);
+    box-sizing: border-box;
+    block-size: var(--_height);
+    min-inline-size: var(--tc-size-target-min);
+    padding-block: 0;
+    padding-inline: var(--tc-density-control-padding-x);
+    margin: 0;
+    font: var(--tc-text-control);
+    color: var(--_fg);
+    background: var(--_bg);
+    border: var(--tc-border-width-hairline) solid var(--_border);
+    border-radius: var(--tc-radius-control);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+
+  .tc-button[data-variant='primary'] {
+    --_bg: var(--tc-color-accent-rest);
+    --_bg-hover: var(--tc-color-accent-hover);
+    --_bg-pressed: var(--tc-color-accent-pressed);
+    --_fg: var(--tc-color-text-on-accent);
+    --_border: var(--tc-color-accent-rest);
+  }
+  /* Destructive: restrained red tint at rest; solid only while pressed. Styling never replaces
+   * a confirmation or arm step. */
+  .tc-button[data-variant='danger'] {
+    --_bg: var(--tc-color-danger-subtle);
+    --_bg-hover: var(--tc-color-danger-subtle);
+    --_bg-pressed: var(--tc-color-danger-pressed);
+    --_fg: var(--tc-color-danger-text);
+    --_fg-pressed: var(--tc-color-text-on-danger);
+    --_border: var(--tc-color-danger-rest);
+    --_border-hover: var(--tc-color-danger-hover);
+  }
+  .tc-button[data-variant='outline'] {
+    --_bg: transparent;
+    --_fg: var(--tc-color-text-secondary);
+  }
+  .tc-button[data-variant='outline']:hover:not(:disabled, [aria-disabled='true']) {
+    --_fg: var(--tc-color-text-primary);
+  }
+  .tc-button[data-variant='ghost'] {
+    --_bg: transparent;
+    --_fg: var(--tc-color-text-secondary);
+    --_border: transparent;
+  }
+  .tc-button[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
+    --_fg: var(--tc-color-text-primary);
+  }
+
+  .tc-button[data-size='sm'] {
+    --_height: var(--tc-size-control-sm);
+    padding-inline: var(--tc-space-2);
+  }
+  .tc-button[data-size='lg'] {
+    --_height: var(--tc-size-control-lg);
+    padding-inline: var(--tc-space-4);
+  }
+  .tc-button[data-width='full'] {
+    inline-size: 100%;
+  }
+
+  .tc-button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-hover);
+    border-color: var(--_border-hover);
+  }
+  .tc-button:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-pressed);
+    color: var(--_fg-pressed);
+  }
+  .tc-button:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  /* Disabled: muted surface and foreground, same size, no hover or pressed. Disabled text is
+   * exempt from contrast, so say why nearby (e.g. a tooltip: "Locked by Show Lock"). */
+  .tc-button:disabled,
+  .tc-button[aria-disabled='true']:not([aria-busy='true']) {
+    --_bg: var(--tc-color-surface-control);
+    --_fg: var(--tc-color-text-disabled);
+    --_border: var(--tc-color-border-default);
+    cursor: not-allowed;
+  }
+  /* Outline and ghost keep their transparent surface (and ghost its missing border) when disabled. */
+  .tc-button[data-variant='outline']:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])),
+  .tc-button[data-variant='ghost']:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
+    --_bg: transparent;
+  }
+  .tc-button[data-variant='ghost']:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
+    --_border: transparent;
+  }
+
+  /* Loading: aria-busy="true" (also set aria-disabled="true" so it can't fire twice).
+   * A leading icon is swapped for the spinner and the label stays; with no icon the spinner
+   * overlays the centre and the label is hidden visually (still announced). Width never changes. */
+  .tc-button[aria-busy='true'] {
+    cursor: progress;
+  }
+  .tc-button[aria-busy='true']::before {
+    content: '';
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    box-sizing: border-box;
+    border: var(--tc-border-width-thick) solid var(--_fg);
+    border-inline-end-color: transparent;
+    border-radius: var(--tc-radius-round);
+    animation: tc-spin calc(var(--tc-duration-slow) * 4) linear infinite;
+    flex: none;
+  }
+  .tc-button[aria-busy='true'] > .tc-icon:first-child {
+    display: none;
+  }
+  .tc-button[aria-busy='true']:not(:has(> .tc-icon:first-child))::before {
+    position: absolute;
+    inset-block-start: calc(50% - var(--tc-density-icon-size) / 2);
+    inset-inline-start: calc(50% - var(--tc-density-icon-size) / 2);
+  }
+  .tc-button[aria-busy='true']:not(:has(> .tc-icon:first-child)) {
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-button[aria-busy='true']::before {
+      animation: none;
+      border-inline-end-color: var(--_fg);
+      border-block-start-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tc-button {
+      border-color: ButtonText;
+    }
+  }
+}
+
+/* button-group */
+@layer tc {
+  /* ButtonGroup: <div class="tc-button-group" role="group" aria-label="Transport">…buttons…</div>
+   * Attaches adjacent .tc-button / .tc-icon-button children into one segmented control: shared
+   * hairline borders, square inner corners, rounded outer corners. data-attached="false" spaces
+   * them instead; data-orientation="vertical" stacks them. Pure CSS: grouping changes nothing about
+   * what each button does. <tc-toggle-group> uses the same attached look. */
+  .tc-button-group {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+  }
+  :is(.tc-button-group, tc-toggle-group)[data-orientation='vertical'] {
+    flex-direction: column;
+  }
+  :is(.tc-button-group, tc-toggle-group)[data-attached='false'] {
+    gap: var(--tc-space-1);
+  }
+
+  /* Attached: each item after the first overlaps its neighbour by one hairline, so borders are shared. */
+  :is(.tc-button-group, tc-toggle-group):not([data-attached='false'], [data-orientation='vertical'])
+    > :is(.tc-button, .tc-icon-button):not(:nth-child(1 of .tc-button, .tc-icon-button)) {
+    margin-inline-start: calc(var(--tc-border-width-hairline) * -1);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  :is(.tc-button-group, tc-toggle-group):not([data-attached='false'], [data-orientation='vertical'])
+    > :is(.tc-button, .tc-icon-button):not(:nth-last-child(1 of .tc-button, .tc-icon-button)) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  :is(.tc-button-group, tc-toggle-group)[data-orientation='vertical']:not([data-attached='false'])
+    > :is(.tc-button, .tc-icon-button):not(:nth-child(1 of .tc-button, .tc-icon-button)) {
+    margin-block-start: calc(var(--tc-border-width-hairline) * -1);
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  :is(.tc-button-group, tc-toggle-group)[data-orientation='vertical']:not([data-attached='false'])
+    > :is(.tc-button, .tc-icon-button):not(:nth-last-child(1 of .tc-button, .tc-icon-button)) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  /* The shared hairline covers one edge of each neighbour; add it back so every item still
+   * offers the full minimum target (WCAG 2.5.8) at compact density and data-size="sm". */
+  :is(.tc-button-group, tc-toggle-group):not([data-attached='false'], [data-orientation='vertical'])
+    > :is(.tc-button, .tc-icon-button) {
+    min-inline-size: calc(var(--tc-size-target-min) + var(--tc-border-width-hairline));
+  }
+  :is(.tc-button-group, tc-toggle-group)[data-orientation='vertical']:not([data-attached='false'])
+    > :is(.tc-button, .tc-icon-button) {
+    min-block-size: calc(var(--tc-size-target-min) + var(--tc-border-width-hairline));
+  }
+  /* Stretch vertical items to one width so the stack reads as one control. */
+  :is(.tc-button-group, tc-toggle-group)[data-orientation='vertical'] > .tc-button {
+    justify-content: flex-start;
+  }
+
+  /* Raise the item that needs all four edges visible: pressed (selection border), hovered, and
+   * keyboard-focused above everything so its focus ring is never clipped by a neighbour. */
+  :is(.tc-button-group, tc-toggle-group)
+    > :is(.tc-button, .tc-icon-button):is(:hover, [aria-pressed='true']) {
+    position: relative;
+    z-index: var(--tc-z-index-raised);
+  }
+  :is(.tc-button-group, tc-toggle-group) > :is(.tc-button, .tc-icon-button):focus-visible {
+    position: relative;
+    z-index: calc(var(--tc-z-index-raised) + 1);
+  }
+}
+
+/* checkbox */
+@layer tc {
+  /* Checkbox: a native checkbox with a token-drawn box.
+   * <label class="tc-checkbox"><input type="checkbox"><span>Show slide notes</span></label>
+   * Indeterminate is set from script (input.indeterminate = true) and shows a minus.
+   * Errors use the shared field: wrap in <div class="tc-field" data-tone="error"> with a
+   * .tc-field__message, and set aria-invalid="true" + aria-describedby on the input.
+   * Group related checkboxes in <fieldset class="tc-fieldset"><legend>…</legend>…</fieldset>. */
+  .tc-fieldset {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tc-fieldset > legend {
+    margin-block-end: var(--tc-space-1);
+    padding: 0;
+    font: var(--tc-text-label);
+    color: var(--tc-color-text-secondary);
+  }
+
+  .tc-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-2);
+    box-sizing: border-box;
+    min-block-size: max(var(--tc-size-target-min), var(--tc-density-control-height));
+    font: var(--tc-text-body);
+    color: var(--tc-color-text-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .tc-checkbox > input[type='checkbox'] {
+    --_box-border: var(--_tone-border, var(--tc-color-border-control));
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    margin: 0;
+    color: var(--tc-color-text-on-accent);
+    background: var(--tc-color-surface-canvas);
+    border: var(--tc-border-width-hairline) solid var(--_box-border);
+    border-radius: var(--tc-radius-xs);
+    cursor: inherit;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  /* The glyph: painted in currentColor through a mask, hidden until checked or indeterminate. */
+  .tc-checkbox > input[type='checkbox']::before {
+    content: '';
+    inline-size: 100%;
+    block-size: 100%;
+    background-color: currentColor;
+    mask: var(--_glyph) center / contain no-repeat;
+    visibility: hidden;
+  }
+  .tc-checkbox > input[type='checkbox']:checked {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E");
+  }
+  .tc-checkbox > input[type='checkbox']:indeterminate {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E%3C/svg%3E");
+  }
+  .tc-checkbox > input[type='checkbox']:is(:checked, :indeterminate) {
+    background: var(--tc-color-accent-rest);
+    border-color: var(--tc-color-accent-rest);
+  }
+  .tc-checkbox > input[type='checkbox']:is(:checked, :indeterminate)::before {
+    visibility: visible;
+  }
+
+  .tc-checkbox:hover > input[type='checkbox']:not(:disabled, :checked, :indeterminate) {
+    background: var(--tc-color-surface-hover);
+  }
+  .tc-checkbox:hover > input[type='checkbox']:is(:checked, :indeterminate):not(:disabled) {
+    background: var(--tc-color-accent-hover);
+    border-color: var(--tc-color-accent-hover);
+  }
+  .tc-checkbox > input[type='checkbox']:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  /* Error: thicker critical border on the box (shape change, not color alone) + the field message. */
+  .tc-checkbox > input[type='checkbox'][aria-invalid='true'] {
+    border-width: var(--tc-border-width-thick);
+    border-color: var(--tc-color-status-critical-border);
+  }
+  .tc-checkbox > input[type='checkbox'][aria-invalid='true']:is(:checked, :indeterminate) {
+    box-shadow: 0 0 0 var(--tc-border-width-hairline) var(--tc-color-status-critical-border);
+  }
+
+  .tc-checkbox:has(> input:disabled) {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .tc-checkbox > input[type='checkbox'] {
+      border-color: ButtonText;
+    }
+    .tc-checkbox > input[type='checkbox']:is(:checked, :indeterminate) {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+      border-color: Highlight;
+    }
+  }
+}
+
+/* icon-button */
+@layer tc {
+  /* IconButton: <button class="tc-icon-button" type="button" aria-label="Next slide">${icon('skip-forward')}</button>
+   * A square command button with one icon and no visible label. The accessible name (aria-label or
+   * aria-labelledby) is required; pair it with <tc-tooltip label> so sighted operators see it too.
+   * Variants and sizes match Button (Button Design Standard v1.0):
+   * data-variant="primary|secondary|outline|ghost|danger", data-size="sm|lg". */
+  .tc-icon-button {
+    --_bg: var(--tc-color-surface-control);
+    --_bg-hover: var(--tc-color-surface-hover);
+    --_bg-pressed: var(--tc-color-surface-pressed);
+    --_fg: var(--tc-color-text-primary);
+    --_fg-pressed: var(--_fg);
+    --_border: var(--tc-color-border-strong);
+    --_border-hover: var(--_border);
+    --_size: var(--tc-density-control-height);
+    --_icon-size: var(--tc-density-icon-size);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    min-inline-size: var(--tc-size-target-min);
+    min-block-size: var(--tc-size-target-min);
+    padding: 0;
+    margin: 0;
+    color: var(--_fg);
+    background: var(--_bg);
+    border: var(--tc-border-width-hairline) solid var(--_border);
+    border-radius: var(--tc-radius-control);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+
+  .tc-icon-button[data-variant='primary'] {
+    --_bg: var(--tc-color-accent-rest);
+    --_bg-hover: var(--tc-color-accent-hover);
+    --_bg-pressed: var(--tc-color-accent-pressed);
+    --_fg: var(--tc-color-text-on-accent);
+    --_border: var(--tc-color-accent-rest);
+  }
+  /* Destructive: restrained red tint at rest; solid only while pressed. Styling never replaces
+   * a confirmation or arm step. */
+  .tc-icon-button[data-variant='danger'] {
+    --_bg: var(--tc-color-danger-subtle);
+    --_bg-hover: var(--tc-color-danger-subtle);
+    --_bg-pressed: var(--tc-color-danger-pressed);
+    --_fg: var(--tc-color-danger-text);
+    --_fg-pressed: var(--tc-color-text-on-danger);
+    --_border: var(--tc-color-danger-rest);
+    --_border-hover: var(--tc-color-danger-hover);
+  }
+  .tc-icon-button[data-variant='outline'] {
+    --_bg: transparent;
+    --_fg: var(--tc-color-text-secondary);
+  }
+  .tc-icon-button[data-variant='outline']:hover:not(:disabled, [aria-disabled='true']) {
+    --_fg: var(--tc-color-text-primary);
+  }
+  .tc-icon-button[data-variant='ghost'] {
+    --_bg: transparent;
+    --_fg: var(--tc-color-text-secondary);
+    --_border: transparent;
+  }
+  .tc-icon-button[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
+    --_fg: var(--tc-color-text-primary);
+  }
+
+  .tc-icon-button[data-size='sm'] {
+    --_size: var(--tc-size-control-sm);
+    --_icon-size: var(--tc-size-icon-sm);
+  }
+  .tc-icon-button[data-size='lg'] {
+    --_size: var(--tc-size-control-lg);
+    --_icon-size: var(--tc-size-icon-lg);
+  }
+
+  .tc-icon-button > .tc-icon,
+  .tc-icon-button > .tc-glyph {
+    --_glyph-size: var(--_icon-size);
+    inline-size: var(--_icon-size);
+    block-size: var(--_icon-size);
+    pointer-events: none;
+  }
+
+  .tc-icon-button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-hover);
+    border-color: var(--_border-hover);
+  }
+  .tc-icon-button:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-pressed);
+    color: var(--_fg-pressed);
+  }
+  .tc-icon-button:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  /* Disabled: muted surface and foreground, same size, no hover or pressed. Disabled is exempt
+   * from contrast, so say why in the tooltip (e.g. "Locked by Show Lock"). */
+  .tc-icon-button:disabled,
+  .tc-icon-button[aria-disabled='true']:not([aria-busy='true']) {
+    --_bg: var(--tc-color-surface-control);
+    --_fg: var(--tc-color-text-disabled);
+    --_border: var(--tc-color-border-default);
+    cursor: not-allowed;
+  }
+
+  /* Pressed (a mode toggle, or the selected item of a ToggleGroup): the selection role, as in
+   * ToggleButton. Selection blue is not action blue and never executes anything. */
+  .tc-icon-button[aria-pressed='true'] {
+    --_bg: var(--tc-color-surface-selected);
+    --_bg-hover: var(--tc-color-surface-selected);
+    --_bg-pressed: var(--tc-color-surface-pressed);
+    --_fg: var(--tc-color-operation-selected-text);
+    --_border: var(--tc-color-border-selected);
+    --_border-hover: var(--tc-color-border-selected);
+    box-shadow: inset 0 0 0 var(--tc-border-width-hairline) var(--tc-color-border-selected);
+  }
+
+  /* Loading: aria-busy="true" (with aria-disabled="true" so it can't fire twice). The spinner
+   * replaces the icon in place; the size and the accessible name never change. */
+  .tc-icon-button[aria-busy='true'] {
+    cursor: progress;
+  }
+  .tc-icon-button[aria-busy='true'] > * {
+    display: none;
+  }
+  .tc-icon-button[aria-busy='true']::before {
+    content: '';
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--_icon-size);
+    block-size: var(--_icon-size);
+    border: var(--tc-border-width-thick) solid var(--_fg);
+    border-inline-end-color: transparent;
+    border-radius: var(--tc-radius-round);
+    animation: tc-spin calc(var(--tc-duration-slow) * 4) linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-icon-button[aria-busy='true']::before {
+      animation: none;
+      border-inline-end-color: var(--_fg);
+      border-block-start-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tc-icon-button {
+      border-color: ButtonText;
+    }
+    .tc-icon-button[aria-pressed='true'] {
+      border-color: Highlight;
+      box-shadow: inset 0 0 0 var(--tc-border-width-hairline) Highlight;
+    }
+  }
+}
+
+/* keyboard-shortcut */
+@layer tc {
+  /* KeyboardShortcut: <kbd class="tc-kbd" aria-label="Command Shift L"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>L</kbd></kbd>
+   * Use formatShortcut('Mod+Shift+L') from @touchstone-command/ui for platform glyphs and the label. */
+  .tc-kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-1);
+    font: var(--tc-text-label);
+    color: var(--tc-color-text-secondary);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .tc-kbd > kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: var(--tc-size-control-xs);
+    block-size: var(--tc-size-control-xs);
+    padding-inline: var(--tc-space-1);
+    font: var(--tc-readout-sm);
+    font-size: var(--tc-font-size-xs);
+    line-height: var(--tc-font-line-height-none);
+    color: var(--tc-color-text-primary);
+    background: var(--tc-color-surface-control);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-strong);
+    border-block-end-width: var(--tc-border-width-thick);
+    border-radius: var(--tc-radius-xs);
+  }
+  /* Inside a button or menu item the shortcut is a quiet hint. */
+  .tc-button .tc-kbd {
+    margin-inline-start: var(--tc-space-2);
+    color: inherit;
+  }
+  .tc-button .tc-kbd > kbd {
+    background: transparent;
+    color: inherit;
+    border-color: currentColor;
+  }
+}
+
+/* numeric-input */
+@layer tc {
+  /* NumericInput: a .tc-input with spinbutton semantics, an optional unit and stepper buttons.
+   * <tc-numeric-input min="0" max="5000" step="10">
+   *   <div class="tc-input-group tc-numeric-input">
+   *     <input class="tc-input" id="preroll" data-mono inputmode="decimal" value="250">
+   *     <span class="tc-input-affix" data-side="end">ms</span>
+   *     <!-- the element appends: -->
+   *     <button class="tc-numeric-input__step" data-step="down" tabindex="-1" aria-label="Decrease Pre-roll">
+   *     <button class="tc-numeric-input__step" data-step="up" tabindex="-1" aria-label="Increase Pre-roll">
+   *   </div>
+   * </tc-numeric-input>
+   * Reuses .tc-field / .tc-input / .tc-input-group / .tc-input-affix from text-input. */
+  tc-numeric-input {
+    display: block;
+    min-inline-size: 0;
+  }
+  .tc-numeric-input {
+    isolation: isolate;
+  }
+
+  /* Values are right-aligned with tabular numerals so digits line up and never jitter. */
+  .tc-numeric-input > .tc-input {
+    text-align: end;
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+  }
+  .tc-numeric-input > .tc-input:focus-visible {
+    z-index: var(--tc-z-index-raised);
+  }
+
+  /* Unit (fps, ms, dB, %): set in mono like the value. The element writes the unit length to
+   * --_unit-ch so the value's end padding reserves exactly that width; nothing reflows. */
+  .tc-numeric-input > .tc-input-affix[data-side='end'] {
+    font: var(--tc-readout-sm);
+    line-height: var(--tc-font-line-height-none);
+    color: var(--tc-color-text-secondary);
+    z-index: var(--tc-z-index-raised);
+  }
+  .tc-numeric-input:has(> .tc-input-affix[data-side='end']) > .tc-input {
+    padding-inline-end: calc(
+      var(--tc-density-control-padding-x) + var(--_unit-ch, 3) * 1ch + var(--tc-space-2)
+    );
+  }
+  .tc-numeric-input:has(> .tc-input-affix[data-side='end']) > .tc-input[aria-invalid='true'] {
+    padding-inline-end: calc(
+      var(--tc-density-control-padding-x) + var(--_unit-ch, 3) * 1ch + var(--tc-space-2) -
+        var(--tc-border-width-hairline)
+    );
+  }
+
+  /* Steppers: joined to the end of the input, square, the height of the control. */
+  .tc-numeric-input:has(> .tc-numeric-input__step:not([hidden])) > .tc-input {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .tc-numeric-input:has(> .tc-numeric-input__step:not([hidden]))
+    > .tc-input-affix[data-side='end'] {
+    inset-inline-end: calc(
+      var(--tc-density-control-padding-x) + 2 *
+        (var(--tc-density-control-height) - var(--tc-border-width-hairline))
+    );
+  }
+  .tc-numeric-input__step {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--tc-density-control-height);
+    block-size: var(--tc-density-control-height);
+    margin: 0;
+    margin-inline-start: calc(var(--tc-border-width-hairline) * -1);
+    padding: 0;
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-control);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-control);
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  .tc-numeric-input__step:last-child {
+    border-start-end-radius: var(--tc-radius-control);
+    border-end-end-radius: var(--tc-radius-control);
+  }
+  .tc-numeric-input__step::before {
+    content: '';
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    background-color: currentColor;
+    mask: var(--_glyph) center / contain no-repeat;
+  }
+  .tc-numeric-input__step[data-step='down'] {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E%3C/svg%3E");
+  }
+  .tc-numeric-input__step[data-step='up'] {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E%3Cpath d='M12 5v14' /%3E%3C/svg%3E");
+  }
+  .tc-numeric-input__step:hover:not(:disabled) {
+    color: var(--tc-color-text-primary);
+    background: var(--tc-color-surface-hover);
+  }
+  .tc-numeric-input__step:active:not(:disabled) {
+    background: var(--tc-color-surface-pressed);
+  }
+  .tc-numeric-input__step:focus-visible {
+    z-index: var(--tc-z-index-raised);
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  .tc-numeric-input__step:disabled {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+  .tc-numeric-input__step[hidden] {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .tc-numeric-input__step {
+      border-color: ButtonText;
+    }
+    .tc-numeric-input__step::before {
+      background-color: ButtonText;
+    }
+  }
+}
+
+/* radio-group */
+@layer tc {
+  /* RadioGroup: native radios in a fieldset. The browser provides arrow-key movement and the
+   * single tab stop.
+   * <fieldset class="tc-radio-group" data-orientation="vertical|horizontal">
+   *   <legend>Program output</legend>
+   *   <label class="tc-radio"><input type="radio" name="out" value="a"><span>Machine A</span></label>
+   *   …
+   * </fieldset>
+   * Errors use the shared field: wrap the fieldset in <div class="tc-field" data-tone="error">,
+   * add a .tc-field__message after it, point the fieldset's aria-describedby at the message and set
+   * aria-invalid="true" on the radios. */
+  .tc-radio-group {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tc-radio-group > legend {
+    margin-block-end: var(--tc-space-1);
+    padding: 0;
+    font: var(--tc-text-label);
+    color: var(--tc-color-text-secondary);
+  }
+  .tc-radio-group[data-orientation='horizontal'] {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--tc-space-4);
+  }
+
+  .tc-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-2);
+    box-sizing: border-box;
+    min-block-size: max(var(--tc-size-target-min), var(--tc-density-control-height));
+    font: var(--tc-text-body);
+    color: var(--tc-color-text-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .tc-radio > input[type='radio'] {
+    --_ring: var(--_tone-border, var(--tc-color-border-control));
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    margin: 0;
+    background: var(--tc-color-surface-canvas);
+    border: var(--tc-border-width-hairline) solid var(--_ring);
+    border-radius: var(--tc-radius-round);
+    cursor: inherit;
+    transition: border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  /* The dot: accent, half the circle, shown only when checked. */
+  .tc-radio > input[type='radio']::before {
+    content: '';
+    inline-size: 50%;
+    block-size: 50%;
+    background: var(--tc-color-accent-rest);
+    border-radius: var(--tc-radius-round);
+    visibility: hidden;
+  }
+  .tc-radio > input[type='radio']:checked {
+    border-width: var(--tc-border-width-thick);
+    border-color: var(--tc-color-accent-rest);
+  }
+  .tc-radio > input[type='radio']:checked::before {
+    visibility: visible;
+  }
+
+  .tc-radio:hover > input[type='radio']:not(:disabled) {
+    background: var(--tc-color-surface-hover);
+  }
+  .tc-radio:hover > input[type='radio']:checked:not(:disabled) {
+    border-color: var(--tc-color-accent-hover);
+  }
+  .tc-radio > input[type='radio']:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  .tc-radio > input[type='radio'][aria-invalid='true']:not(:checked) {
+    border-width: var(--tc-border-width-thick);
+    border-color: var(--tc-color-status-critical-border);
+  }
+
+  .tc-radio:has(> input:disabled) {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .tc-radio > input[type='radio'] {
+      border-color: ButtonText;
+    }
+    .tc-radio > input[type='radio']:checked {
+      border-color: Highlight;
+    }
+    .tc-radio > input[type='radio']::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+}
+
+/* search-input */
+@layer tc {
+  /* SearchInput: a type="search" .tc-input with a leading search icon and a clear button.
+   * <tc-search-input>
+   *   <div class="tc-input-group tc-search-input">
+   *     <span class="tc-input-affix" data-side="start">${icon('search')}</span>
+   *     <input type="search" class="tc-input" aria-label="Search cues">
+   *     <button type="button" class="tc-search-input__clear" aria-label="Clear search" hidden></button>
+   *   </div>
+   *   <span class="tc-search-input__count" id="cue-count">12 cues</span>
+   * </tc-search-input>
+   * The element adds the clear button if missing, shows it only when there is text, and links
+   * the count with aria-describedby. Filtering and debouncing are the app's job. */
+  tc-search-input {
+    display: flex;
+    align-items: center;
+    gap: var(--tc-space-2);
+    min-inline-size: 0;
+  }
+  tc-search-input > .tc-search-input {
+    flex: 1;
+  }
+
+  /* Hide the native WebKit clear/decoration: the design-system clear button replaces it. */
+  .tc-input[type='search'] {
+    appearance: none;
+  }
+  .tc-input[type='search']::-webkit-search-cancel-button,
+  .tc-input[type='search']::-webkit-search-decoration {
+    appearance: none;
+    display: none;
+  }
+
+  /* End padding is always reserved for the clear button, so text never reflows when it appears. */
+  .tc-search-input > .tc-input {
+    padding-inline-end: var(--tc-density-control-height);
+  }
+  .tc-search-input > .tc-input[aria-invalid='true'] {
+    padding-inline-end: calc(var(--tc-density-control-height) - var(--tc-border-width-hairline));
+  }
+
+  .tc-search-input__clear {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--tc-density-control-height);
+    margin: 0;
+    padding: 0;
+    color: var(--tc-color-text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--tc-radius-control);
+    cursor: pointer;
+  }
+  .tc-search-input__clear::before {
+    content: '';
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18' /%3E%3Cpath d='m6 6 12 12' /%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .tc-search-input__clear:hover {
+    color: var(--tc-color-text-primary);
+  }
+  .tc-search-input__clear:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: calc(var(--tc-focus-ring-width) * -1);
+  }
+  .tc-search-input__clear[hidden] {
+    display: none;
+  }
+
+  /* Result count: reported by the app, tabular so it doesn't jitter as results change. */
+  .tc-search-input__count {
+    flex: none;
+    font: var(--tc-readout-sm);
+    font-size: var(--tc-font-size-xs);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    color: var(--tc-color-text-secondary);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .tc-search-input__clear::before {
+      background-color: ButtonText;
+    }
+  }
+}
+
+/* segmented-control */
+@layer tc {
+  /* SegmentedControl: a radio group drawn as one row of attached segments. Choosing a segment
+   * selects a view or mode; it never executes anything.
+   * <fieldset class="tc-segmented">
+   *   <legend class="tc-visually-hidden">Monitor view</legend>
+   *   <label><input type="radio" name="view" value="program" checked><span>Program</span></label>
+   *   <label><input type="radio" name="view" value="preview"><span>Preview</span></label>
+   * </fieldset>
+   * The native radios stay focusable (one tab stop, arrow keys move the selection) but are hidden;
+   * the segment shows focus. Selected uses the selection role, never action blue. Disable one
+   * segment with disabled on its input, or the whole control with disabled on the fieldset.
+   * data-width="full" stretches the segments evenly across the container. */
+  .tc-segmented {
+    display: inline-flex;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tc-segmented[data-width='full'] {
+    display: flex;
+  }
+  .tc-segmented[data-width='full'] > label {
+    flex: 1;
+  }
+
+  .tc-segmented > label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tc-space-2);
+    box-sizing: border-box;
+    block-size: var(--tc-density-control-height);
+    min-inline-size: var(--tc-size-target-min);
+    padding-inline: var(--tc-density-control-padding-x);
+    font: var(--tc-text-body-strong);
+    line-height: var(--tc-font-line-height-none);
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-control);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-control);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  /* Shared borders: each segment overlaps the previous one's edge. */
+  .tc-segmented > label + label {
+    margin-inline-start: calc(var(--tc-border-width-hairline) * -1);
+  }
+  .tc-segmented > label:first-of-type {
+    border-start-start-radius: var(--tc-radius-control);
+    border-end-start-radius: var(--tc-radius-control);
+  }
+  .tc-segmented > label:last-of-type {
+    border-start-end-radius: var(--tc-radius-control);
+    border-end-end-radius: var(--tc-radius-control);
+  }
+
+  /* The radio covers its segment, invisible, so clicks and focus land on the real input. */
+  .tc-segmented > label > input[type='radio'] {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .tc-segmented > label:hover:not(:has(> input:disabled, > input:checked)) {
+    color: var(--tc-color-text-primary);
+    background: var(--tc-color-surface-hover);
+  }
+  .tc-segmented > label:active:not(:has(> input:disabled, > input:checked)) {
+    background: var(--tc-color-surface-pressed);
+  }
+  .tc-segmented > label:has(> input:checked) {
+    z-index: var(--tc-z-index-raised);
+    color: var(--tc-color-operation-selected-text);
+    background: var(--tc-color-surface-selected);
+    border-color: var(--tc-color-border-selected);
+    box-shadow: inset 0 0 0 var(--tc-border-width-hairline) var(--tc-color-border-selected);
+  }
+  .tc-segmented > label:has(> input:focus-visible) {
+    z-index: var(--tc-z-index-raised);
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  .tc-segmented > label:has(> input:disabled) {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+  /* A disabled fieldset dims once, not once per segment. */
+  .tc-segmented:disabled {
+    opacity: var(--tc-opacity-disabled);
+  }
+  .tc-segmented:disabled > label:has(> input:disabled) {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    .tc-segmented > label {
+      border-color: ButtonText;
+    }
+    .tc-segmented > label:has(> input:checked) {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+      border-color: Highlight;
+    }
+  }
+}
+
+/* select */
+@layer tc {
+  /* Select: a native <select> on the shared .tc-input surface, with a chevron drawn by the wrapper.
+   * <div class="tc-field">
+   *   <label class="tc-field__label" for="fps">Frame rate</label>
+   *   <span class="tc-select">
+   *     <select class="tc-select__control tc-input" id="fps">…</select>
+   *   </span>
+   * </div>
+   * Pure CSS. The native popup follows the theme through color-scheme (set by every theme). */
+  .tc-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  .tc-select::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: var(--tc-density-control-padding-x);
+    inline-size: var(--tc-density-icon-size);
+    block-size: var(--tc-density-icon-size);
+    background-color: var(--tc-color-text-secondary);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6' /%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+  }
+  .tc-select:has(> .tc-select__control:disabled)::after {
+    opacity: var(--tc-opacity-disabled);
+  }
+
+  /* End padding reserves the chevron so long option text truncates before it. */
+  .tc-select > .tc-select__control.tc-input {
+    flex: 1;
+    appearance: none;
+    padding-inline-end: calc(
+      var(--tc-density-control-padding-x) + var(--tc-density-icon-size) + var(--tc-space-2)
+    );
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tc-select > .tc-select__control[aria-invalid='true'] {
+    padding-inline-end: calc(
+      var(--tc-density-control-padding-x) + var(--tc-density-icon-size) + var(--tc-space-2) -
+        var(--tc-border-width-hairline)
+    );
+  }
+  .tc-select > .tc-select__control:disabled {
+    cursor: not-allowed;
+  }
+  /* A disabled empty first option acts as the placeholder: muted until a real value is chosen. */
+  .tc-select > .tc-select__control:has(> option[value='']:checked) {
+    color: var(--tc-color-text-muted);
+  }
+  .tc-select__control option,
+  .tc-select__control optgroup {
+    color: var(--tc-color-text-primary);
+  }
+  .tc-select__control optgroup {
+    font-weight: var(--tc-font-weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    .tc-select::after {
+      background-color: ButtonText;
+    }
+  }
+}
+
+/* tabs */
+@layer tc {
+  /* Tabs: line tabs that switch between panels in place.
+   * <tc-tabs activation="automatic|manual">
+   *   <div class="tc-tabs__list" role="tablist" aria-label="Settings sections">
+   *     <button class="tc-tab" role="tab" id="tab-net" aria-controls="panel-net" aria-selected="true">
+   *       ${icon('wifi')}<span>Network</span><span class="tc-tab__count">2</span>
+   *     </button>
+   *   </div>
+   *   <div class="tc-tabs__panel" role="tabpanel" id="panel-net" aria-labelledby="tab-net">…</div>
+   * </tc-tabs>
+   * Selected uses the selection role (blue line), never the action fill: a tab shows a view,
+   * it doesn't execute anything. */
+  tc-tabs {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  /* One row, never wraps: extra tabs scroll horizontally. */
+  .tc-tabs__list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    border-block-end: var(--tc-border-width-hairline) solid var(--tc-color-border-default);
+  }
+
+  .tc-tab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--tc-space-2);
+    box-sizing: border-box;
+    block-size: var(--tc-density-control-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--tc-density-control-padding-x);
+    font: var(--tc-text-body-strong);
+    line-height: var(--tc-font-line-height-none);
+    color: var(--tc-color-text-secondary);
+    background: transparent;
+    border: 0;
+    border-block: var(--tc-border-width-thick) solid transparent;
+    border-radius: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  .tc-tab:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--tc-color-text-primary);
+    background: var(--tc-color-surface-hover);
+  }
+  .tc-tab:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--tc-color-surface-pressed);
+  }
+  .tc-tab[aria-selected='true'] {
+    color: var(--tc-color-text-primary);
+    border-block-end-color: var(--tc-color-border-selected);
+  }
+  /* Inset ring: the list scrolls, so an outside ring would be clipped. */
+  .tc-tab:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: calc(var(--tc-focus-ring-width) * -1);
+  }
+  .tc-tab:disabled,
+  .tc-tab[aria-disabled='true'] {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+  .tc-tab > .tc-icon {
+    flex: none;
+  }
+
+  /* Count badge (the only rounded shape here, per the badge exception). */
+  .tc-tab__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: var(--tc-size-control-xs);
+    padding-inline: var(--tc-space-1);
+    font: var(--tc-readout-sm);
+    font-size: var(--tc-font-size-xs);
+    line-height: var(--tc-font-line-height-snug);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+    color: var(--tc-color-text-secondary);
+    background: var(--tc-color-surface-control);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-default);
+    border-radius: var(--tc-radius-round);
+  }
+  .tc-tab[aria-selected='true'] .tc-tab__count {
+    color: var(--tc-color-text-primary);
+    border-color: var(--tc-color-border-strong);
+  }
+
+  /* Vertical: a side list with the selection line on the inline-end edge. */
+  tc-tabs:has(> .tc-tabs__list[aria-orientation='vertical']) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--tc-density-panel-padding);
+  }
+  .tc-tabs__list[aria-orientation='vertical'] {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-block-end: 0;
+    border-inline-end: var(--tc-border-width-hairline) solid var(--tc-color-border-default);
+  }
+  .tc-tabs__list[aria-orientation='vertical'] > .tc-tab {
+    justify-content: flex-start;
+    border-block: 0;
+    border-inline: var(--tc-border-width-thick) solid transparent;
+  }
+  .tc-tabs__list[aria-orientation='vertical'] > .tc-tab[aria-selected='true'] {
+    border-inline-end-color: var(--tc-color-border-selected);
+  }
+
+  .tc-tabs__panel {
+    min-inline-size: 0;
+    padding-block: var(--tc-density-panel-padding);
+  }
+  .tc-tabs__list[aria-orientation='vertical'] ~ .tc-tabs__panel {
+    padding-block: 0;
+  }
+  .tc-tabs__panel:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  .tc-tabs__panel[hidden] {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .tc-tab[aria-selected='true'] {
+      border-block-end-color: Highlight;
+    }
+    .tc-tabs__list[aria-orientation='vertical'] > .tc-tab[aria-selected='true'] {
+      border-inline-end-color: Highlight;
+    }
+  }
+}
+
+/* text-input */
+@layer tc {
+  /* Field: label + control + hint + validation message. Shared by every input-like control.
+   * <div class="tc-field" data-tone="error|warning|success">
+   *   <label class="tc-field__label" for="ip">Machine IP</label>
+   *   <input class="tc-input" id="ip" aria-describedby="ip-hint ip-msg" aria-invalid="true">
+   *   <p class="tc-field__hint" id="ip-hint">…</p>
+   *   <p class="tc-field__message" id="ip-msg">…</p>
+   * </div> */
+  .tc-field {
+    display: grid;
+    gap: var(--tc-space-1);
+    min-inline-size: 0;
+  }
+  .tc-field__label {
+    font: var(--tc-text-label);
+    color: var(--tc-color-text-secondary);
+  }
+  .tc-field__label[data-required]::after {
+    content: ' (required)';
+    color: var(--tc-color-text-muted);
+    font-weight: var(--tc-font-weight-regular);
+  }
+  .tc-field__hint {
+    margin: 0;
+    font: var(--tc-text-caption);
+    color: var(--tc-color-text-muted);
+  }
+  .tc-field__message {
+    display: none;
+    align-items: start;
+    gap: var(--tc-space-1);
+    margin: 0;
+    font: var(--tc-text-caption);
+    font-weight: var(--tc-font-weight-medium);
+  }
+  .tc-field__message::before {
+    content: '';
+    flex: none;
+    inline-size: var(--tc-size-icon-sm);
+    block-size: var(--tc-size-icon-sm);
+    background-color: currentColor;
+    mask: var(--_glyph) center / contain no-repeat;
+  }
+  .tc-field[data-tone] .tc-field__message {
+    display: flex;
+  }
+  .tc-field[data-tone='error'] {
+    --_tone-border: var(--tc-color-status-critical-border);
+  }
+  .tc-field[data-tone='error'] .tc-field__message {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 9-6 6' /%3E%3Cpath d='M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z' /%3E%3Cpath d='m9 9 6 6' /%3E%3C/svg%3E");
+    color: var(--tc-color-status-critical-text);
+  }
+  .tc-field[data-tone='warning'] {
+    --_tone-border: var(--tc-color-status-warning-border);
+  }
+  .tc-field[data-tone='warning'] .tc-field__message {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3' /%3E%3Cpath d='M12 9v4' /%3E%3Cpath d='M12 17h.01' /%3E%3C/svg%3E");
+    color: var(--tc-color-status-warning-text);
+  }
+  .tc-field[data-tone='success'] .tc-field__message {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='m16 9-5.5 5.5L8 12' /%3E%3C/svg%3E");
+    color: var(--tc-color-status-success-text);
+  }
+
+  /* Input surface (text, search, numeric, select). Inset: canvas fill, ≥3:1 control border. */
+  .tc-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--tc-density-control-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--tc-density-control-padding-x);
+    font: var(--tc-text-body);
+    line-height: var(--tc-font-line-height-none);
+    color: var(--tc-color-text-primary);
+    background: var(--tc-color-surface-canvas);
+    border: var(--tc-border-width-hairline) solid
+      var(--_tone-border, var(--tc-color-border-control));
+    border-radius: var(--tc-radius-control);
+    transition: border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  .tc-input::placeholder {
+    color: var(--tc-color-text-muted);
+    opacity: 1;
+  }
+  .tc-input:hover:not(:disabled, [readonly]) {
+    background: var(--tc-color-surface-panel);
+  }
+  .tc-input:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+  .tc-input[aria-invalid='true'] {
+    border-color: var(--tc-color-status-critical-border);
+    border-width: var(--tc-border-width-thick);
+    padding-inline: calc(var(--tc-density-control-padding-x) - var(--tc-border-width-hairline));
+  }
+  .tc-input:disabled {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+  .tc-input[readonly] {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--tc-color-border-strong);
+  }
+  /* Technical values: IP addresses, ports, timecode. */
+  .tc-input[data-mono] {
+    font: var(--tc-readout-sm);
+    line-height: var(--tc-font-line-height-none);
+    font-variant-numeric: var(--tc-font-numeric-tabular);
+  }
+
+  /* Input with leading/trailing adornments (icon, unit, buttons). */
+  .tc-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  .tc-input-group > .tc-input {
+    flex: 1;
+  }
+  .tc-input-affix {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    color: var(--tc-color-text-muted);
+    font: var(--tc-text-body-sm);
+    pointer-events: none;
+  }
+  .tc-input-affix[data-side='start'] {
+    inset-inline-start: var(--tc-density-control-padding-x);
+  }
+  .tc-input-affix[data-side='end'] {
+    inset-inline-end: var(--tc-density-control-padding-x);
+  }
+  .tc-input-group:has(> .tc-input-affix[data-side='start']) > .tc-input {
+    padding-inline-start: calc(
+      var(--tc-density-control-padding-x) + var(--tc-density-icon-size) + var(--tc-space-2)
+    );
+  }
+}
+
+/* toggle-button */
+@layer tc {
+  /* ToggleButton: a .tc-button with aria-pressed. Pressed uses the selection role (blue border,
+   * selected surface, check-free), never the action fill: a toggle selects a mode, it doesn't
+   * execute. Wrap in <tc-toggle-button> for built-in toggling, or manage aria-pressed yourself. */
+  .tc-button[aria-pressed='true'] {
+    --_bg: var(--tc-color-surface-selected);
+    --_bg-hover: var(--tc-color-surface-selected);
+    --_bg-pressed: var(--tc-color-surface-pressed);
+    --_fg: var(--tc-color-operation-selected-text);
+    --_border: var(--tc-color-border-selected);
+    --_border-hover: var(--tc-color-border-selected);
+    box-shadow: inset 0 0 0 var(--tc-border-width-hairline) var(--tc-color-border-selected);
+  }
+  tc-toggle-button {
+    display: inline-flex;
+  }
+}
+
+/* toggle-group */
+@layer tc {
+  /* ToggleGroup: <tc-toggle-group selection="single|multiple" aria-label="Monitor layout">
+   *   <button class="tc-icon-button" type="button" data-value="single" aria-label="Single">…</button>…
+   * </tc-toggle-group>
+   * Attached like ButtonGroup (data-attached="false" and data-orientation="vertical" work the same;
+   * see button-group.css). Pressed items use the selection role from button/icon-button, never the
+   * action fill: choosing a mode never executes a live command. */
+  tc-toggle-group {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+  }
+}
+
+/* toggle-switch */
+@layer tc {
+  /* ToggleSwitch: a native checkbox with role="switch". Changes take effect immediately.
+   * <label class="tc-switch">
+   *   <input type="checkbox" role="switch">
+   *   <span class="tc-switch__state" data-on="On" data-off="Off" aria-hidden="true"></span>
+   *   <span class="tc-switch__label">Preview audio</span>
+   * </label>
+   * Rectangular track (radius-control), never a pill. The optional state text shows On/Off so the
+   * state is never carried by thumb position or color alone; both words are laid out in the same
+   * grid cell so the row never changes width. data-layout="spread" puts the label first and the
+   * switch at the end of a full-width row (settings panels). */
+  .tc-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tc-space-2);
+    box-sizing: border-box;
+    min-block-size: max(var(--tc-size-target-min), var(--tc-density-control-height));
+    font: var(--tc-text-body);
+    color: var(--tc-color-text-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .tc-switch > input[type='checkbox'] {
+    --_track-h: calc(var(--tc-density-icon-size) + var(--tc-space-1));
+    --_track-w: calc(var(--_track-h) * 1.8);
+    --_inset: var(--tc-border-width-thick);
+    --_thumb: calc(var(--_track-h) - var(--tc-border-width-hairline) * 2 - var(--_inset) * 2);
+    appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--_track-w);
+    block-size: var(--_track-h);
+    margin: 0;
+    background: var(--tc-color-surface-canvas);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-control);
+    border-radius: var(--tc-radius-control);
+    cursor: inherit;
+    transition:
+      background-color var(--tc-duration-fast) var(--tc-easing-standard),
+      border-color var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  .tc-switch > input[type='checkbox']::before {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--_inset);
+    inset-inline-start: var(--_inset);
+    inline-size: var(--_thumb);
+    block-size: var(--_thumb);
+    background: var(--tc-color-text-secondary);
+    border-radius: var(--tc-radius-xs);
+    transition: inset-inline-start var(--tc-duration-fast) var(--tc-easing-standard);
+  }
+  .tc-switch > input[type='checkbox']:checked {
+    background: var(--tc-color-accent-rest);
+    border-color: var(--tc-color-accent-rest);
+  }
+  .tc-switch > input[type='checkbox']:checked::before {
+    inset-inline-start: calc(
+      var(--_track-w) - var(--tc-border-width-hairline) * 2 - var(--_inset) - var(--_thumb)
+    );
+    background: var(--tc-color-text-on-accent);
+  }
+
+  .tc-switch:hover > input[type='checkbox']:not(:disabled, :checked) {
+    background: var(--tc-color-surface-hover);
+  }
+  .tc-switch:hover > input[type='checkbox']:checked:not(:disabled) {
+    background: var(--tc-color-accent-hover);
+    border-color: var(--tc-color-accent-hover);
+  }
+  .tc-switch > input[type='checkbox']:focus-visible {
+    outline: var(--tc-focus-ring-width) solid var(--tc-focus-ring-color);
+    outline-offset: var(--tc-focus-ring-offset);
+  }
+
+  /* State text: both words share one grid cell, so On/Off never changes the row width. */
+  .tc-switch__state {
+    display: inline-grid;
+    flex: none;
+    font: var(--tc-text-label);
+    font-weight: var(--tc-font-weight-semibold);
+    color: var(--tc-color-text-secondary);
+  }
+  .tc-switch__state::before,
+  .tc-switch__state::after {
+    grid-area: 1 / 1;
+  }
+  .tc-switch__state::before {
+    content: attr(data-off);
+  }
+  .tc-switch__state::after {
+    content: attr(data-on);
+    visibility: hidden;
+  }
+  .tc-switch:has(> input:checked) > .tc-switch__state {
+    color: var(--tc-color-text-primary);
+  }
+  .tc-switch:has(> input:checked) > .tc-switch__state::before {
+    visibility: hidden;
+  }
+  .tc-switch:has(> input:checked) > .tc-switch__state::after {
+    visibility: visible;
+  }
+
+  .tc-switch[data-layout='spread'] {
+    display: flex;
+    inline-size: 100%;
+  }
+  .tc-switch[data-layout='spread'] > .tc-switch__label {
+    order: -1;
+    flex: 1;
+  }
+
+  .tc-switch:has(> input:disabled) {
+    opacity: var(--tc-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tc-switch > input[type='checkbox'],
+    .tc-switch > input[type='checkbox']::before {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .tc-switch > input[type='checkbox'] {
+      border-color: ButtonText;
+    }
+    .tc-switch > input[type='checkbox']::before {
+      background: ButtonText;
+    }
+    .tc-switch > input[type='checkbox']:checked {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+    }
+    .tc-switch > input[type='checkbox']:checked::before {
+      background: HighlightText;
+    }
+  }
+}
+
+/* tooltip */
+@layer tc {
+  /* Tooltip: <tc-tooltip for="target-id" placement="top|bottom|start|end">Next slide <kbd class="tc-kbd">…</kbd></tc-tooltip>
+   * A manual popover in the top layer, positioned by the element next to its target. Short,
+   * plain text plus an optional shortcut; never interactive content. No entry animation: it
+   * appears in place, so there is nothing to reduce under prefers-reduced-motion. */
+  tc-tooltip {
+    --_offset: var(--tc-space-2);
+
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: var(--tc-size-panel-tooltip-max);
+    padding-block: var(--tc-space-1);
+    padding-inline: var(--tc-space-2);
+    overflow: visible;
+    font: var(--tc-text-body-sm);
+    color: var(--tc-color-text-primary);
+    text-align: start;
+    overflow-wrap: break-word;
+    background: var(--tc-color-surface-elevated);
+    border: var(--tc-border-width-hairline) solid var(--tc-color-border-strong);
+    border-radius: var(--tc-radius-control);
+    box-shadow: var(--tc-shadow-overlay);
+    z-index: var(--tc-z-index-tooltip);
+  }
+  /* Before the element upgrades (no popover attribute yet) keep the content out of the layout. */
+  tc-tooltip:not([popover]) {
+    display: none;
+  }
+  tc-tooltip .tc-kbd {
+    margin-inline-start: var(--tc-space-2);
+  }
+
+  @media (forced-colors: active) {
+    tc-tooltip {
+      border-color: CanvasText;
+    }
+  }
+}
