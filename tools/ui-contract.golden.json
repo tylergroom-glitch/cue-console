@@ -1,0 +1,1141 @@
+{
+ "#alignPage": "no visible effect",
+ "#arrowIdle": "no visible effect",
+ "#arrowStyle": {
+  "ls:cue-console": {
+   "arrowStyle": "\"chase\""
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#bgClear": "no visible effect",
+ "#bgCustom": {
+  "ls:cue-console-bg": "{\"type\":\"color\",\"value\":\"#123456\"}"
+ },
+ "#connect": {
+  "calls": [
+   "{\"kind\":\"device\",\"api\":\"serial\",\"call\":\"request\"}",
+   "{\"kind\":\"device\",\"api\":\"hid\",\"call\":\"request\"}"
+  ]
+ },
+ "#copyLink": {
+  "calls": [
+   "{\"kind\":\"clipboard\",\"text\":\"http://<local>/view.html?db=https%3A%2F%2Fdsan-f12e2-default-rtdb.firebaseio.com&k=931ezr367k&tod=1&timer=1&arrows=1&extras=1&detail=0&clear=0\"}"
+  ]
+ },
+ "#dbEdit": "no visible effect",
+ "#dbUrl": {
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}"
+  ]
+ },
+ "#detectScreens": {
+  "calls": [
+   "{\"kind\":\"screens\"}"
+  ]
+ },
+ "#drawerClose": "no visible effect",
+ "#feedCopy": {
+  "calls": [
+   "{\"kind\":\"clipboard\",\"text\":\"ws://<local>/feed\"}"
+  ]
+ },
+ "#feedOn": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"feedConfig\",\"args\":\"[{\\\"enabled\\\":true,\\\"port\\\":8787}]\"}"
+  ]
+ },
+ "#feedPort": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"feedConfig\",\"args\":\"[{\\\"enabled\\\":false,\\\"port\\\":8}]\"}"
+  ]
+ },
+ "#feedRefresh": "no visible effect",
+ "#flashZero": {
+  "ls:cue-console": {
+   "flashAtZero": "true"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#helpBtn": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-help": "shown 70px 70px 560px 560px",
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles"
+   ]
+  }
+ },
+ "#layoutCopy": {
+  "calls": [
+   "{\"kind\":\"clipboard\",\"text\":\"{\\n  \\\"win-timer\\\": {\\n    \\\"left\\\": \\\"16px\\\",\\n    \\\"top\\\": \\\"16px\\\",\\n    \\\"width\\\": \\\"330px\\\",\\n    \\\"height\\\": \\\"200px\\\"\\n  },\\n  \\\"win-arrows\\\": {\\n    \\\"left\\\": \\\"16px\\\",\\n    \\\"top\\\": \\\"226px\\\",\\n    \\\"width\\\": \\\"330px\\\",\\n    \\\"height\\\":\"}"
+  ]
+ },
+ "#layoutDelete": "no visible effect",
+ "#layoutPick": "no visible effect",
+ "#layoutSave": {
+  "ls:cue-console-layouts": "{\"Test\":{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"cle",
+  "calls": [
+   "{\"kind\":\"dialog\",\"type\":\"prompt\",\"text\":\"Name this layout (for example: Ballroom, Breakout, Stage left)\"}"
+  ]
+ },
+ "#lockBtn": {
+  "ls:cue-console": {
+   "locked": "true"
+  },
+  "body": "hide-details locked"
+ },
+ "#lockUi": {
+  "ls:cue-console": {
+   "locked": "true"
+  },
+  "body": "hide-details locked"
+ },
+ "#msgClear": {
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#msgSend": {
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#msgText": {
+  "ls:cue-console": {
+   "message": "\"Contract test\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"Contract test\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#newLink": {
+  "ls:cue-console": {
+   "showKey": "\"ks5mqj80fh\""
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/ks5mqj80fh/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#openLink": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/view.html?db=https%3A%2F%2Fdsan-f12e2-default-rtdb.firebaseio.com&k=931ezr367k&tod=1&timer=1&arrows=1&extras=1&detail=0&clear=0\",\"name\":\"_blank\"}"
+  ]
+ },
+ "#openShow": {
+  "calls": [
+   "{\"kind\":\"screens\"}",
+   "{\"kind\":\"open\",\"url\":\"/view.html?local=1&full=1\",\"name\":\"cue-show-screen\"}"
+  ]
+ },
+ "#oscHelpBtn": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-help": "shown 70px 70px 560px 560px",
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles"
+   ]
+  }
+ },
+ "#oscMon": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"oscMonitor\",\"args\":\"[true]\"}"
+  ]
+ },
+ "#oscOn": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"oscConfig\",\"args\":\"[{\\\"enabled\\\":true,\\\"ports\\\":[53000,7001]}]\"}"
+  ]
+ },
+ "#oscPorts": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"oscConfig\",\"args\":\"[{\\\"enabled\\\":false,\\\"ports\\\":[]}]\"}"
+  ]
+ },
+ "#oscRefresh": "no visible effect",
+ "#rawClear": "no visible effect",
+ "#rawCopy": {
+  "calls": [
+   "{\"kind\":\"clipboard\",\"text\":\"\"}"
+  ]
+ },
+ "#rawDedupe": "no visible effect",
+ "#rawOn": "no visible effect",
+ "#reset": {
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#resetLayout": {
+  "navigates": "reload"
+ },
+ "#rlArrowStyle": {
+  "ls:cue-console": {
+   "arrowOpts": "{\"remote\":{\"style\":\"same\",\"stacked\":false,\"idle\":40},\"show\":{\"style\":\"classic\",\"stacked\":false,\"idle\":40}}",
+   "rlArrow": "\"classic\""
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}"
+  ]
+ },
+ "#rlAuto": {
+  "ls:cue-console": {
+   "rlayout": "{\"timer\":{\"x\":2.5,\"y\":2.5,\"w\":95,\"h\":67,\"on\":true,\"size\":0.86,\"color\":\"auto\",\"align\":\"center\"},\"arrows\":{\"x\":2.5,\"y\":71.5,\"w\":95,\"h\":26,\"on\":true,\"size\":1,\"color\":\"auto\",\"align\":\"center\"},\"tod\":{\"x\":4",
+   "layouts": "{\"remote\":{\"timer\":{\"x\":4,\"y\":6,\"w\":92,\"h\":56,\"on\":true,\"size\":0.86,\"color\":\"auto\",\"align\":\"center\"},\"arrows\":{\"x\":16,\"y\":64,\"w\":68,\"h\":30,\"on\":true,\"size\":1,\"color\":\"auto\",\"align\":\"center\"},\"tod\":{\"x"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":2.5,\\\"y\\\":2.5,\\\"w\\\":95,\\\"h\\\":67,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":2.5,\\\"y\\\":71.5,\\\"w\\\":95,\\\"h\\\":26,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#rlBgCustom": {
+  "ls:cue-console": {
+   "bgsLite": "{\"remote\":{\"type\":\"color\",\"value\":\"#000000\",\"fit\":\"cover\",\"zoom\":100,\"x\":50,\"y\":50},\"show\":{\"type\":\"color\",\"value\":\"#123456\"}}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#123456\\\"}}\"}"
+  ]
+ },
+ "#rlBgFit": "no visible effect",
+ "#rlBgX": "no visible effect",
+ "#rlBgY": "no visible effect",
+ "#rlBgZoom": "no visible effect",
+ "#rlIdle": {
+  "ls:cue-console": {
+   "arrowOpts": "{\"remote\":{\"style\":\"same\",\"stacked\":false,\"idle\":40},\"show\":{\"style\":\"same\",\"stacked\":false,\"idle\":20}}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#rlPreset": {
+  "ls:cue-console": {
+   "rlayout": "{\"timer\":{\"x\":6,\"y\":24,\"w\":88,\"h\":44,\"on\":true,\"size\":0.8,\"color\":\"auto\",\"align\":\"center\"},\"tod\":{\"x\":6,\"y\":4,\"w\":40,\"h\":14,\"on\":true,\"size\":0.7,\"color\":\"#DCE2E8\",\"align\":\"left\"},\"nownext\":{\"x\":6,\"y\":",
+   "layouts": "{\"remote\":{\"timer\":{\"x\":4,\"y\":6,\"w\":92,\"h\":56,\"on\":true,\"size\":0.86,\"color\":\"auto\",\"align\":\"center\"},\"arrows\":{\"x\":16,\"y\":64,\"w\":68,\"h\":30,\"on\":true,\"size\":1,\"color\":\"auto\",\"align\":\"center\"},\"tod\":{\"x"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":6,\\\"y\\\":24,\\\"w\\\":88,\\\"h\\\":44,\\\"on\\\":true,\\\"size\\\":0.8,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":6,\\\"y\\\":4,\\\"w\\\":40,\\\"h\\\":14,\\\"on\\\":true,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":6,\\\"y\\\":72,\\\"w\\\":88,\\\"h\\\":10,\\\"on\\\":true,\\\"size\\\":0.6,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"cent\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#rlPreview": "no visible effect",
+ "#rlSnap": "no visible effect",
+ "#rlStacked": {
+  "ls:cue-console": {
+   "arrowOpts": "{\"remote\":{\"style\":\"same\",\"stacked\":false,\"idle\":40},\"show\":{\"style\":\"same\",\"stacked\":true,\"idle\":40}}",
+   "rlStacked": "true"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}"
+  ]
+ },
+ "#rlTarget": {
+  "ls:cue-console": {
+   "rlTarget": "\"remote\""
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#rosAdd": "no visible effect",
+ "#rosExport": "no visible effect",
+ "#rosMins": "no visible effect",
+ "#rosName": "no visible effect",
+ "#rosNext": {
+  "ls:cue-console": {
+   "ros": "{\"items\":[],\"current\":0,\"startedAt\":<time>}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#rosStart": "no visible effect",
+ "#rosStop": {
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#settingsBtn": {
+  "ui": {
+   "drawer": true
+  }
+ },
+ "#showDetails": {
+  "ls:cue-console": {
+   "showDetails": "true"
+  },
+  "body": ""
+ },
+ "#showName": {
+  "ls:cue-console": {
+   "showKey": "\"<id>\"",
+   "showName": "\"Contract test\""
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/<id>/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#showPanel": {
+  "ls:cue-console": {
+   "showPanel": "\"timer\""
+  }
+ },
+ "#showPass": {
+  "ls:cue-console": {
+   "showPass": "\"Contract test\""
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/<id>/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#showScreen": "no visible effect",
+ "#showView": {
+  "calls": [
+   "{\"kind\":\"screens\"}",
+   "{\"kind\":\"open\",\"url\":\"/view.html?local=1&full=1\",\"name\":\"cue-show-screen\"}"
+  ]
+ },
+ "#sound": {
+  "ls:cue-console": {
+   "soundOn": "true"
+  }
+ },
+ "#stacked": {
+  "ls:cue-console": {
+   "arrowStacked": "true"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#stopZero": {
+  "ls:cue-console": {
+   "stopAtZero": "true"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "#todFormat": {
+  "ls:cue-console": {
+   "clock24": "true"
+  }
+ },
+ "#todMode": "no visible effect",
+ "#todSeconds": {
+  "ls:cue-console": {
+   "clockSeconds": "false"
+  }
+ },
+ "#updApply": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"applyPageNow\",\"args\":\"[]\"}"
+  ]
+ },
+ "#updCheck": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"checkNow\",\"args\":\"[]\"}"
+  ]
+ },
+ "#updPause": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"setUpdatePrefs\",\"args\":\"[{\\\"paused\\\":true,\\\"pinnedPage\\\":false}]\"}"
+  ]
+ },
+ "#updUnpin": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"setUpdatePrefs\",\"args\":\"[{\\\"pinnedPage\\\":false,\\\"paused\\\":false}]\"}"
+  ]
+ },
+ "#updUnskip": {
+  "calls": [
+   "{\"kind\":\"app\",\"call\":\"setUpdatePrefs\",\"args\":\"[{\\\"skip\\\":null,\\\"paused\\\":false,\\\"pinnedPage\\\":false}]\"}"
+  ]
+ },
+ "#viewerBase": {
+  "ls:tcg-viewer-base": "Contract test"
+ },
+ "bar button \"Windows\"": {
+  "ui": {
+   "menu": "open",
+   "chosen": "auto,win-arrows,win-clock,win-rlayout,win-timer"
+  }
+ },
+ "drawer button.al[data-a=\"bottom\"]": "no visible effect",
+ "drawer button.al[data-a=\"hcenter\"]": "no visible effect",
+ "drawer button.al[data-a=\"hdist\"]": "no visible effect",
+ "drawer button.al[data-a=\"left\"]": "no visible effect",
+ "drawer button.al[data-a=\"right\"]": "no visible effect",
+ "drawer button.al[data-a=\"top\"]": "no visible effect",
+ "drawer button.al[data-a=\"vcenter\"]": "no visible effect",
+ "drawer button.al[data-a=\"vdist\"]": "no visible effect",
+ "drawer button.swatch[data-color=\"#000000\"]": {
+  "ls:cue-console-bg": "{\"type\":\"color\",\"value\":\"#000000\"}",
+  "ui": {
+   "chosen": "#000000,auto"
+  }
+ },
+ "drawer button.swatch[data-color=\"#0047BB\"]": {
+  "ls:cue-console-bg": "{\"type\":\"color\",\"value\":\"#0047BB\"}",
+  "ui": {
+   "chosen": "#0047BB,auto"
+  }
+ },
+ "drawer button.swatch[data-color=\"#00B140\"]": {
+  "ls:cue-console-bg": "{\"type\":\"color\",\"value\":\"#00B140\"}",
+  "ui": {
+   "chosen": "#00B140,auto"
+  }
+ },
+ "drawer button.swatch[data-color=\"#B4232A\"]": {
+  "ls:cue-console-bg": "{\"type\":\"color\",\"value\":\"#B4232A\"}",
+  "ui": {
+   "chosen": "#B4232A,auto"
+  }
+ },
+ "drawer input.vidSlotLabel \"\"": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Contract test\",\"bind\":\"auto\"},{\"label\":\"Backup\",\"bind\":\"auto\"},{\"label\":\"Video 3\",\"bind\":\"auto\"},{\"label\":\"Video 4\",\"bind\":\"auto\"}]"
+  },
+  "ui": {
+   "chosen": "auto,win-arrows,win-clock,win-rlayout,win-timer"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer input.vidSlotLabel \"\"'": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"auto\"},{\"label\":\"Contract test\",\"bind\":\"auto\"},{\"label\":\"Video 3\",\"bind\":\"auto\"},{\"label\":\"Video 4\",\"bind\":\"auto\"}]"
+  },
+  "ui": {
+   "chosen": "auto,win-arrows,win-clock,win-rlayout,win-timer"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer input.vidSlotLabel \"\"''": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"auto\"},{\"label\":\"Backup\",\"bind\":\"auto\"},{\"label\":\"Contract test\",\"bind\":\"auto\"},{\"label\":\"Video 4\",\"bind\":\"auto\"}]"
+  },
+  "ui": {
+   "chosen": "auto,win-arrows,win-clock,win-rlayout,win-timer"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer input.vidSlotLabel \"\"'''": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"auto\"},{\"label\":\"Backup\",\"bind\":\"auto\"},{\"label\":\"Video 3\",\"bind\":\"auto\"},{\"label\":\"Contract test\",\"bind\":\"auto\"}]"
+  },
+  "ui": {
+   "chosen": "auto,win-arrows,win-clock,win-rlayout,win-timer"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer select.vidSlotBind \"Next free machineOff\"": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"off\"},{\"label\":\"Backup\",\"bind\":\"auto\"},{\"label\":\"Video 3\",\"bind\":\"auto\"},{\"label\":\"Video 4\",\"bind\":\"auto\"}]"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer select.vidSlotBind \"Next free machineOff\"'": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"auto\"},{\"label\":\"Backup\",\"bind\":\"off\"},{\"label\":\"Video 3\",\"bind\":\"auto\"},{\"label\":\"Video 4\",\"bind\":\"auto\"}]"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer select.vidSlotBind \"Next free machineOff\"''": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"auto\"},{\"label\":\"Backup\",\"bind\":\"auto\"},{\"label\":\"Video 3\",\"bind\":\"off\"},{\"label\":\"Video 4\",\"bind\":\"auto\"}]"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "drawer select.vidSlotBind \"Next free machineOff\"'''": {
+  "ls:cue-console": {
+   "vidSlots": "[{\"label\":\"Primary\",\"bind\":\"auto\"},{\"label\":\"Backup\",\"bind\":\"auto\"},{\"label\":\"Video 3\",\"bind\":\"auto\"},{\"label\":\"Video 4\",\"bind\":\"off\"}]"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\",\\\"fit\\\":\\\"cover\\\",\\\"zoom\\\":100,\\\"x\\\":50,\\\"y\\\":50}}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-arrows button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":true"
+  },
+  "ui": {
+   "win:win-arrows": "shown clear 16px 226px 330px 200px"
+  }
+ },
+ "win-arrows button.mini \"Minimize\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":true,\"clear\":false"
+  },
+  "ui": {
+   "win:win-arrows": "hidden 16px 226px 330px 200px",
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Cue lights"
+   ]
+  }
+ },
+ "win-arrows button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=arrows\",\"name\":\"cue-arrows\"}"
+  ]
+ },
+ "win-back button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-back": "hidden clear 460px 200px 320px 200px"
+  }
+ },
+ "win-back button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Back arrow"
+   ]
+  }
+ },
+ "win-back button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=back\",\"name\":\"cue-back\"}"
+  ]
+ },
+ "win-clock button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-clock": "shown clear 16px 436px 330px 200px"
+  }
+ },
+ "win-clock button.mini \"Minimize\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-clock": "hidden 16px 436px 330px 200px",
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Time of day"
+   ]
+  }
+ },
+ "win-clock button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=clock\",\"name\":\"cue-clock\"}"
+  ]
+ },
+ "win-debug button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Dongles"
+   ]
+  }
+ },
+ "win-help button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Help"
+   ]
+  }
+ },
+ "win-msg button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Message"
+   ]
+  }
+ },
+ "win-msg button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=msg\",\"name\":\"cue-msg\"}"
+  ]
+ },
+ "win-msg button.quick \"2 minutes\"": {
+  "ls:cue-console": {
+   "message": "\"2 minutes\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"2 minutes\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-msg button.quick \"Check your mic\"": {
+  "ls:cue-console": {
+   "message": "\"Check your mic\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"Check your mic\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-msg button.quick \"Repeat the question\"": {
+  "ls:cue-console": {
+   "message": "\"Repeat the question\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"Repeat the question\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-msg button.quick \"Slow down\"": {
+  "ls:cue-console": {
+   "message": "\"Slow down\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"Slow down\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-msg button.quick \"Time is up\"": {
+  "ls:cue-console": {
+   "message": "\"Time is up\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"Time is up\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-msg button.quick \"Wrap up\"": {
+  "ls:cue-console": {
+   "message": "\"Wrap up\""
+  },
+  "body": "hide-details msg-live",
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"state\\\",\\\"state\\\":{\\\"slide\\\":0,\\\"total\\\":0,\\\"lastCue\\\":null,\\\"lastCueAt\\\":null,\\\"connected\\\":false,\\\"timerConnected\\\":false,\\\"live\\\":null},\\\"message\\\":\\\"Wrap up\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"fetch\",\"method\":\"PUT\",\"url\":\"dsan-f12e2-default-rtdb.firebaseio.com/shows/931ezr367k/state.json\",\"body\":\"{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"},\\\"nownext\\\":{\\\"x\\\":4,\\\"y\\\":94,\\\"w\\\":92,\\\"h\\\":6,\\\"on\\\":false,\\\"size\\\":0.5,\\\"color\\\":\\\"#8C98A5\\\",\\\"align\\\":\\\"center\\\"},\\\"message\\\":{\\\"x\\\":10,\\\"y\\\":2,\\\"\"}"
+  ]
+ },
+ "win-next button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-next": "hidden clear 120px 200px 320px 200px"
+  }
+ },
+ "win-next button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow"
+   ]
+  }
+ },
+ "win-next button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=next\",\"name\":\"cue-next\"}"
+  ]
+ },
+ "win-remote button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Remote link"
+   ]
+  }
+ },
+ "win-remote input.vopt[data-k=\"arrows\"]": {
+  "ls:cue-console": {
+   "viewerOpts": "{\"tod\":true,\"timer\":true,\"arrows\":false,\"extras\":true,\"detail\":false,\"clear\":false}"
+  }
+ },
+ "win-remote input.vopt[data-k=\"clear\"]": {
+  "ls:cue-console": {
+   "viewerOpts": "{\"tod\":true,\"timer\":true,\"arrows\":true,\"extras\":true,\"detail\":false,\"clear\":true}"
+  }
+ },
+ "win-remote input.vopt[data-k=\"detail\"]": {
+  "ls:cue-console": {
+   "viewerOpts": "{\"tod\":true,\"timer\":true,\"arrows\":true,\"extras\":true,\"detail\":true,\"clear\":false}"
+  }
+ },
+ "win-remote input.vopt[data-k=\"extras\"]": {
+  "ls:cue-console": {
+   "viewerOpts": "{\"tod\":true,\"timer\":true,\"arrows\":true,\"extras\":false,\"detail\":false,\"clear\":false}"
+  }
+ },
+ "win-remote input.vopt[data-k=\"timer\"]": {
+  "ls:cue-console": {
+   "viewerOpts": "{\"tod\":true,\"timer\":false,\"arrows\":true,\"extras\":true,\"detail\":false,\"clear\":false}"
+  }
+ },
+ "win-remote input.vopt[data-k=\"tod\"]": {
+  "ls:cue-console": {
+   "viewerOpts": "{\"tod\":false,\"timer\":true,\"arrows\":true,\"extras\":true,\"detail\":false,\"clear\":false}"
+  }
+ },
+ "win-rlayout button.mini \"Minimize\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-rlayout": "hidden 356px 16px 900px 620px",
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Screen builder"
+   ]
+  }
+ },
+ "win-rlayout button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=rlayout\",\"name\":\"cue-rlayout\"}"
+  ]
+ },
+ "win-rlayout button.ral[data-a=\"bottom\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"hcent\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"hdist\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"height\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"left\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"right\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"top\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"vcent\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"vdist\"]": "no visible effect",
+ "win-rlayout button.ral[data-a=\"width\"]": "no visible effect",
+ "win-rlayout button.swatch[data-color=\"#000000\"]": {
+  "ls:cue-console": {
+   "bgsLite": "{\"remote\":{\"type\":\"color\",\"value\":\"#000000\",\"fit\":\"cover\",\"zoom\":100,\"x\":50,\"y\":50},\"show\":{\"type\":\"color\",\"value\":\"#000000\"}}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#000000\\\"}}\"}"
+  ]
+ },
+ "win-rlayout button.swatch[data-color=\"#0047BB\"]": {
+  "ls:cue-console": {
+   "bgsLite": "{\"remote\":{\"type\":\"color\",\"value\":\"#000000\",\"fit\":\"cover\",\"zoom\":100,\"x\":50,\"y\":50},\"show\":{\"type\":\"color\",\"value\":\"#0047BB\"}}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#0047BB\\\"}}\"}"
+  ]
+ },
+ "win-rlayout button.swatch[data-color=\"#00B140\"]": {
+  "ls:cue-console": {
+   "bgsLite": "{\"remote\":{\"type\":\"color\",\"value\":\"#000000\",\"fit\":\"cover\",\"zoom\":100,\"x\":50,\"y\":50},\"show\":{\"type\":\"color\",\"value\":\"#00B140\"}}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#00B140\\\"}}\"}"
+  ]
+ },
+ "win-rlayout button.swatch[data-color=\"#101520\"]": {
+  "ls:cue-console": {
+   "bgsLite": "{\"remote\":{\"type\":\"color\",\"value\":\"#000000\",\"fit\":\"cover\",\"zoom\":100,\"x\":50,\"y\":50},\"show\":{\"type\":\"color\",\"value\":\"#101520\"}}"
+  },
+  "calls": [
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"view\\\",\\\"doc\\\":{\\\"layout\\\":{\\\"timer\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":92,\\\"h\\\":56,\\\"on\\\":true,\\\"size\\\":0.86,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"arrows\\\":{\\\"x\\\":16,\\\"y\\\":64,\\\"w\\\":68,\\\"h\\\":30,\\\"on\\\":true,\\\"size\\\":1,\\\"color\\\":\\\"auto\\\",\\\"align\\\":\\\"center\\\"},\\\"tod\\\":{\\\"x\\\":4,\\\"y\\\":6,\\\"w\\\":20,\\\"h\\\":10,\\\"on\\\":false,\\\"size\\\":0.7,\\\"color\\\":\\\"#DCE2E8\\\",\\\"align\\\":\\\"left\\\"}\"}",
+   "{\"kind\":\"broadcast\",\"channel\":\"tcg-cue-console\",\"msg\":\"{\\\"type\\\":\\\"viewbg\\\",\\\"bg\\\":{\\\"type\\\":\\\"color\\\",\\\"value\\\":\\\"#101520\\\"}}\"}"
+  ]
+ },
+ "win-ros button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Run of show"
+   ]
+  }
+ },
+ "win-ros button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=ros\",\"name\":\"cue-ros\"}"
+  ]
+ },
+ "win-timer button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":true},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false"
+  },
+  "ui": {
+   "win:win-timer": "shown clear 16px 16px 330px 200px"
+  }
+ },
+ "win-timer button.mini \"Minimize\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":true,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false"
+  },
+  "ui": {
+   "win:win-timer": "hidden 16px 16px 330px 200px",
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Speaker timer"
+   ]
+  }
+ },
+ "win-timer button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=timer\",\"name\":\"cue-timer\"}"
+  ]
+ },
+ "win-timer button.prog[data-prog=\"0\"]": "no visible effect",
+ "win-timer button.prog[data-prog=\"1\"]": "no visible effect",
+ "win-timer button.prog[data-prog=\"2\"]": "no visible effect",
+ "win-timer button.prog[data-prog=\"3\"]": "no visible effect",
+ "win-timer button.prog[data-prog=\"auto\"]": "no visible effect",
+ "win-video button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-video": "hidden clear 120px 150px 360px 220px"
+  }
+ },
+ "win-video button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Primary"
+   ]
+  }
+ },
+ "win-video button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=video\",\"name\":\"cue-video\"}"
+  ]
+ },
+ "win-video2 button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-video2": "hidden clear 160px 190px 360px 220px"
+  }
+ },
+ "win-video2 button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Backup"
+   ]
+  }
+ },
+ "win-video2 button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=video2\",\"name\":\"cue-video2\"}"
+  ]
+ },
+ "win-video3 button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-video3": "hidden clear 200px 230px 360px 220px"
+  }
+ },
+ "win-video3 button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Video 3"
+   ]
+  }
+ },
+ "win-video3 button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=video3\",\"name\":\"cue-video3\"}"
+  ]
+ },
+ "win-video4 button.clearbg \"Toggle panel background\"": {
+  "ls:cue-console": {
+   "layout": "{\"win-timer\":{\"left\":\"16px\",\"top\":\"16px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":false},\"win-arrows\":{\"left\":\"16px\",\"top\":\"226px\",\"width\":\"330px\",\"height\":\"200px\",\"min\":false,\"clear\":fals"
+  },
+  "ui": {
+   "win:win-video4": "hidden clear 240px 270px 360px 220px"
+  }
+ },
+ "win-video4 button.mini \"Minimize\"": {
+  "ui": {
+   "dock": [
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Next arrow",
+    "Back arrow",
+    "Help",
+    "Next arrow",
+    "Back arrow",
+    "Remote link",
+    "Message",
+    "Run of show",
+    "Dongles",
+    "Video 4"
+   ]
+  }
+ },
+ "win-video4 button.pop \"Open in its own window\"": {
+  "calls": [
+   "{\"kind\":\"open\",\"url\":\"/index.html?panel=video4\",\"name\":\"cue-video4\"}"
+  ]
+ }
+}
