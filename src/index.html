@@ -69,13 +69,12 @@ a{color:var(--tc-color-text-link)}
 .chip:has(.dot[data-state="error"]){color:var(--tc-color-status-critical-text);border-color:var(--tc-color-status-critical-border)}
 
 /* ---------- settings drawer ---------- */
-#scrim{position:fixed;inset:0;background:var(--tc-color-surface-scrim);z-index:var(--tc-z-index-drawer);opacity:0;pointer-events:none;
-  transition:opacity var(--tc-duration-base) var(--tc-easing-standard)}
-#scrim.on{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;right:0;height:100%;width:340px;max-width:88vw;z-index:calc(var(--tc-z-index-drawer) + 1);
   background:var(--tc-color-surface-panel);border-left:var(--tc-border-width-hairline) solid var(--tc-color-border-strong);transform:translateX(104%);
   transition:transform var(--tc-duration-slow) var(--tc-easing-enter);display:flex;flex-direction:column;box-shadow:var(--tc-shadow-overlay)}
 #drawer.on{transform:none}
+/* panels slide left to make room while Settings is open (see makeRoom) */
+.win.making-room{transition:transform var(--tc-duration-slow) var(--tc-easing-enter)}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;height:var(--tc-size-shell-header);padding:0 var(--tc-space-4);
   border-bottom:var(--tc-border-width-hairline) solid var(--line)}
 .drawer-head strong{font-family:var(--tc-font-family-display);font-size:var(--tc-font-size-lg);font-weight:var(--tc-font-weight-semibold)}
@@ -247,7 +246,7 @@ body.hide-details #tSource,body.hide-details #progRow{display:none}
 @keyframes flashOnly{0%{opacity:1}70%{opacity:1}100%{opacity:var(--idle,.4)}}
 @media (prefers-reduced-motion: reduce){
   .cue-arrow.fire .shape,.cue-arrow.fire path,.cue-arrow.fire circle{animation:flashOnly .5s linear !important;transform:none !important;-webkit-mask-image:none !important;mask-image:none !important}
-  #drawer,#scrim{transition:none}
+  #drawer{transition:none}
 }
 
 .count{font-family:var(--tc-font-family-mono);font-weight:var(--tc-font-weight-medium);font-variant-numeric:tabular-nums;line-height:.95;text-align:center;font-size:min(52cqh,42cqw)}
@@ -360,7 +359,6 @@ body.popout .win header{display:none}
   </div>
 </div>
 
-<div id="scrim"></div>
 <aside id="drawer" aria-label="Settings">
   <div class="drawer-head">
     <strong>Settings</strong>
@@ -2253,15 +2251,50 @@ document.addEventListener('keydown', e => {
   ids.forEach(id => { if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ['style'] }); });
   sync();
 })();
+// While Settings is open, panels under it slide left just far enough to clear
+// it, and slide back when it closes. The slide is a transform, so the saved
+// layout never changes; a panel grabbed while slid settles where it is shown.
+const roomShift = new Map();
+function makeRoom(open) {
+  const ws = $('workspace'), d = $('drawer');
+  if (!ws || !d) return;
+  roomShift.forEach((_, w) => { w.style.transform = ''; });
+  if (!open) { roomShift.clear(); return; }
+  roomShift.clear();
+  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tc-space-2')) || 0;
+  const avail = ws.clientWidth - d.offsetWidth - gap;
+  ws.querySelectorAll(':scope > .win').forEach(w => {
+    if (!w.offsetParent) return;                       // closed panels stay put
+    const L = w.offsetLeft, W = w.offsetWidth;
+    const shift = Math.max(0, Math.min(L, L + W - avail));
+    if (!shift) return;
+    w.classList.add('making-room');
+    w.style.transform = `translateX(${-shift}px)`;
+    roomShift.set(w, shift);
+  });
+}
+function settleRoom(w) {
+  const shift = roomShift.get(w);
+  if (shift == null) return;
+  roomShift.delete(w);
+  w.classList.remove('making-room');
+  w.style.transform = '';
+  w.style.left = Math.round(w.offsetLeft - shift) + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  const w = e.target.closest && e.target.closest('#workspace > .win');
+  if (w) settleRoom(w);
+}, true);
+window.addEventListener('resize', () => { if ($('drawer') && $('drawer').classList.contains('on')) makeRoom(true); });
 function openDrawer(open) {
-  const d = $('drawer'), sc = $('scrim');
+  const d = $('drawer');
   if (!d) return;
   d.classList.toggle('on', open);
-  if (sc) sc.classList.toggle('on', open);
+  // no scrim: the panels move aside so they stay visible and usable
+  makeRoom(open);
 }
 on('settingsBtn', 'click', () => openDrawer(!$('drawer').classList.contains('on')));
 on('drawerClose', 'click', () => openDrawer(false));
-on('scrim', 'click', () => openDrawer(false));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') openDrawer(false);
 });
