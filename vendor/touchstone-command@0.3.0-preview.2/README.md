@@ -1,7 +1,5 @@
 # Touchstone Command Design System 0.3.0-preview.2 (vendored)
 
-> **UNRELEASED TRIAL COPY.** Vendored with --allow-unreleased from a working tree. Never ship it to a show machine.
-
 A pinned copy. Don't edit these files: upgrade by vendoring a new version next to this one, testing, then switching paths. Everything here works offline; nothing loads from a CDN.
 
 ## Load order

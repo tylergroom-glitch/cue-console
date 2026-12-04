@@ -1,9 +1,9 @@
 {
   "name": "touchstone-command-design-system",
   "version": "0.3.0-preview.2",
-  "commit": "efd69fd34341d7afbb0937c39509ccd700ddda64",
-  "released": false,
-  "vendoredAt": "2026-12-04T04:20:06.436Z",
+  "commit": "e6936f0fe65f059ed4d11b30f20347fbf84e1212",
+  "released": true,
+  "vendoredAt": "2026-12-04T15:20:56.596Z",
   "loadOrder": [
     "fonts/fonts.css",
     "css/tokens.css",
@@ -16,7 +16,7 @@
   ],
   "files": {
     "LICENSES/lucide-ISC.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
-    "README.md": "bb5f74f352ee8cd09a1f8c202ab270a5bed5202e8f50d5861f000b8b3c8b2875",
+    "README.md": "060d98c92a52fc350b53e275841e3f69dff3da27496da0520c54d3c741f59729",
     "css/icons.css": "9b2da42eb7ec0789da37cadc0639d2ba57fc661270c2362c9c9fb159dcf26020",
     "css/production-ui.css": "d74db861b4f49190dcb48dce0829f12df6be9c952852437ba185570e03c056dd",
     "css/themes.css": "148536d88e585f5778bc87d86f75cf001a915ebd9a9790ba089efc3d8bbcca2f",
