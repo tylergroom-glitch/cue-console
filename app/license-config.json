@@ -1,0 +1,10 @@
+{
+  "accountId": "",
+  "publicKey": "",
+  "apiBase": "https://api.keygen.sh",
+  "graceDays": 7,
+  "machineFileTtlDays": 30,
+  "trialMinutes": 5,
+  "buyUrl": "https://touchstonecommand.com",
+  "supportEmail": "hello@touchstonecommand.com"
+}

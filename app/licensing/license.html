@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>License</title>
+<style>
+  :root { --bg:#10151C; --panel:#18202A; --line:#2A3542; --text:#E8EDF3; --muted:#9AA7B5; --accent:#3D8BFD; --ok:#36B37E; --warn:#E5A93B; --bad:#E5534B; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:14px/1.45 system-ui, "Segoe UI", Helvetica, Arial, sans-serif; }
+  body { display:flex; flex-direction:column; padding:22px 26px 18px; gap:14px; }
+  h1 { font-size:20px; margin:0; font-weight:650; }
+  .sub { color:var(--muted); margin-top:2px; }
+  .notice { padding:10px 12px; border-radius:8px; background:#2A2112; border:1px solid #5A4520; color:#F3D9A8; display:none; }
+  .notice.bad { background:#2A1516; border-color:#5A2A2C; color:#F5B9B6; }
+  .notice.ok { background:#12241C; border-color:#24523C; color:#A9E3C6; }
+  .agreement { flex:1 1 auto; min-height:180px; overflow:auto; white-space:pre-wrap; background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-size:12.5px; color:#CFD8E2; }
+  .hint { color:var(--muted); font-size:12px; }
+  label.check { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  label.check input { margin-top:3px; width:16px; height:16px; }
+  label.check.disabled { opacity:.5; cursor:not-allowed; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field.wide { grid-column:1 / -1; }
+  .field span { color:var(--muted); font-size:12px; }
+  input[type=text], input[type=email] { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:6px; padding:9px 10px; font:inherit; }
+  input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  #key { font-family: ui-monospace, Consolas, Menlo, monospace; letter-spacing:.5px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .spacer { flex:1; }
+  button { font:inherit; border-radius:6px; padding:9px 16px; border:1px solid var(--line); background:var(--panel);
+    color:var(--text); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  a { color:#8DB8FF; }
+  .status { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; display:grid;
+    grid-template-columns:150px 1fr; gap:6px 12px; }
+  .status div:nth-child(odd) { color:var(--muted); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; }
+  .pill.licensed { background:#12241C; color:var(--ok); }
+  .pill.grace { background:#2A2112; color:var(--warn); }
+  .pill.locked, .pill.unlicensed { background:#2A1516; color:var(--bad); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+  <div>
+    <h1 id="title">License</h1>
+    <div class="sub" id="subtitle"></div>
+  </div>
+
+  <div class="notice" id="notice"></div>
+
+  <!-- Activate: agreement, then details, then key -->
+  <section id="activate" hidden style="display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0">
+    <div class="agreement" id="agreement" tabindex="0" aria-label="License agreement"></div>
+    <div class="hint" id="scrollHint">Scroll to the end of the agreement to continue.</div>
+    <label class="check disabled" id="agreeLabel">
+      <input type="checkbox" id="agree" disabled>
+      <span>I have read and agree to the agreement above (version <b id="agreeVersion"></b>), on behalf of myself and my company.</span>
+    </label>
+    <div class="grid">
+      <label class="field"><span>Full name</span><input type="text" id="name" autocomplete="name" maxlength="200"></label>
+      <label class="field"><span>Email</span><input type="email" id="email" autocomplete="email" maxlength="200"></label>
+      <label class="field wide"><span>License key</span><input type="text" id="key" spellcheck="false" autocomplete="off" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-V3"></label>
+    </div>
+    <div class="row">
+      <button class="primary" id="activateBtn" disabled>Agree and activate</button>
+      <button id="trialBtn" hidden></button>
+      <span class="spacer"></span>
+      <a href="#" id="buyLink">Get a license</a>
+      <button id="quitBtn">Quit</button>
+    </div>
+  </section>
+
+  <!-- Manage: already licensed -->
+  <section id="manage" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="status" id="statusGrid"></div>
+    <div class="row">
+      <button id="checkBtn">Check now</button>
+      <button id="deactivateBtn">Deactivate this computer</button>
+      <button id="showAgreementBtn">View agreement</button>
+      <span class="spacer"></span>
+      <button class="primary" id="closeBtn">Close</button>
+    </div>
+    <div class="agreement" id="agreementView" hidden style="max-height:320px"></div>
+  </section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let info = null;
+  let mode = new URLSearchParams(location.search).get('mode') || 'start';
+
+  function notice(text, kind) {
+    const n = $('notice');
+    n.className = 'notice' + (kind ? ' ' + kind : '');
+    n.textContent = text || '';
+    n.style.display = text ? 'block' : 'none';
+  }
+
+  function row(label, value) {
+    const a = document.createElement('div'); a.textContent = label;
+    const b = document.createElement('div');
+    if (value instanceof Node) b.appendChild(value); else b.textContent = value == null || value === '' ? '—' : value;
+    $('statusGrid').append(a, b);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return null;
+    const d = new Date(iso);
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function renderManage(s) {
+    $('statusGrid').textContent = '';
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + s.state;
+    pill.textContent = { licensed: 'Active', grace: 'Grace period', locked: 'Not active', unlicensed: 'Not active' }[s.state] || s.state;
+    row('Status', pill);
+    row('Key', s.keyHint);
+    row('Includes', (s.entitlements || []).map(c => c.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, m => m.toUpperCase())).join(', '));
+    row('License ends', fmtDate(s.expiresAt) || 'No end date');
+    row('Renew online by', fmtDate(s.fileExpiresAt));
+    if (s.acceptance) row('Agreement', `Version ${s.acceptance.agreementVersion}, accepted by ${s.acceptance.name} on ${fmtDate(s.acceptance.acceptedAt)}`);
+    if (s.message) notice(s.message, s.state === 'licensed' ? '' : 'bad');
+  }
+
+  function show(which) {
+    $('activate').hidden = which !== 'activate';
+    $('manage').hidden = which !== 'manage';
+  }
+
+  function updateActivateButton() {
+    const ready = $('agree').checked && $('name').value.trim() && /.+@.+\..+/.test($('email').value.trim()) && $('key').value.trim().length >= 8;
+    $('activateBtn').disabled = !ready;
+  }
+
+  function unlockAgreeIfScrolled() {
+    const a = $('agreement');
+    if (a.scrollTop + a.clientHeight >= a.scrollHeight - 24) {
+      $('agree').disabled = false;
+      $('agreeLabel').classList.remove('disabled');
+      $('scrollHint').hidden = true;
+    }
+  }
+
+  async function load() {
+    info = await window.tcLicense.info();
+    document.title = info.appName + ' — License';
+    $('title').textContent = info.appName + ' license';
+    $('subtitle').textContent = 'Version ' + info.appVersion;
+    $('agreement').textContent = info.agreement || 'Agreement text is missing from this build.';
+    $('agreementView').textContent = info.agreement || '';
+    $('agreeVersion').textContent = info.agreementVersion;
+
+    const s = info.status;
+    const isLicensed = s.state === 'licensed' || s.state === 'grace';
+    if (isLicensed && mode !== 'trial-ended') {
+      show('manage'); renderManage(s); return;
+    }
+
+    show('activate');
+    if (s.acceptance) { $('name').value = s.acceptance.name || ''; $('email').value = s.acceptance.email || ''; }
+    if (mode === 'trial-ended' || info.trialOver) notice(`The ${info.trialMinutes}-minute trial has ended. Enter a license key to keep going.`, '');
+    else if (s.state === 'locked' && s.message) notice(s.message, 'bad');
+    else notice('');
+
+    if (info.trialAvailable) {
+      $('trialBtn').hidden = false;
+      $('trialBtn').textContent = `Try free for ${info.trialMinutes} minutes`;
+    } else $('trialBtn').hidden = true;
+
+    requestAnimationFrame(unlockAgreeIfScrolled);
+    updateActivateButton();
+  }
+
+  $('agreement').addEventListener('scroll', unlockAgreeIfScrolled);
+  for (const id of ['agree', 'name', 'email', 'key']) $(id).addEventListener('input', updateActivateButton);
+  $('key').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('activateBtn').disabled) $('activateBtn').click(); });
+
+  $('activateBtn').addEventListener('click', async () => {
+    $('activateBtn').disabled = true;
+    $('activateBtn').textContent = 'Activating…';
+    notice('');
+    const r = await window.tcLicense.activate({
+      key: $('key').value.trim(),
+      name: $('name').value.trim(),
+      email: $('email').value.trim(),
+      agreed: $('agree').checked,
+      agreementVersion: info.agreementVersion
+    });
+    $('activateBtn').textContent = 'Agree and activate';
+    if (r.ok && (r.status.state === 'licensed' || r.status.state === 'grace')) {
+      notice('Activated. Opening ' + info.appName + '…', 'ok');
+      show('manage'); renderManage(r.status);
+      notice('Activated. Opening ' + info.appName + '…', 'ok');
+    } else {
+      notice(r.error || (r.status && r.status.message) || 'That key could not be activated.', 'bad');
+      updateActivateButton();
+    }
+  });
+
+  $('trialBtn').addEventListener('click', async () => {
+    $('trialBtn').disabled = true;
+    const r = await window.tcLicense.trial();
+    if (!r.ok) { notice('The trial is not available.', 'bad'); $('trialBtn').disabled = false; }
+  });
+
+  $('buyLink').addEventListener('click', e => { e.preventDefault(); window.open(info.buyUrl); });
+  $('quitBtn').addEventListener('click', () => window.tcLicense.quit());
+  $('closeBtn').addEventListener('click', () => window.close());
+
+  $('checkBtn').addEventListener('click', async () => {
+    $('checkBtn').disabled = true; notice('');
+    const s = await window.tcLicense.refresh();
+    $('checkBtn').disabled = false;
+    renderManage(s);
+    if (!s.message) notice('License checked.', 'ok');
+  });
+
+  $('deactivateBtn').addEventListener('click', async () => {
+    const r = await window.tcLicense.deactivate();
+    if (r.cancelled) return;
+    if (!r.ok) { notice(r.error, 'bad'); return; }
+    notice('This computer was deactivated. You can now activate the key on another computer.', 'ok');
+    mode = 'start'; info.trialAvailable = false;
+    show('activate');
+  });
+
+  $('showAgreementBtn').addEventListener('click', () => { $('agreementView').hidden = !$('agreementView').hidden; });
+
+  window.tcLicense.onMode(m => { mode = m; load(); });
+  load();
+})();
+</script>
+</body>
+</html>

@@ -28,7 +28,9 @@
           "preload.js",
           "feed-server.js",
           "osc-listener.js",
-          "web/**/*"
+          "web/**/*",
+          "licensing/**/*",
+          "license-config.json"
         ]
       }
     ],

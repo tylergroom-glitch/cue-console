@@ -1,5 +1,5 @@
 // A small, deliberate bridge: the console page can read and change update
-// settings, and nothing else.
+// settings, see the license status, and nothing else.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('cueApp', {
@@ -9,6 +9,10 @@ contextBridge.exposeInMainWorld('cueApp', {
   checkNow: () => ipcRenderer.invoke('update-check-now'),
   applyPageNow: () => ipcRenderer.invoke('apply-page-now'),
   listDisplays: () => ipcRenderer.invoke('list-displays'),
+
+  // license: read-only status, and a way to open the license window
+  licenseStatus: () => ipcRenderer.invoke('license-status'),
+  openLicense: () => ipcRenderer.invoke('license-open'),
 
   // timer feed for other software on the network
   feedStatus: () => ipcRenderer.invoke('feed-status'),

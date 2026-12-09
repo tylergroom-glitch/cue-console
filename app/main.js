@@ -10,6 +10,7 @@ const https = require('https');
 const { autoUpdater } = require('electron-updater');
 const { createFeedServer } = require('./feed-server');
 const { createOscListener } = require('./osc-listener');
+const { createLicenseGate } = require('./licensing/electron');
 
 // Where new versions of the console page come from. The app never depends on
 // this: it always starts from a local file, and only uses the web copy once it
@@ -55,6 +56,12 @@ function wireWindowKeys(win) {
       event.preventDefault();
       app.relaunch();
       app.exit(0);
+      return;
+    }
+    // Ctrl+Shift+L opens the license window (status, deactivate, enter a key)
+    if (key === 'l' && input.control && input.shift) {
+      if (licenseGate) licenseGate.openWindow();
+      event.preventDefault();
       return;
     }
     if (key === 'f' && !input.control && !input.alt && !input.meta) {
@@ -506,9 +513,31 @@ ipcMain.handle('update-check-now', async () => {
 
 ipcMain.handle('apply-page-now', () => applyPageNow());
 
+/* ---------- License ---------- */
+// Stage Command needs the STAGE_COMMAND entitlement. Without a license the
+// app offers a short free trial; see app/licensing/README.md.
+let licenseGate = null;
+let licenseAllowed = false;
+
+ipcMain.handle('license-status', () => {
+  const s = licenseGate ? licenseGate.status() : { state: 'unconfigured' };
+  return Object.assign({}, s, licenseGate ? { trial: licenseGate.trialState() } : {});
+});
+ipcMain.handle('license-open', () => { if (licenseGate) licenseGate.openWindow(); return true; });
+
 app.whenReady().then(() => {
   wireDevicePermissions();
-  createMainWindow();
+  licenseGate = createLicenseGate({
+    app,
+    appName: 'Stage Command',
+    entitlement: 'STAGE_COMMAND',
+    configDir: __dirname,
+    log: logLine
+  });
+  licenseGate.start(() => {
+    licenseAllowed = true;
+    createMainWindow();
+  });
   wireDeviceSelection();
   startUpdates();
   startPageRefresh();
@@ -526,7 +555,7 @@ app.whenReady().then(() => {
   });
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+    if (licenseAllowed && BrowserWindow.getAllWindows().length === 0) createMainWindow();
   });
 });
 
