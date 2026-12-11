@@ -103,7 +103,6 @@
     render(info.agreement || 'Agreement text is missing from this build.', $('agreement'));
     render(info.agreement || '', $('agreementView'));
     $('agreeVersion').textContent = info.agreementVersion;
-    $('draftNotice').hidden = !/DRAFT FOR ATTORNEY REVIEW/.test(info.agreement || '');
 
     const s = info.status;
     const isLicensed = s.state === 'licensed' || s.state === 'grace';

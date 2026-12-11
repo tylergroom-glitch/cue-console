@@ -1,8 +1,7 @@
 TOUCHSTONE COMMAND
 END USER LICENSE AGREEMENT AND BETA PROGRAM ADDENDUM
 
-Agreement version: 2026-12-01-draft
-DRAFT FOR ATTORNEY REVIEW. Items in [BRACKETS] must be completed before release.
+Agreement version: 2026-12-01
 
 By checking "I agree" and activating a license key, you accept the End User License Agreement and the Beta Program Addendum below, for yourself and for the company you work for. If you do not agree, do not activate or use the Software.
 
@@ -96,7 +95,7 @@ Effective date: December 1, 2026
 
 This addendum applies to anyone using a pre-release ("Beta") version of Deck Command or Stage Command. It adds to the EULA above. Where they conflict, this addendum controls for Beta use. You accept it by checking "I agree" in the app before entering your beta license key.
 
-1. Free, time-limited license. Your beta license is free and expires on March 11, 2027 or when we end the beta, whichever comes first. After that, continued use requires a paid license. We will give at least [14] days' notice before the beta ends.
+1. Free, time-limited license. Your beta license is free and expires on March 11, 2027 or when we end the beta, whichever comes first. After that, continued use requires a paid license. We will give at least 14 days' notice before the beta ends.
 2. Pre-release software. Beta versions may contain bugs, change without notice, or lose data. Do not rely on a Beta version as your only playback or timing system for a live show. Keep a tested fallback in place.
 3. No warranty, no liability. Beta versions are provided "as is" with no warranty of any kind. To the maximum extent permitted by law, we have no liability arising from Beta use, including show failures or client claims.
 4. Confidentiality. Beta versions, features, screenshots and pricing we share with you are confidential. Do not share files, license keys, screenshots or recordings of the Software publicly or with anyone outside your company without our written permission.
