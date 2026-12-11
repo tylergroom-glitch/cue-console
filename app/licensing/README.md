@@ -21,9 +21,11 @@ The same `licensing/` folder drops into each Electron app.
 | Situation | Result |
 | --- | --- |
 | Valid key, online or offline | Opens normally. Renews the signed license file quietly when online. |
-| No internet for over 30 days | 7-day grace period with a warning, then asks to go online. |
-| License end date passed | 7-day grace period with a warning, then locked. |
+| No internet for over 30 days | 14-day grace period with a warning, then asks to go online at the next launch. |
+| License end date passed | 14-day grace period with a warning, then locked at the next launch. |
 | License runs out mid-show | Nothing closes. Checks only lock at the next launch. |
+| Crash restart (`recovered: true`) | Opens straight away, whatever the license state: no window, no dialog, no network wait. Only honoured if the app was running in the last 20 minutes. |
+| Grace-period warning | Shown before the app opens at launch, never on top of a running show. |
 | Key copied to another computer | Rejected: the signed file is bound to this computer. |
 | License file edited | Rejected: signature check fails. |
 | Clock wound back | Asks for a quick online check. |
@@ -39,7 +41,7 @@ kept at `<userData>/license/license-audit.log`.
 | --- | --- |
 | `core.js` | Keygen calls, signature checks, grace and expiry rules. No Electron. |
 | `electron.js` | License window, trial, start-up gate. |
-| `license.html`, `preload.js` | The license window. |
+| `license.html`, `license.js`, `license-head.js`, `preload.js` | The license window. It uses the app's vendored Touchstone Command design system, passed in as `designSystemDir`. |
 | `agreement.txt` | Agreement shown in the app. Change the `Agreement version:` line whenever the text changes; everyone accepts again on their next activation. |
 | `../license-config.json` | Keygen account ID and public key. Both are public values, safe to ship. |
 | `tools/create-beta-licenses.js` | Creates one key per tester from a CSV. |
@@ -90,7 +92,9 @@ connect Paddle so a purchase creates the license.
    const { createLicenseGate } = require('./licensing/electron');
    app.whenReady().then(() => {
      const gate = createLicenseGate({ app, appName: 'Deck Command',
-       entitlement: 'DECK_COMMAND', trialMinutes: 0, configDir: __dirname, log: console.log });
+       entitlement: 'DECK_COMMAND', trialMinutes: 0, configDir: __dirname,
+       designSystemDir: path.join(__dirname, '../../web/vendor/touchstone-command@0.3.0-preview.2'),
+       recovered: process.argv.includes('--recovered'), log: console.log });
      gate.start(() => createMainWindow());
    });
    ```

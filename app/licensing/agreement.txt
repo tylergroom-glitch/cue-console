@@ -1,69 +1,107 @@
 TOUCHSTONE COMMAND
-BETA PROGRAM ADDENDUM AND END USER LICENSE AGREEMENT
+END USER LICENSE AGREEMENT AND BETA PROGRAM ADDENDUM
 
-Agreement version: beta-2026-12
+Agreement version: 2026-12-01-draft
 DRAFT FOR ATTORNEY REVIEW. Items in [BRACKETS] must be completed before release.
 
-By checking "I agree" and activating a license key, you accept this Beta Program Addendum and the End User License Agreement below, for yourself and for the company you work for. If you do not agree, do not activate or use the Software.
+By checking "I agree" and activating a license key, you accept the End User License Agreement and the Beta Program Addendum below, for yourself and for the company you work for. If you do not agree, do not activate or use the Software.
 
+# End User License Agreement (EULA)
 
-PART 1. BETA PROGRAM ADDENDUM
+Effective date: December 1, 2026
 
-This addendum applies to anyone using a pre-release ("Beta") version of Deck Command or Stage Command. It adds to the EULA in Part 2. Where they conflict, this addendum controls for Beta use.
+This End User License Agreement ("Agreement") is between Touchstone Creative Group, doing business as Touchstone Command ("Touchstone," "we," "us"), and the person or company that installs or uses the software ("you"). It covers Deck Command, Stage Command, Signal Command, and any updates, plug-ins, companion apps and documentation we provide (together, the "Software"). By installing, activating or using the Software, you agree to this Agreement. If you are accepting for a company, you confirm you have authority to bind it.
 
-1. Free, time-limited license. Your beta license is free and expires on [BETA END DATE] or when we end the beta, whichever comes first. After that, continued use requires a paid license. We will give at least [14] days' notice before the beta ends.
+## 1. License grant
 
+If you have a valid license, we grant you a limited, non-exclusive, non-transferable, revocable license to install and use the Software for your internal business purposes, including producing live events for your clients, during the license term and within the limits of your plan.
+
+## 2. License types
+
+1. Perpetual. A one-time purchase that does not expire. It includes updates released during the 12 months after purchase. After that, you can keep using the last version released in that period; later updates may require a renewal.
+2. Subscription. Runs month to month or year to year until cancelled. Access ends when the paid period ends.
+3. Show rental. Runs for the fixed period purchased (for example, 7 or 10 days), starting at activation.
+4. Trial and free modes. Free or trial use may be limited in time or features (for example, Deck Command's 14-day trial or Stage Command's timed trial). We may change or end free offerings at any time.
+5. Suite bundle. Includes the products listed at purchase, each under the limits of its own plan.
+
+## 3. Seats, machines and nodes
+
+- Deck Command is licensed per computer running the full Deck Command app, such as the operator machine controlling playback. Each license can be active on up to 2 computers at a time (for example, a show computer and a spare). Backup playback machines running DeckCommand Node alongside a licensed computer for the same show are included at no extra charge.
+- Signal Command is licensed per server, with the number of player nodes allowed by your plan.
+- Stage Command is licensed per installation, with premium features (including remote viewing links) available on paid plans.
+- You may move a license to a different machine by deactivating it first through the app or your account portal. We may limit how often transfers occur to prevent abuse.
+
+## 4. Activation and offline use
+
+The Software uses license keys and may check license status online. Paid licenses can operate offline using a signed license file. The Software asks to reconnect at least every 30 days to renew that file. If a license cannot be verified, has expired or has not been renewed, the Software will display a warning and continue to operate for a further grace period of 14 days. After the grace period, features may be limited, but only when the Software is next started. We will not intentionally disable or interrupt the Software during an active show for a license reason.
+
+## 5. Restrictions
+
+You may not, and may not allow anyone else to:
+
+- copy, sell, rent, sublicense or share the Software or license keys, except as this Agreement allows;
+- reverse engineer, decompile or disassemble the Software, except where the law expressly permits it;
+- bypass, disable or tamper with licensing, activation or trial limits;
+- remove copyright, trademark or other notices;
+- use the Software, its screens, workflows, features, documentation or outputs to design, build, train or improve any product or service that copies, recreates or competes with the Software, including your own internal tools, whether or not you sell them (see section 5A); or
+- use the Software in violation of any law.
+
+You may let your crew and contractors operate the Software on your licensed machines for your shows. You are responsible for their compliance with this Agreement.
+
+## 5A. No recreating the Software
+
+You may not copy, clone, replicate or recreate the Software, in whole or in part, or help anyone else do so. This applies whether the result is sold, given away or used only inside your own company. It covers the Software's code, its user interface and screen layouts, its feature set and workflows, and its documentation. You may not use AI tools, screenshots, screen recordings or other observation of the Software to produce a substitute product. This does not stop you from using products you develop independently without reference to the Software. Breach of this section is a material breach, and we may terminate your license immediately and seek injunctive relief in addition to any other remedy.
+
+## 6. Your content
+
+Presentations, media, timer data, signage content and other files you use with the Software ("Your Content") remain yours. We do not claim ownership of Your Content. Deck Command and Signal Command process Your Content locally on your machines and network. If you use Stage Command's remote viewing link, we process timer data only to deliver that feature, as described in our Privacy Policy.
+
+## 7. Updates and support
+
+We may provide updates, fixes and new versions. Some updates may be required to keep using licensed features. Support is provided by email at hello@touchstonecommand.com on a reasonable-efforts basis unless your plan says otherwise.
+
+## 8. Third-party components
+
+The Software may include open-source or third-party components, which are licensed under their own terms. Those terms are listed in the Software or its documentation. The Software works with third-party hardware and software (for example, Elgato Stream Deck, DSAN Limitimer and PerfectCue, Microsoft PowerPoint). We are not responsible for those products or changes their makers release.
+
+## 9. Ownership
+
+The Software is licensed, not sold. We and our licensors keep all rights, title and interest in the Software, including all intellectual property. Feedback you give us may be used without obligation to you.
+
+## 10. Live-event use and warranty disclaimer
+
+Live events involve risk outside our control, including hardware failure, network problems, power loss and operator error. You are responsible for maintaining backups, redundancy and fallback procedures appropriate to your shows. THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE." TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED OR ERROR-FREE.
+
+## 11. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE ARE NOT LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, LOST REVENUE, LOST DATA, SHOW CANCELLATIONS OR CLIENT CLAIMS, EVEN IF ADVISED OF THE POSSIBILITY. OUR TOTAL LIABILITY FOR ALL CLAIMS RELATED TO THE SOFTWARE WILL NOT EXCEED THE FEES YOU PAID FOR THE SOFTWARE IN THE 12 MONTHS BEFORE THE CLAIM.
+
+## 12. Term and termination
+
+This Agreement lasts until your license ends or is terminated. We may terminate or suspend your license if you materially breach this Agreement and do not cure the breach within 10 days of notice, or immediately for license tampering or piracy. When the Agreement ends, you must stop using the Software. Sections 5, 9, 10, 11, 13 and 14 survive termination.
+
+## 13. Export and government use
+
+You will comply with U.S. export control and sanctions laws. The Software is commercial computer software; any U.S. government use is subject to this Agreement.
+
+## 14. General
+
+This Agreement is governed by the laws of the State of California, without regard to conflict-of-law rules. Disputes will be heard in the state or federal courts located in Tulare County, California. If any provision is unenforceable, the rest remains in effect. This Agreement, together with the Terms of Service and any order terms, is the entire agreement on this subject. We may update this Agreement; material changes take effect at your next renewal or update, and we will give notice in the Software or by email.
+
+Contact: Touchstone Creative Group, hello@touchstonecommand.com
+
+# Beta Program Addendum
+
+Effective date: December 1, 2026
+
+This addendum applies to anyone using a pre-release ("Beta") version of Deck Command or Stage Command. It adds to the EULA above. Where they conflict, this addendum controls for Beta use. You accept it by checking "I agree" in the app before entering your beta license key.
+
+1. Free, time-limited license. Your beta license is free and expires on March 11, 2027 or when we end the beta, whichever comes first. After that, continued use requires a paid license. We will give at least [14] days' notice before the beta ends.
 2. Pre-release software. Beta versions may contain bugs, change without notice, or lose data. Do not rely on a Beta version as your only playback or timing system for a live show. Keep a tested fallback in place.
-
 3. No warranty, no liability. Beta versions are provided "as is" with no warranty of any kind. To the maximum extent permitted by law, we have no liability arising from Beta use, including show failures or client claims.
-
 4. Confidentiality. Beta versions, features, screenshots and pricing we share with you are confidential. Do not share files, license keys, screenshots or recordings of the Software publicly or with anyone outside your company without our written permission.
-
 5. No sharing or transfer. Your beta license key is for you and your company only. Do not distribute the installers or your key.
-
 6. No recreating the Software. Section 5A of the EULA applies in full during the beta. You may not use your beta access to copy, clone or build your own version of Deck Command, Stage Command or any of their features, workflows or screens, including for internal use only.
-
 7. Feedback. We welcome bug reports and suggestions. We may use any feedback freely, with no obligation to you.
-
-8. Records of acceptance. When you accept, the app records your name, email, license key, this agreement's version and the date and time. We keep that record as proof of acceptance.
-
+8. Records of acceptance. When you accept, the app records your name, email, license key, the addendum version and the date and time. We keep that record as proof of acceptance.
 9. Ending the beta early. We may end your beta access at any time, including for breach of this addendum. You must delete Beta versions when your access ends unless you buy a license.
-
-
-PART 2. END USER LICENSE AGREEMENT
-
-This End User License Agreement ("Agreement") is between [LEGAL ENTITY], doing business as Touchstone Command ("Touchstone," "we," "us"), and the person or company that installs or uses the software ("you"). It covers Deck Command, Stage Command, Signal Command, and any updates, plug-ins, companion apps and documentation we provide (together, the "Software").
-
-1. License grant. If you have a valid license, we grant you a limited, non-exclusive, non-transferable, revocable license to install and use the Software for your internal business purposes, including producing live events for your clients, during the license term and within the limits of your plan.
-
-2. License types. (a) Subscription: runs month to month or year to year until cancelled. (b) Show rental: runs for the fixed period purchased, starting at activation. (c) Trial and free modes: may be limited in time or features, and may be changed or ended at any time. (d) Suite bundle: includes the products listed at purchase, each under the limits of its own plan.
-
-3. Seats, machines and nodes. Deck Command is licensed per operator machine; backup playback machines operated alongside a licensed operator machine for the same show are included. Signal Command is licensed per server, with the number of player nodes allowed by your plan. Stage Command is licensed per installation, with premium features on paid plans. You may move a license to another computer by deactivating it first. We may limit how often transfers occur.
-
-4. Activation and offline use. The Software uses license keys and may check license status online. Paid licenses can operate offline using a signed license file, which the Software renews when online. If a license cannot be verified or has expired, the Software displays a warning and keeps operating for a grace period of [7] days before features are limited. We will not intentionally disable the Software during an active show for a license reason inside that grace period.
-
-5. Restrictions. You may not, and may not allow anyone else to: copy, sell, rent, sublicense or share the Software or license keys, except as this Agreement allows; reverse engineer, decompile or disassemble the Software, except where the law expressly permits it; bypass, disable or tamper with licensing, activation or trial limits; remove copyright, trademark or other notices; use the Software, its screens, workflows, features, documentation or outputs to design, build, train or improve any product or service that copies, recreates or competes with the Software, including your own internal tools, whether or not you sell them (see section 5A); or use the Software in violation of any law. You may let your crew and contractors operate the Software on your licensed machines for your shows, and you are responsible for their compliance.
-
-5A. No recreating the Software. You may not copy, clone, replicate or recreate the Software, in whole or in part, or help anyone else do so. This applies whether the result is sold, given away or used only inside your own company. It covers the Software's code, its user interface and screen layouts, its feature set and workflows, and its documentation. You may not use AI tools, screenshots, screen recordings or other observation of the Software to produce a substitute product. This does not stop you from using products you develop independently without reference to the Software. Breach of this section is a material breach, and we may terminate your license immediately and seek injunctive relief in addition to any other remedy.
-
-6. Your content. Presentations, media, timer data, signage content and other files you use with the Software remain yours. Deck Command and Signal Command process your content locally on your machines and network. If you use Stage Command's remote viewing link, we process timer data only to deliver that feature, as described in our Privacy Policy.
-
-7. Updates and support. We may provide updates, fixes and new versions. Some updates may be required to keep using licensed features. Support is provided by email at hello@touchstonecommand.com on a reasonable-efforts basis unless your plan says otherwise.
-
-8. Third-party components. The Software may include open-source or third-party components licensed under their own terms. The Software works with third-party hardware and software (for example, Elgato Stream Deck, DSAN Limitimer and PerfectCue, Microsoft PowerPoint). We are not responsible for those products or changes their makers release.
-
-9. Ownership. The Software is licensed, not sold. We and our licensors keep all rights, title and interest in the Software. Feedback you give us may be used without obligation to you.
-
-10. Live-event use and warranty disclaimer. Live events involve risk outside our control, including hardware failure, network problems, power loss and operator error. You are responsible for maintaining backups, redundancy and fallback procedures appropriate to your shows. THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE." TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED OR ERROR-FREE.
-
-11. Limitation of liability. TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE ARE NOT LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, LOST REVENUE, LOST DATA, SHOW CANCELLATIONS OR CLIENT CLAIMS, EVEN IF ADVISED OF THE POSSIBILITY. OUR TOTAL LIABILITY FOR ALL CLAIMS RELATED TO THE SOFTWARE WILL NOT EXCEED THE FEES YOU PAID FOR THE SOFTWARE IN THE 12 MONTHS BEFORE THE CLAIM.
-
-12. Term and termination. This Agreement lasts until your license ends or is terminated. We may terminate or suspend your license if you materially breach this Agreement and do not cure the breach within 10 days of notice, or immediately for license tampering, piracy or breach of section 5A. When the Agreement ends, you must stop using the Software. Sections 5, 5A, 9, 10, 11, 13 and 14 survive termination.
-
-13. Export and government use. You will comply with U.S. export control and sanctions laws. The Software is commercial computer software; any U.S. government use is subject to this Agreement.
-
-14. General. This Agreement is governed by the laws of the State of California, without regard to conflict-of-law rules. Disputes will be heard in the state or federal courts located in Tulare County, California. If any provision is unenforceable, the rest remains in effect. This Agreement, together with the Terms of Service and any order terms, is the entire agreement on this subject. We may update this Agreement; material changes take effect at your next renewal or update, and we will give notice in the Software or by email.
-
-Contact: [LEGAL ENTITY], [MAILING ADDRESS], hello@touchstonecommand.com
-
-End of agreement.

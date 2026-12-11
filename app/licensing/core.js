@@ -111,7 +111,7 @@ function verifyAndOpen(text, { publicKey, licenseKey, fingerprint }) {
 function createLicensing(opts) {
   const cfg = Object.assign({
     apiBase: 'https://api.keygen.sh',
-    graceDays: 7,
+    graceDays: 14,
     machineFileTtlDays: 30,
     warnDays: 14,
     requestTimeoutMs: 10000

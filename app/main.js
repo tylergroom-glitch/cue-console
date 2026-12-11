@@ -532,6 +532,7 @@ app.whenReady().then(() => {
     appName: 'Stage Command',
     entitlement: 'STAGE_COMMAND',
     configDir: __dirname,
+    designSystemDir: path.join(__dirname, 'web', 'vendor', 'touchstone-command@0.3.0-preview.2'),
     log: logLine
   });
   licenseGate.start(() => {

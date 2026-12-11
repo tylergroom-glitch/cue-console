@@ -15,6 +15,7 @@
 
 const { BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const fs = require('fs');
 const { createLicensing } = require('./core');
 
@@ -45,13 +46,23 @@ function createLicenseGate(opts) {
   const appName = opts.appName;
   const config = Object.assign(readConfig(opts.configDir || path.join(__dirname, '..'), app.isPackaged), opts.config || {});
   const log = opts.log || (() => {});
+  // The app's pinned copy of the Touchstone Command design system, e.g.
+  // <app>/web/vendor/touchstone-command@0.3.0-preview.2. The license window
+  // loads its fonts, tokens and components from there.
+  const designSystemDir = opts.designSystemDir || null;
+  if (!designSystemDir) log('[license] no designSystemDir given: the license window will be unstyled');
   const trialMinutes = opts.trialMinutes != null ? opts.trialMinutes : (config.trialMinutes || 0);
+
+  // recovered: the app's own watchdog restarted it after a crash, mid-show.
+  // That restart must never wait on a license window or a network check.
+  const recovered = !!opts.recovered;
+  const dataDir = path.join(app.getPath('userData'), 'license');
 
   const lic = createLicensing({
     appName,
     entitlement: opts.entitlement,
     config,
-    dataDir: path.join(app.getPath('userData'), 'license'),
+    dataDir,
     appVersion: app.getVersion(),
     log
   });
@@ -63,10 +74,30 @@ function createLicenseGate(opts) {
   let trialEndsAt = null;
   let trialOver = false;
 
+  /* ----- "Was running a moment ago": lets a crash restart skip the check ----- */
+  // While the app is open it touches alive.json every few minutes. A crash
+  // restart (opts.recovered) opens straight away only if that file is recent,
+  // so passing --recovered by hand on a later day does not bypass the license.
+  const ALIVE_FILE = path.join(dataDir, 'alive.json');
+  const ALIVE_EVERY = 5 * 60 * 1000;
+  const ALIVE_WINDOW = 20 * 60 * 1000;
+  function touchAlive() {
+    try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(ALIVE_FILE, JSON.stringify({ at: Date.now() })); } catch {}
+  }
+  function wasRunningRecently() {
+    try {
+      const at = JSON.parse(fs.readFileSync(ALIVE_FILE, 'utf8')).at;
+      return typeof at === 'number' && Date.now() - at >= 0 && Date.now() - at < ALIVE_WINDOW;
+    } catch { return false; }
+  }
+
   function openApp(reason) {
     if (appOpened) return;
     appOpened = true;
     log(`[license] opening ${appName} (${reason})`);
+    touchAlive();
+    const timer = setInterval(touchAlive, ALIVE_EVERY);
+    if (timer.unref) timer.unref();
     try { onAllowed && onAllowed(); } catch (e) { log('[license] app failed to open: ' + e.message); }
   }
 
@@ -78,7 +109,7 @@ function createLicenseGate(opts) {
       minWidth: 560,
       minHeight: 620,
       title: appName + ' — License',
-      backgroundColor: '#10151C',
+      show: false,
       autoHideMenuBar: true,
       resizable: true,
       alwaysOnTop: !!trialOver,
@@ -90,7 +121,10 @@ function createLicenseGate(opts) {
       }
     });
     win.setMenu(null);
-    win.loadFile(path.join(__dirname, 'license.html'), { query: { mode: mode || 'start' } });
+    const query = { mode: mode || 'start' };
+    if (designSystemDir) query.ds = pathToFileURL(designSystemDir).href;
+    win.once('ready-to-show', () => { if (win && !win.isDestroyed()) win.show(); });
+    win.loadFile(path.join(__dirname, 'license.html'), { query });
     win.webContents.setWindowOpenHandler(({ url }) => {
       if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url);
       return { action: 'deny' };
@@ -233,15 +267,33 @@ function createLicenseGate(opts) {
       return;
     }
 
-    if (s.state === 'licensed' || s.state === 'grace') {
-      openApp(s.state);
-      // Renew quietly in the background; never block or close anything.
+    // Renew quietly in the background; never block or close anything.
+    const renewInBackground = () => {
       lic.refresh().then(n => log(`[license] background check: ${n.state}`)).catch(() => {});
-      setInterval(() => lic.refresh().catch(() => {}), 6 * 60 * 60 * 1000);
+      const t = setInterval(() => lic.refresh().catch(() => {}), 6 * 60 * 60 * 1000);
+      if (t.unref) t.unref();
+    };
+
+    // A crash restart goes straight back to the show: no license window, no
+    // warning dialog, no waiting on the network, whatever the license state.
+    if (recovered && wasRunningRecently()) {
+      openApp(`crash restart, license check skipped (status ${s.state})`);
+      renewInBackground();
+      return;
+    }
+
+    if (s.state === 'licensed' || s.state === 'grace') {
+      // A grace-period warning is shown before the app opens, never on top of
+      // a running show. Nothing stops during this session either way.
       if (s.state === 'grace' && s.message) {
-        setTimeout(() => dialog.showMessageBox({ type: 'warning', title: appName + ' license', message: s.message,
-          detail: 'Nothing will stop during this session.' }).catch(() => {}), 4000);
+        dialog.showMessageBox({ type: 'warning', title: appName + ' license', message: s.message,
+          detail: 'Connect to the internet to renew. Nothing will stop during this session.', buttons: ['Continue'] })
+          .catch(() => {})
+          .then(() => openApp('grace'));
+      } else {
+        openApp(s.state);
       }
+      renewInBackground();
       return;
     }
 

@@ -2,7 +2,7 @@
   "accountId": "3043a241-7663-4c60-9a9e-082653ec587d",
   "publicKey": "d449d6ddff48dfd4bf6217263213f5279eee6a88d004d75a1c86e5af79eba10a",
   "apiBase": "https://api.keygen.sh",
-  "graceDays": 7,
+  "graceDays": 14,
   "machineFileTtlDays": 30,
   "trialMinutes": 5,
   "buyUrl": "https://touchstonecommand.com",
