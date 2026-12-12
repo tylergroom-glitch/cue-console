@@ -7,12 +7,11 @@
 
 name: Build Windows installer
 
+# From Stage Command 2.0.0, releases are built locally (cd app && npm run dist) and published to the
+# releases-only repo tylergroom-glitch/stage-command-releases (tools/publish-github.js). This workflow
+# no longer runs on tags or releases, so pushing a tag here can't publish an installer by accident.
+# It can still be started by hand from the Actions tab to build a test installer.
 on:
-  push:
-    tags:
-      - 'v*'
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:

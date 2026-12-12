@@ -1,15 +1,16 @@
 {
   "name": "cue-console",
-  "productName": "Cue Console",
-  "version": "1.7.3",
+  "productName": "Stage Command",
+  "version": "2.0.0",
   "description": "Speaker timer and cue light console for DSAN Limitimer and PerfectCue",
   "main": "main.js",
   "author": "Touchstone Creative Group",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win",
-    "release": "electron-builder --win --publish always"
+    "dist": "electron-builder --win -p never",
+    "publish:github": "node ../tools/publish-github.js",
+    "publish:bridge": "node ../tools/publish-github.js --repo cue-console"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -20,7 +21,7 @@
   },
   "build": {
     "appId": "com.touchstonecreativegroup.cueconsole",
-    "productName": "Cue Console",
+    "productName": "Stage Command",
     "files": [
       {
         "filter": [
@@ -30,7 +31,9 @@
           "osc-listener.js",
           "web/**/*",
           "licensing/**/*",
-          "license-config.json"
+          "license-config.json",
+          "!licensing/test/**",
+          "!licensing/tools/**"
         ]
       }
     ],
@@ -38,7 +41,7 @@
       {
         "provider": "github",
         "owner": "tylergroom-glitch",
-        "repo": "cue-console",
+        "repo": "stage-command-releases",
         "releaseType": "release"
       }
     ],
@@ -56,10 +59,11 @@
     "nsis": {
       "oneClick": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Cue Console",
+      "shortcutName": "Stage Command",
       "differentialPackage": false,
       "perMachine": false,
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "artifactName": "Stage-Command-Setup-${version}.${ext}"
     }
   }
 }

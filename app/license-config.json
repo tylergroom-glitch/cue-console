@@ -4,7 +4,7 @@
   "apiBase": "https://api.keygen.sh",
   "graceDays": 14,
   "machineFileTtlDays": 30,
-  "trialMinutes": 5,
+  "trialMinutes": 0,
   "buyUrl": "https://touchstonecommand.com",
   "supportEmail": "hello@touchstonecommand.com"
 }

@@ -52,8 +52,8 @@ function build(name) {
     const f = path.join(path.dirname(srcFile), href);
     return `<script data-from="${href.replace('../', '')}">\n${fs.readFileSync(f, 'utf8')}\n</script>`;
   });
-  // <img src="../vendor/..."> (product logo) → data: URL. The logo file is used as supplied, never altered.
-  html = html.replace(/<img src="(\.\.\/vendor\/[^"]+)"/g, (m, href) => {
+  // <img src="../vendor/..."> or "../brand/..." (product logo) → data: URL. The logo file is used as supplied, never altered.
+  html = html.replace(/<img src="(\.\.\/(?:vendor|brand)\/[^"]+)"/g, (m, href) => {
     const f = path.join(path.dirname(srcFile), href);
     const type = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' }[path.extname(f)];
     return `<img src="data:${type};base64,${fs.readFileSync(f).toString('base64')}"`;

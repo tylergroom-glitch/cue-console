@@ -1,9 +1,9 @@
 @echo off
-title Cue Console - build the installer
+title Stage Command - build the installer
 cd /d "%~dp0"
 echo.
 echo ==============================================
-echo   Cue Console - building the Windows installer
+echo   Stage Command - building the Windows installer
 echo ==============================================
 echo.
 

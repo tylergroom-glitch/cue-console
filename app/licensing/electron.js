@@ -141,10 +141,13 @@ function createLicenseGate(opts) {
 
   const COVER_ID = '__tc_license_cover';
   function coverAllWindows() {
-    const css = `#${COVER_ID}{position:fixed;inset:0;z-index:2147483647;background:#10151C;color:#E8EDF3;
-      display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
-      font:600 22px/1.4 system-ui,Segoe UI,Helvetica,Arial,sans-serif;text-align:center;padding:40px}
-      #${COVER_ID} small{font-weight:400;font-size:15px;color:#9AA7B5}`;
+    // design-system tokens where the page has them (Stage Command, Deck Command); the values after each
+    // comma are only for a page that doesn't load tokens.css
+    const css = `#${COVER_ID}{position:fixed;inset:0;z-index:2147483647;
+      background:var(--tc-color-surface-canvas,#10151C);color:var(--tc-color-text-primary,#E8EDF3);
+      display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--tc-space-3,12px);
+      font:var(--tc-text-heading-md,600 22px/1.4 system-ui,sans-serif);text-align:center;padding:var(--tc-space-8,32px)}
+      #${COVER_ID} small{font:var(--tc-text-body,400 15px/1.5 system-ui,sans-serif);color:var(--tc-color-text-secondary,#9AA7B5)}`;
     const js = `(() => { if (document.getElementById('${COVER_ID}')) return;
       const d = document.createElement('div'); d.id = '${COVER_ID}';
       d.innerHTML = 'The ${appName.replace(/'/g, '')} free trial has ended.<small>Enter a license key to keep going. Press Ctrl+Shift+L to open the license window.</small>';

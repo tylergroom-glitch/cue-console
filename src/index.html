@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cue Console</title>
+<title>Stage Command</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#050B18">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../vendor/touchstone-command@0.3.0-preview.2/css/ui.css">
 <script src="../vendor/touchstone-command@0.3.0-preview.2/js/ui.classic.js"></script>
 <style>
-/* Cue Console on the Touchstone Command Design System. Semantic --tc-* tokens only: no raw colours,
+/* Stage Command (formerly Cue Console) on the Touchstone Command Design System. Semantic --tc-* tokens only: no raw colours,
    sizes or radii here. The short local names below are aliases kept because the script and saved
    layouts refer to them (var(--red), var(--line), …). */
 :root{
@@ -340,7 +340,7 @@ body.popout .win header{display:none}
 <div id="bgLayer"></div>
 
 <div id="bar">
-  <div class="brand"><img src="../vendor/touchstone-command@0.3.0-preview.2/logos/cue-console-logo-transparent.webp" alt="Cue Console"><span id="brandPlus" class="tc-visually-hidden"></span><span class="build" id="brandVer">b126</span></div>
+  <div class="brand"><img src="../brand/stage-command-logo-transparent.png" alt="Stage Command"><span id="brandPlus" class="tc-visually-hidden"></span><span class="build" id="brandVer">b126</span></div>
 
   <div class="chips" role="status" aria-live="polite">
     <span class="chip"><span class="dot" id="dot" data-state="off"></span><span id="status">Cues</span></span>
@@ -480,10 +480,18 @@ body.popout .win header{display:none}
         <button class="tc-button" data-variant="outline" type="button" id="updUnpin" style="display:none">Use the website page again</button>
       </div>
     </section>
+    <section class="grp" id="grpLicense" style="display:none">
+      <h4>License</h4>
+      <p class="hint" id="licNote" role="status">Checking…</p>
+      <div class="btnrow">
+        <button class="tc-button" type="button" id="licOpen">License and this computer…</button>
+      </div>
+      <p class="hint">Shows the key's status, and moves it to another computer (Deactivate this computer).</p>
+    </section>
     </div>
     <div class="tc-tabs__panel" role="tabpanel" id="setPanel-conn" aria-labelledby="setTab-conn" hidden>
     <p class="hint" id="connEmpty">Nothing to set up here yet. Video countdowns and the timer feed
-      appear here when Cue Console runs as the desktop app.</p>
+      appear here when Stage Command runs as the desktop app.</p>
     <section class="grp" id="grpOsc" style="display:none">
       <h4>Video countdown</h4>
       <label class="tc-switch" data-layout="spread"><input type="checkbox" role="switch" id="oscOn"><span class="tc-switch__state" data-on="On" data-off="Off" aria-hidden="true"></span><span class="tc-switch__label">Listen for Mitti, Resolume or Millumin</span></label>
@@ -869,7 +877,7 @@ body.popout .win header{display:none}
         it back in, leaving this panel open. It reconnects on its own.</p>
 
         <h3>Video countdowns</h3>
-        <p>Cue Console can show how long is left on the clip playing from
+        <p>Stage Command can show how long is left on the clip playing from
         Mitti, Resolume or Millumin, in its own window and on any screen you build. Turn it on under
         <strong>Settings &rarr; Video countdown</strong>, then point the playback machine at this
         computer. The countdown is read only — nothing the console does can disturb playback.</p>
@@ -2567,7 +2575,7 @@ function showOscStatus(st) {
   // the playback features are what make it Plus, so the name follows them
   const plus = $('brandPlus');
   if (plus) plus.textContent = st.enabled ? '+' : '';
-  document.title = st.enabled ? 'Cue Console+' : 'Cue Console';
+  document.title = st.enabled ? 'Stage Command+' : 'Stage Command';
   if ($('oscOn')) $('oscOn').checked = !!st.enabled;
   if ($('oscPorts') && document.activeElement !== $('oscPorts') && st.wanted) {
     $('oscPorts').value = st.wanted.join(', ');
@@ -2787,6 +2795,21 @@ if (appBridge && !popoutPanel) {
     if (appBridge.onSlides) appBridge.onSlides(d => { feedSlides = d; });
   }
   appBridge.getUpdatePrefs().then(showUpdatePrefs).catch(() => {});
+  // License (Stage Command 2.0 and later; Cue Console 1.7 apps loading this page have no license to show)
+  if (appBridge.openLicense && appBridge.licenseStatus) {
+    $('grpLicense').style.display = '';
+    const showLicense = () => Promise.all([appBridge.licenseStatus(), appBridge.version ? appBridge.version() : null]).then(([st, v]) => {
+      const name = st.licenseName ? ` to ${st.licenseName}` : '';
+      const until = (iso) => new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      const line = st.state === 'licensed' ? `Licensed${name}, activated on this computer.`
+        : st.state === 'grace' ? `Licensed${name}. It needs to check in online${st.graceEndsAt ? ' by ' + until(st.graceEndsAt) : ''}.`
+        : st.message || 'No license key on this computer.';
+      $('licNote').textContent = (v ? `Stage Command ${v}. ` : '') + line;
+    }).catch(() => { $('licNote').textContent = 'The license status is not available right now.'; });
+    showLicense();
+    on('licOpen', 'click', () => { appBridge.openLicense().catch(() => {}); });
+    window.addEventListener('focus', showLicense);   // back from the license window
+  }
   on('updPause', 'change', () => sendUpdatePrefs({
     paused: $('updPause').checked,
     pinnedPage: $('updUnpin') && $('updUnpin').style.display !== 'none'

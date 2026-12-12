@@ -348,7 +348,7 @@ async function unlock(pass, remember) {
 function startLocal() {
   const backstage = q.get('screen') === 'backstage';
   const VIEW = backstage ? 'view-backstage' : 'view', VIEWBG = backstage ? 'viewbg-backstage' : 'viewbg';
-  if (backstage) document.title = 'Backstage view · Cue Console';
+  if (backstage) document.title = 'Backstage view · Stage Command';
   const el = $('state');
   if (el) el.textContent = '';
   let channel = null;

@@ -1,4 +1,4 @@
-// Cue Console for Windows
+// Stage Command (formerly Cue Console) for Windows
 // Wraps the console in a real desktop window: no address bar, no permission
 // prompts for the DSAN dongles, and show views that open full screen on a
 // monitor you choose.
@@ -10,6 +10,11 @@ const https = require('https');
 const { autoUpdater } = require('electron-updater');
 const { createFeedServer } = require('./feed-server');
 const { createOscListener } = require('./osc-listener');
+
+// Installed copies were called Cue Console. The app is now Stage Command, but its data folder keeps
+// the old name so every user's settings, layouts (the page's localStorage), cached page and license
+// carry over when this version installs over Cue Console. Must run before anything reads userData.
+app.setPath('userData', path.join(app.getPath('appData'), 'Cue Console'));
 const { createLicenseGate } = require('./licensing/electron');
 
 // Where new versions of the console page come from. The app never depends on
@@ -223,7 +228,7 @@ function createMainWindow() {
     backgroundColor: '#10151C',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'web', 'icon-512.png'),
-    title: 'Cue Console',
+    title: 'Stage Command',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -363,7 +368,7 @@ function startUpdates() {
       defaultId: 1,
       cancelId: 1,
       title: 'Update ready',
-      message: `Cue Console ${info.version} is ready to install.`,
+      message: `Stage Command ${info.version} is ready to install.`,
       detail: 'Installing now restarts the app. If a show is running, choose the second option. ' +
               'Skipping means this version is never offered again — later ones still are.'
     }).then(result => {

@@ -92,6 +92,7 @@
    "{\"kind\":\"dialog\",\"type\":\"prompt\",\"text\":\"Name this layout (for example: Ballroom, Breakout, Stage left)\"}"
   ]
  },
+ "#licOpen": "no visible effect",
  "#lockBtn": {
   "ls:cue-console": {
    "locked": "true"

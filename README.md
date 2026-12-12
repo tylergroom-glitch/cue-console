@@ -1,4 +1,4 @@
-# Cue Console
+# Stage Command (formerly Cue Console)
 
 Reads DSAN Limitimer and PerfectCue data over USB, shows it on an operator
 console, mirrors it to a monitor and a remote link, and shares a live timer
@@ -7,7 +7,7 @@ feed with other show software.
 This repo is two things at once:
 
 * **The website.** `index.html` and `view.html` at the root are published by
-  Vercel. Every installed Cue Console downloads the newest `index.html` from
+  Vercel. Every installed copy downloads the newest `index.html` from
   there on launch, so a commit here updates every machine.
 * **The app.** `app/` holds the Windows desktop wrapper, and releases here are
   what the app checks for its own updates.
@@ -27,13 +27,20 @@ baked into the installer.
 
 ## Shipping an app change
 
-Bump `version` in `app/package.json`, commit, then push a matching tag:
+From 2.0.0, Stage Command installers are published to the releases-only repository
+[tylergroom-glitch/stage-command-releases](https://github.com/tylergroom-glitch/stage-command-releases)
+(public, installers only, no source). Installed copies check it for updates.
 
-    git tag v1.4.1 && git push origin v1.4.1
+1. Bump `version` in `app/package.json` and add a section for it to `CHANGELOG.md`.
+2. `node tools/build-pages.js`, then build the installer: `cd app && npm install && npm run dist`
+   (works on a Mac; the installer isn't code-signed).
+3. `GH_TOKEN=<token> npm run publish:github` uploads it to a **draft** release. Open the draft on
+   GitHub and press Publish release. The token needs Contents: Read and write on that repository only;
+   give it in the command, never save it.
 
-GitHub builds the Windows installer and publishes the release with the `.exe`,
-`latest.yml` and blockmap attached. Installed copies offer it within hours.
-`app/build.bat` still works for building locally, but is no longer needed.
+2.0.0 only: also run `GH_TOKEN=<token> npm run publish:bridge`. That puts the same installer in this
+repository, where Cue Console 1.7.x copies look, so they update to 2.0.0 and from then on look in the
+releases repository. The GitHub Actions build here now only runs when started by hand.
 
 ## The hardware
 
@@ -49,11 +56,11 @@ In a timer packet byte 5 is the selected program, and each program is an
 11-byte block from offset 9 holding total, warning and elapsed as pairs, each
 value being high x 128 + low.
 
-## Video countdowns (Cue Console+)
+## Video countdowns (Stage Command+)
 
 Mitti, Resolume and Millumin all send OSC over UDP, which a browser cannot
 receive, so `app/osc-listener.js` listens and hands the result to the page.
-Turn it on under Settings, and the app answers to "Cue Console+".
+Turn it on under Settings, and the app answers to "Stage Command+".
 
     Mitti      /mitti/cueTimeLeft "-hh:mm:ss:ff"    remaining, SIGNED NEGATIVE
                /mitti/currentCueName, /nextCueName, /currentCueTRT
