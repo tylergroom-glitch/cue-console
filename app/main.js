@@ -147,7 +147,12 @@ function looksLikeConsole(text) {
   return typeof text === 'string'
     && text.length > 40000
     && /id="win-debug"/.test(text)
-    && /Cue(&nbsp;|\s)Console/.test(text)
+    // Structural markers, not the product name: after the Cue Console to Stage
+    // Command rename the name check survived only in two code comments, so
+    // tidying a comment would have silently stopped every installed copy from
+    // ever accepting a page update again.
+    && /id="brandVer"/.test(text)
+    && /const BUILD = \d+/.test(text)
     && /<\/script>/.test(text);
 }
 

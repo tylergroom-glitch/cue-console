@@ -7445,6 +7445,98 @@ function newShowKey() {
   return key;
 }
 
+/* ---------- Remote viewer: who is allowed to write a show (audit H2) ----------
+   Until now anyone holding, or guessing, a show key could overwrite what every
+   viewer screen in the room displayed. The console now signs in anonymously and
+   writes as that identity, and the database rules accept a write only from the
+   console that owns the show. Reads stay open: a viewer link is made to be
+   handed round a room.
+
+   There is no Firebase SDK here on purpose. Shows run offline and this page may
+   load nothing from a CDN, so sign-in goes through the Auth REST API with fetch,
+   the same way the page already talks to the database.
+
+   FIREBASE_API_KEY is a public project identifier, not a secret: it only names
+   the project to the Auth API, and the rules are what protect the data. While it
+   is empty every write goes out exactly as it did before, so this code changes
+   nothing until the key is set AND the rules are tightened. */
+const FIREBASE_API_KEY = '';
+const AUTH_STORE = 'tcg-cue-auth';
+let authTokens = null;      // { idToken, refreshToken, uid, expiresAt }
+let authPending = null;
+let claimedShow = '';
+
+function loadAuth() {
+  if (authTokens) return authTokens;
+  try { const raw = localStorage.getItem(AUTH_STORE); if (raw) authTokens = JSON.parse(raw); } catch {}
+  return authTokens;
+}
+function saveAuth(t) {
+  authTokens = t;
+  // Keeping the refresh token means this console keeps the same identity across
+  // restarts, so it still owns the shows it created.
+  try { localStorage.setItem(AUTH_STORE, JSON.stringify(t)); } catch {}
+}
+async function signInAnonymously() {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+  if (!r.ok) throw new Error('sign-in HTTP ' + r.status);
+  const d = await r.json();
+  return saveAuth({ idToken: d.idToken, refreshToken: d.refreshToken, uid: d.localId,
+                    expiresAt: Date.now() + Number(d.expiresIn || 3600) * 1000 }), authTokens;
+}
+async function refreshAuth(refreshToken) {
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken }) });
+  if (!r.ok) throw new Error('token refresh HTTP ' + r.status);
+  const d = await r.json();
+  return saveAuth({ idToken: d.id_token, refreshToken: d.refresh_token, uid: d.user_id,
+                    expiresAt: Date.now() + Number(d.expires_in || 3600) * 1000 }), authTokens;
+}
+// Returns a promise, and never more than one sign-in at a time.
+function ensureAuth() {
+  if (!FIREBASE_API_KEY) return Promise.resolve(null);
+  if (authPending) return authPending;
+  const t = loadAuth();
+  const fresh = t && t.refreshToken
+    ? refreshAuth(t.refreshToken).catch(() => signInAnonymously())
+    : signInAnonymously();
+  authPending = fresh.catch(() => null).then(v => { authPending = null; return v; });
+  return authPending;
+}
+// A publish must never wait on the network for a token. If there is no usable
+// one the write goes out as before and sign-in happens in the background, ready
+// for the next publish a fraction of a second later.
+function authQuery() {
+  if (!FIREBASE_API_KEY) return '';
+  const t = loadAuth();
+  if (t && t.idToken && t.expiresAt - Date.now() > 60000) return '?auth=' + encodeURIComponent(t.idToken);
+  ensureAuth();
+  return '';
+}
+// The first write to a show records who owns it, so the rules can turn everyone
+// else away. Write-once: the rules refuse an owner that is already set to
+// somebody else, and this console then cannot publish to that key.
+async function claimShow() {
+  if (!FIREBASE_API_KEY || !dbBase() || !showKey) return;
+  const path = showPath();
+  if (claimedShow === path) return;
+  const t = await ensureAuth();
+  if (!t || !t.uid) return;
+  claimedShow = path;
+  try {
+    const r = await fetch(`${dbBase()}/shows/${path}/owner.json?auth=${encodeURIComponent(t.idToken)}`,
+      { method: 'PUT', body: JSON.stringify(t.uid) });
+    if (!r.ok && $('shareState')) {
+      claimedShow = '';
+      $('shareState').textContent = r.status === 401 || r.status === 403
+        ? 'That show name belongs to another console. Pick a different name, or use New link.'
+        : `Could not claim the show (HTTP ${r.status}).`;
+    }
+  } catch { claimedShow = ''; }
+}
+
 // A passcode becomes part of the storage path, so without it there is nothing to read.
 let passPath = '';
 async function hashPass(text) {
@@ -7515,6 +7607,7 @@ function refreshLink() {
   if (named) showKey = named;
   else if (!showKey) showKey = newShowKey();
   sharing = true;
+  claimShow();
   $('link').innerHTML = `<a href="${viewerLink()}" target="_blank" rel="noopener">${viewerLink()}</a>`;
   save();
 }
@@ -7618,7 +7711,7 @@ function publish(force) {
   }
   lastPublish = now;
   const payload = screenDoc('remote');
-  fetch(`${dbBase()}/shows/${showPath()}/state.json`, { method: 'PUT', body: JSON.stringify(payload) })
+  fetch(`${dbBase()}/shows/${showPath()}/state.json${authQuery()}`, { method: 'PUT', body: JSON.stringify(payload) })
     .then(r => {
       netOk = r.ok;
       $('shareState').textContent = r.ok ? `Sharing · updated ${clockOf(Date.now())}` : `Share error ${r.status}`;
@@ -7635,7 +7728,7 @@ function publishBackground(bg) {
   if (!showKey) refreshLink();
   const size = bg && bg.value ? Math.round(JSON.stringify(bg).length / 1024) : 0;
   if ($('shareState')) $('shareState').textContent = size ? `Sending background (${size} KB)…` : 'Clearing background…';
-  fetch(`${dbBase()}/shows/${showPath()}/bg.json`, { method: 'PUT', body: JSON.stringify(bg || null) })
+  fetch(`${dbBase()}/shows/${showPath()}/bg.json${authQuery()}`, { method: 'PUT', body: JSON.stringify(bg || null) })
     .then(r => {
       if ($('shareState')) $('shareState').textContent = r.ok
         ? `Background sent${size ? ' (' + size + ' KB)' : ''}`
