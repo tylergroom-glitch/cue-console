@@ -4734,7 +4734,7 @@ body.popout .win header{display:none}
 </div>
 
 <script>
-const BUILD = 126;
+const BUILD = 127;
 
 // A layout shipped with the page. Whenever LAYOUT_STAMP changes, every console
 // adopts this arrangement once on its next launch; after that the operator can
@@ -7432,6 +7432,19 @@ function setNet(stateName) {
 }
 const DEFAULT_DB = 'https://dsan-f12e2-default-rtdb.firebaseio.com';
 
+// The show key is the only thing protecting a show's viewer data, so it comes from
+// the platform's cryptographic random source, never Math.random(). 16 characters of
+// a 32-letter alphabet is 80 bits; the alphabet drops look-alike characters so a key
+// can be read down a radio without being misheard.
+function newShowKey() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';   // no l, o, 0, 1
+  let key = '';
+  for (let i = 0; i < bytes.length; i++) key += alphabet[bytes[i] % 32];
+  return key;
+}
+
 // A passcode becomes part of the storage path, so without it there is nothing to read.
 let passPath = '';
 async function hashPass(text) {
@@ -7500,7 +7513,7 @@ function refreshLink() {
   }
   const named = $('showName') ? $('showName').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') : '';
   if (named) showKey = named;
-  else if (!showKey) showKey = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+  else if (!showKey) showKey = newShowKey();
   sharing = true;
   $('link').innerHTML = `<a href="${viewerLink()}" target="_blank" rel="noopener">${viewerLink()}</a>`;
   save();
@@ -7777,7 +7790,7 @@ on('copyLink', 'click', () => {
     navigator.clipboard.writeText(viewerLink()).then(() => { $('shareState').textContent = 'Link copied.'; });
   });
   on('newLink', 'click', () => {
-    showKey = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+    showKey = newShowKey();
     refreshLink();
     publish(true);
     const bg = readBg();

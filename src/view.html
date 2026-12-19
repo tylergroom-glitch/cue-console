@@ -589,7 +589,10 @@ function paint(d) {
   if (st) {
     // only states the console verified; anything it did not send stays unknown
     const L = d.links || {};
-    const MARK = { connected: '●', connecting: '◌', disconnected: '■', off: '○' };
+    // null-prototype: a status string from the database can only ever match one of
+    // these four keys, never an inherited name such as constructor or __proto__
+    const MARK = Object.assign(Object.create(null),
+      { connected: '●', connecting: '◌', disconnected: '■', off: '○' });
     st.innerHTML = [['Cues', L.cues], ['Timer', L.timer], ['Remote', L.remote]].map(([n, v]) => {
       const k = MARK[v] ? v : 'unknown';
       return `<span class="link ${k}"><span aria-hidden="true">${MARK[v] || '?'}</span> ${n} ${k}</span>`;
@@ -601,9 +604,16 @@ function paint(d) {
       const diff = d.ros.diff || 0;
       const label = Math.abs(diff) < 30 ? 'on time' : (diff > 0 ? 'behind' : 'ahead');
       const mins = Math.floor(Math.abs(diff) / 60) + ':' + pad(Math.abs(diff) % 60);
-      ros.innerHTML = `Now: <b>${d.ros.now}</b>` + (d.ros.next ? ` · next: ${d.ros.next}` : '') +
-        ` · ${label === 'on time' ? 'on time' : mins + ' ' + label}`;
-    } else ros.innerHTML = '';
+      const tail = ' · ' + (label === 'on time' ? 'on time' : mins + ' ' + label);
+      // Item names come from the database, so they go in as text and never as HTML.
+      const nowEl = document.createElement('b');
+      nowEl.textContent = d.ros.now;
+      ros.replaceChildren(
+        document.createTextNode('Now: '),
+        nowEl,
+        document.createTextNode((d.ros.next ? ' · next: ' + d.ros.next : '') + tail)
+      );
+    } else ros.replaceChildren();
   }
   // replay every press, not just the newest one
   if (typeof d.cueSeq === 'number') {

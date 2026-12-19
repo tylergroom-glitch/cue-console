@@ -33,6 +33,17 @@ const DSAN_VENDOR = 0x0483;          // original VC-2000 dongles (HID)
 const FTDI_VENDOR = 0x0403;          // VC-2000-2 dongle (two serial ports)
 let mainWindow = null;
 
+// A pop-out window may only ever be one of the app's own pages: index.html or
+// view.html, from the bundled copy or the downloaded cache. Anything else is
+// refused, and a web address (the remote viewer link) opens in the system browser.
+function isOwnPage(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'file:') return false;
+    return /^(index|view)\.html$/i.test(path.basename(decodeURIComponent(u.pathname)));
+  } catch { return false; }
+}
+
 function isDsan(device) {
   return device && device.vendorId === DSAN_VENDOR;
 }
@@ -250,6 +261,11 @@ function createMainWindow() {
       const m = new RegExp(name + '=(\\d+)').exec(features || '');
       return m ? Number(m[1]) : undefined;
     };
+    if (!isOwnPage(url)) {
+      if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+      logLine('blocked window.open for ' + url);
+      return { action: 'deny' };
+    }
     const wantsFull = /full=1/.test(url);
     return {
       action: 'allow',
